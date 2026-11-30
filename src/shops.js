@@ -4,11 +4,12 @@
    ===================================================================== */
 
 /* ---------- i tre locali del Cantaro, accanto a Idexe' (non presenti su OpenStreetMap) ---------- */
-(()=>{const id=POIS.find(p=>/idexe/i.test(p.n));if(!id)return;const d0=doorOf(id);if(!d0)return;
-  let bd=1e18,tang=[1,0];
-  for(const f of grid[gi(Math.floor(d0.x/CS),Math.floor(d0.y/CS))]){if(f.L!==2||f.pr===0)continue;const p=f.p;
-    for(let i=2;i<p.length;i+=2){const d=segD2(d0.x,d0.y,p[i-2],p[i-1],p[i],p[i+1]);if(d<bd){bd=d;const dx=p[i]-p[i-2],dy=p[i+1]-p[i-1],L=Math.hypot(dx,dy)||1;tang=[dx/L,dy/L];}}}
-  if(tang[0]<0)tang=[-tang[0],-tang[1]];
+// direzione della strada più vicina a (x,y), orientata verso est
+function roadTangent(x,y){let bd=1e18,tang=[1,0];
+  for(const f of grid[gi(Math.floor(x/CS),Math.floor(y/CS))]){if(f.L!==2||f.pr===0)continue;const p=f.p;
+    for(let i=2;i<p.length;i+=2){const d=segD2(x,y,p[i-2],p[i-1],p[i],p[i+1]);if(d<bd){bd=d;const dx=p[i]-p[i-2],dy=p[i+1]-p[i-1],L=Math.hypot(dx,dy)||1;tang=[dx/L,dy/L];}}}
+  return tang[0]<0?[-tang[0],-tang[1]]:tang;}
+(()=>{const id=POIS.find(p=>/idexe/i.test(p.n));if(!id)return;const d0=doorOf(id);if(!d0)return;const tang=roadTangent(d0.x,d0.y);
   const add=(off,c,n,t,custom)=>{const x=d0.x+tang[0]*off*PXM,y=d0.y+tang[1]*off*PXM,p={i:9000+POIS.length,c,n,t,custom,x:x+(id.x-d0.x),y:y+(id.y-d0.y)};p.door={x,y,a:d0.a};POIS.push(p);};
   add(15,0,'Bar Il Cantaro','cafe','cantaro');add(24,1,'Pizzeria Sanna','restaurant','pizzeria');add(33,2,'Tabaccheria Il Mago di Oz','tobacco','tabacchi');})();
 
@@ -20,6 +21,16 @@ fixPOI(/^Farmacia Bogliolo$/,{dx:30511.6,dy:25394.6,a:Math.PI/2});// sul fronte 
 fixPOI(/^Manunta Sport$/,{n:'Manunta Sport Abbigliamento'});
 placePOI({n:'Bar Nazionale',c:0,t:'ice_cream',custom:'nazionale',x:30487.5,y:25386,dx:30487.5,dy:25390.3,a:1.82});
 const CENTRALE=placePOI({n:'La Centrale',c:0,t:'bar',custom:'centrale',x:30310,y:25371,dx:30310,dy:25366.4,a:-1.795});
+// piazza Garibaldi (posizioni date da Gem sui punti numerati): Caffè Torino al 4, Cardinale caffè al 9 con il gazebo all'8,
+// Manunta Calzature resta com'è, l'Armeria sullo stesso fronte poco prima di Manunta (verso nord-ovest)
+fixPOI(/^Torino$/,{n:'Caffè Torino',dx:30340.5,dy:25273,a:-0.546});
+const CARDINALE=placePOI({n:'Cardinale caffè',c:0,t:'cafe',custom:'cardinale',x:30357,y:25301,dx:30356,dy:25298,a:-Math.PI/2});
+{const m=POIS.find(p=>p.n==='Manunta'&&/shoes/.test(p.t));if(m){m.n='Manunta Sport Calzature';const d=doorOf(m),t=roadTangent(d.x,d.y);
+  POIS.push({i:9000+POIS.length,c:2,n:'Armeria',t:'weapons',custom:'armeria',x:m.x-t[0]*90,y:m.y-t[1]*90,door:{x:d.x-t[0]*90,y:d.y-t[1]*90,a:d.a}});}}
+// gazebo aperto del Cardinale: tetto che diventa trasparente quando ci passi sotto, tavolini sotto
+{const cx=30355.1*PXM,cy=25292.7*PXM,a=Math.atan2(37,22.5),h=25,c=Math.cos(a),s=Math.sin(a),p=new Float32Array(8);
+  [[-h,-h],[h,-h],[h,h],[-h,h]].forEach(([u,v],k)=>{p[2*k]=cx+u*c-v*s;p[2*k+1]=cy+u*s+v*c;});
+  const g=addTettoia(p,false,'#f3f1ea');g.tables=[[-12,-12],[12,-12],[-12,12],[12,12]].map(([u,v])=>[cx+u*c-v*s,cy+u*s+v*c]);}
 placePOI({n:"L'Isola fiorita di Pietro Amati",c:2,t:'florist',custom:'fioraio',x:30283,y:25381,dx:30280.2,dy:25381,a:Math.PI});
 
 /* ---------- La Centrale: ragazzi davanti all'ingresso e musica ---------- */
@@ -37,7 +48,7 @@ function localsUpdate(dt){
 
 /* ---------- tipo di locale dal nome e dal tipo OSM ---------- */
 function shopKind(p){const t=(p.t||'')+' '+p.n.toLowerCase();
-  if(p.custom==='pizzeria')return'pizzeria';if(p.custom==='nazionale')return'gelateria';if(p.custom==='centrale')return'centrale';
+  if(p.custom==='pizzeria')return'pizzeria';if(p.custom==='nazionale')return'gelateria';if(p.custom==='centrale')return'centrale';if(p.custom==='armeria')return'armeria';
   if(/florist|fiorist|fiorai|fiorit/.test(t))return'fioraio';
   if(/farmac|pharmacy|chemist|herbal|erboris|optic|ottic|hearing|acustic/.test(t))return'farmacia';
   if(/tobacco|tabacc|newsagent|edicol|stationery|cartoler|ticket|copyshop/.test(t))return'tabacchi';
@@ -75,6 +86,9 @@ function makeShopInterior(p){const k=shopKind(p);if(k==='pizzeria')return makePi
     I.svc.push({x:150,y:120,label:'PARLA',job:'chiacchiere',items:[{n:'Fai due chiacchiere',p:0,hp:0}]});
     for(const [gx,gy,n] of [[118,62,4],[110,150,3],[150,170,3]])for(let i=0;i<n;i++){const an=i/n*6.283;I.npcs.push({x:gx+Math.cos(an)*13,y:gy+Math.sin(an)*13,a:an+Math.PI,look:BARTENDER()});}
     I.talk=[['narr','Musica alta, risate, gente che si saluta da un tavolo all\'altro: La Centrale è il posto dove a Ozieri succede tutto.']];}
+  else if(k==='armeria'){// il negozio vero arriva con la fase 4 (armi nuove)
+    I.w=160;I.h=190;floor('#9c9a94',{tile:16});S([0,0,160,16],'metallo');S([0,20,16,130],'metallo');S([144,20,16,130],'metallo');S([40,56,80,20],'banco','Bancone');staff(80,42,Math.PI/2);
+    I.talk=[['narr','L\'armiere alza gli occhi dal bancone: "Torna tra un po\', sto aspettando la merce nuova."']];}
   else if(k==='fioraio'){I.w=150;I.h=180;floor('#e6ece0',{tile:12});
     S([0,0,150,18],'fiori');S([0,22,16,110],'fiori');S([134,22,16,110],'fiori');S([44,60,62,22],'banco','Banco');staff(75,46,Math.PI/2);
     I.svc.push({x:75,y:96,label:'COMPRA',items:[{n:'Mazzo di fiori',p:12,hp:0,item:'fiori'},{n:'Una rosa',p:3,hp:0,item:'fiori'}]});}

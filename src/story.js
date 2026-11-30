@@ -68,7 +68,8 @@ function phoneCall(who,onAnswer){callOpen=true;callEl.style.display='flex';$('ca
 /* ---------- luoghi della missione ---------- */
 function freeSpotNear(x,y,r0){if(freeCircle(x,y,10))return{x,y};
   for(let r=20;r<600;r+=15)for(let a=0;a<6.283;a+=0.35){const px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;if(freeCircle(px,py,10))return{x:px,y:py};}return{x,y};}
-const STUDIO=freeSpotNear(D.MS[0][2]*U,D.MS[0][3]*U);
+const STUDIO_DOOR={x:30480.6*PXM,y:25373*PXM};// porta: muro ovest in fondo al braccio sinistro del vicolo
+const STUDIO=freeSpotNear(STUDIO_DOOR.x+12,STUDIO_DOOR.y);
 const STATION={x:49289*U,y:45237*U};
 const STATION_YARD=freeSpotNear(49340*U,45300*U);
 LBL.push({t:'Stazione di Ozieri-Chilivani',x:STATION.x,y:STATION.y-40});
@@ -172,8 +173,6 @@ function storyRespawn(){
 
 /* ---------- disegno nel mondo ---------- */
 function storyDraw(vis){
-  if(vis(STUDIO)){const p=0.6+0.4*Math.sin(time*3);ctx.fillStyle=`rgba(242,182,50,${0.18*p})`;ctx.beginPath();ctx.arc(STUDIO.x,STUDIO.y,22,0,6.283);ctx.fill();
-    ctx.fillStyle='#3a2a20';ctx.fillRect(STUDIO.x-9,STUDIO.y-5,18,10);ctx.strokeStyle=`rgba(242,182,50,${0.5+0.5*p})`;ctx.lineWidth=1.5;ctx.strokeRect(STUDIO.x-9,STUDIO.y-5,18,10);}
   if(crate&&vis(crate)){ctx.save();ctx.translate(crate.x,crate.y);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(-7,-5,16,14);ctx.fillStyle='#b98a52';ctx.fillRect(-9,-7,16,14);
     ctx.fillStyle='#d8c39a';ctx.fillRect(-9,-1.5,16,3);ctx.strokeStyle='#6d4b25';ctx.lineWidth=1;ctx.strokeRect(-9,-7,16,14);ctx.restore();}
   for(const f of foes){if(!vis(f))continue;ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.a);
@@ -184,6 +183,9 @@ function storyDraw(vis){
 }
 function storyDrawTop(){
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='700 11px Rubik, sans-serif';
+  if(Math.hypot(STUDIO.x-player.x,STUDIO.y-player.y)<1400){// porta sul muro ovest in fondo al vicolo
+    const p=0.6+0.4*Math.sin(time*3),dx=STUDIO_DOOR.x,dy=STUDIO_DOOR.y;ctx.fillStyle=`rgba(242,182,50,${0.18*p})`;ctx.beginPath();ctx.arc(dx+8,dy,20,0,6.283);ctx.fill();
+    ctx.fillStyle='#3a2a20';ctx.fillRect(dx-3,dy-9,7,18);ctx.strokeStyle=`rgba(242,182,50,${0.5+0.5*p})`;ctx.lineWidth=1.5;ctx.strokeRect(dx-3,dy-9,7,18);}
   if(Math.hypot(STUDIO.x-player.x,STUDIO.y-player.y)<700){ctx.font='800 9px Rubik, sans-serif';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText('PODERE 173 TATTOO',STUDIO.x,STUDIO.y-14);
     ctx.fillStyle='#ff5ea8';ctx.fillText('PODERE 173 TATTOO',STUDIO.x,STUDIO.y-14);ctx.font='700 11px Rubik, sans-serif';}
   for(const f of foes){if(f.state==='dead')continue;const w=22;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(f.x-w/2-1,f.y-19,w+2,5);ctx.fillStyle='#ff4a3d';ctx.fillRect(f.x-w/2,f.y-18,w*Math.max(0,f.hp/f.max),3);}
