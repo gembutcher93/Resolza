@@ -44,6 +44,12 @@ const ponte = await pg.evaluate(() => { const at = (x, y) => { player.x = x * 10
 console.log('ponte:\n' + ponte);
 console.log('studio:', await pg.evaluate(() => { if (INT) exitInterior(); player.x = STUDIO.x; player.y = STUDIO.y; const d = nearDoor();
   return (d && d.kind === 'studio' ? 'ok porta raggiungibile' : 'FAIL porta') + ', fondo del vicolo libero: ' + !solidAt(30481.5 * 10, 25373 * 10); }));
+// studio: bagno accessibile, le quattro persone ci sono e si muovono
+await pg.evaluate(() => { player.x = STUDIO.x; player.y = STUDIO.y; enterDoor({ kind: 'studio' }); while (dlgOpen) nextLine(); for (const s of STAFF) s.t = 0; const p = IP(340, 700); player.x = p[0]; player.y = p[1]; });
+await pg.waitForTimeout(4000); await pg.screenshot({ path: join(OUT, 'int-studio.png') });
+console.log('studio dentro:', await pg.evaluate(() => 'bagno ' + (intFree(...IP(250, 350), 5) && intFree(...IP(330, 430), 5) ? 'ok' : 'FAIL') + ', persone ' + STAFF.map(s => s.name + ':' + s.act).join(' ')
+  + ', postazioni ' + ['G', 'V', 'L'].map(k => k + '=' + (STN[k].occ ? STN[k].occ.name : '-')).join(' ')));
+await pg.evaluate(() => exitInterior());
 // viste della mappa: ponte, piazza, campo da calcio, parcheggio, La Centrale
 for (const [n, x, y, z] of [['ponte', 30273, 25371, 2], ['piazza', 30340, 25275, .7], ['gazebo', 30355.1, 25292.7, 1.6], ['gazebo-torino', 30345, 25270.2, 1.6],['calcio', 30517, 25068, .5], ['parcheggio', 30532, 25807, .7], ['centrale', 30305, 25368, 1.4], ['studio', 30490, 25385, 1.4]]) {
   await pg.evaluate(([x, y, z]) => { if (INT) exitInterior(); player.x = x * 10; player.y = y * 10; updLv(player); cam.x = player.x; cam.y = player.y; cam.z = z; userZoom = z / (baseZ * 1.75); }, [x, y, z]);

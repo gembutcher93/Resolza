@@ -32,7 +32,7 @@ I moduli sono script classici concatenati in quest'ordine dentro un solo `<scrip
 
 - I cattivi (i potenti, gli scagnozzi, i tombaroli) sono **inventati**. Nessuna persona reale in ruolo negativo.
 - Le attività commerciali vere compaiono solo in modo neutro o positivo.
-- Luca (titolare dello studio Podere 173) e Vittoria sono colleghi di Gem: solo ruoli positivi.
+- Luca (titolare dello studio Podere 173), Vittoria (Vicky) e Aldo (solo "Aldo" o "Aldo Tinks", **mai un cognome**) sono colleghi di Gem, persone vere: solo ruoli positivi. Ufficialmente non c'entrano con la rivolta e restano anonimi; che siano del gruppo si capisce solo da battute e sguardi.
 - Non ricalcare immagini di Google Maps nei dati della mappa. Gli screenshot in `docs/riferimenti/` servono solo a capire **dove** sta una cosa (Gem li ha fatti per indicare posizioni); le forme vengono da OpenStreetMap o si disegnano a mano.
 - Testi in italiano; nomi in sardo dove Gem li dà (es. "Su punzu de bronzu", con la Z).
 
