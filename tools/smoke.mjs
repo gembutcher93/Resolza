@@ -45,7 +45,7 @@ console.log('ponte:\n' + ponte);
 console.log('studio:', await pg.evaluate(() => { if (INT) exitInterior(); player.x = STUDIO.x; player.y = STUDIO.y; const d = nearDoor();
   return (d && d.kind === 'studio' ? 'ok porta raggiungibile' : 'FAIL porta') + ', fondo del vicolo libero: ' + !solidAt(30481.5 * 10, 25373 * 10); }));
 // viste della mappa: ponte, piazza, campo da calcio, parcheggio, La Centrale
-for (const [n, x, y, z] of [['ponte', 30273, 25371, 2], ['piazza', 30340, 25275, .7], ['gazebo', 30355.1, 25292.7, 1.6], ['calcio', 30517, 25068, .5], ['parcheggio', 30532, 25807, .7], ['centrale', 30305, 25368, 1.4], ['studio', 30490, 25385, 1.4]]) {
+for (const [n, x, y, z] of [['ponte', 30273, 25371, 2], ['piazza', 30340, 25275, .7], ['gazebo', 30355.1, 25292.7, 1.6], ['gazebo-torino', 30345, 25270.2, 1.6],['calcio', 30517, 25068, .5], ['parcheggio', 30532, 25807, .7], ['centrale', 30305, 25368, 1.4], ['studio', 30490, 25385, 1.4]]) {
   await pg.evaluate(([x, y, z]) => { if (INT) exitInterior(); player.x = x * 10; player.y = y * 10; updLv(player); cam.x = player.x; cam.y = player.y; cam.z = z; userZoom = z / (baseZ * 1.75); }, [x, y, z]);
   await pg.waitForTimeout(1500); await pg.screenshot({ path: join(OUT, 'map-' + n + '.png') });
 }

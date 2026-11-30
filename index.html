@@ -1324,10 +1324,12 @@ fixPOI(/^Torino$/,{n:'Caffè Torino',dx:30340.5,dy:25273,a:-0.546});
 const CARDINALE=placePOI({n:'Cardinale caffè',c:0,t:'cafe',custom:'cardinale',x:30357,y:25301,dx:30356,dy:25298,a:-Math.PI/2});
 {const m=POIS.find(p=>p.n==='Manunta'&&/shoes/.test(p.t));if(m){m.n='Manunta Sport Calzature';const d=doorOf(m),t=roadTangent(d.x,d.y);
   POIS.push({i:9000+POIS.length,c:2,n:'Armeria',t:'weapons',custom:'armeria',x:m.x-t[0]*90,y:m.y-t[1]*90,door:{x:d.x-t[0]*90,y:d.y-t[1]*90,a:d.a}});}}
-// gazebo aperto del Cardinale: tetto che diventa trasparente quando ci passi sotto, tavolini sotto
-{const cx=30355.1*PXM,cy=25292.7*PXM,a=Math.atan2(37,22.5),h=25,c=Math.cos(a),s=Math.sin(a),p=new Float32Array(8);
+// gazebo aperti (Cardinale e Caffè Torino): tetto che diventa trasparente quando ci passi sotto, tavolini sotto
+function gazebo(x,y,a){const cx=x*PXM,cy=y*PXM,h=25,c=Math.cos(a),s=Math.sin(a),p=new Float32Array(8);
   [[-h,-h],[h,-h],[h,h],[-h,h]].forEach(([u,v],k)=>{p[2*k]=cx+u*c-v*s;p[2*k+1]=cy+u*s+v*c;});
   const g=addTettoia(p,false,'#f3f1ea');g.tables=[[-12,-12],[12,-12],[-12,12],[12,12]].map(([u,v])=>[cx+u*c-v*s,cy+u*s+v*c]);}
+gazebo(30355.1,25292.7,Math.atan2(37,22.5));
+gazebo(30340.5+5.3*Math.cos(-0.546),25273+5.3*Math.sin(-0.546),-0.546);// davanti all'ingresso del Torino
 placePOI({n:"L'Isola fiorita di Pietro Amati",c:2,t:'florist',custom:'fioraio',x:30283,y:25381,dx:30280.2,dy:25381,a:Math.PI});
 
 /* ---------- La Centrale: ragazzi davanti all'ingresso e musica ---------- */
