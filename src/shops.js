@@ -12,9 +12,33 @@
   const add=(off,c,n,t,custom)=>{const x=d0.x+tang[0]*off*PXM,y=d0.y+tang[1]*off*PXM,p={i:9000+POIS.length,c,n,t,custom,x:x+(id.x-d0.x),y:y+(id.y-d0.y)};p.door={x,y,a:d0.a};POIS.push(p);};
   add(15,0,'Bar Il Cantaro','cafe','cantaro');add(24,1,'Pizzeria Sanna','restaurant','pizzeria');add(33,2,'Tabaccheria Il Mago di Oz','tobacco','tabacchi');})();
 
+/* ---------- locali messi a mano: mancano su OpenStreetMap o la porta è nel posto sbagliato ----------
+   Coordinate in metri (stessa proiezione dei dati). Porta: (dx,dy), a = verso dove guarda (verso la strada). */
+function placePOI(o){const p={i:9000+POIS.length,c:o.c,n:o.n,t:o.t||'',custom:o.custom,x:o.x*PXM,y:o.y*PXM,door:{x:o.dx*PXM,y:o.dy*PXM,a:o.a}};POIS.push(p);return p;}
+function fixPOI(re,o){const p=POIS.find(p=>re.test(p.n));if(!p)return null;if(o.dx)p.door={x:o.dx*PXM,y:o.dy*PXM,a:o.a};if(o.n)p.n=o.n;return p;}
+fixPOI(/^Farmacia Bogliolo$/,{dx:30511.6,dy:25394.6,a:Math.PI/2});// sul fronte della strada, a destra dell'imbocco del vicolo dello studio
+fixPOI(/^Manunta Sport$/,{n:'Manunta Sport Abbigliamento'});
+placePOI({n:'Bar Nazionale',c:0,t:'ice_cream',custom:'nazionale',x:30487.5,y:25386,dx:30487.5,dy:25390.3,a:1.82});
+const CENTRALE=placePOI({n:'La Centrale',c:0,t:'bar',custom:'centrale',x:30310,y:25371,dx:30310,dy:25366.4,a:-1.795});
+placePOI({n:"L'Isola fiorita di Pietro Amati",c:2,t:'florist',custom:'fioraio',x:30283,y:25381,dx:30280.2,dy:25381,a:Math.PI});
+
+/* ---------- La Centrale: ragazzi davanti all'ingresso e musica ---------- */
+const CROWDS=[{x:CENTRALE.door.x,y:CENTRALE.door.y,a:CENTRALE.door.a,on:false}];
+let beatT=0,beatK=0;
+function localsUpdate(dt){
+  for(const s of CROWDS){const d=Math.hypot(player.x-s.x,player.y-s.y);if(d>1400)s.on=false;
+    if(!s.on&&!INT&&d<900){s.on=true;const fx=-Math.sin(s.a),fy=Math.cos(s.a),ox=Math.cos(s.a),oy=Math.sin(s.a);// fx,fy lungo la facciata; ox,oy verso la strada
+      for(const [g,n] of [[-38,4],[34,3],[64,2]])for(let k=0;k<n;k++){const an=k/n*6.283+g,r=9+(k%2)*3,cx=s.x+fx*g+ox*14,cy=s.y+fy*g+oy*14,p=makePed(cx+Math.cos(an)*r,cy+Math.sin(an)*r);if(solidAt(p.x,p.y))continue;
+        p.state='hang';p.e=-1;p.ha=Math.atan2(cy-p.y,cx-p.x);p.a=p.ha;p.temper=Math.random()<.3?'rissoso':'normale';peds.push(p);}}}
+  // musica: più forte vicino all'ingresso, ancora di più dentro
+  const inC=INT&&INT.kind==='centrale',d=Math.hypot(player.x-CENTRALE.door.x,player.y-CENTRALE.door.y),v=inC?.5:(INT?0:clamp(1-d/450,0,1)*.35);
+  if(v>0.01){beatT-=dt;if(beatT<=0){beatT+=0.25;const k=beatK++%8;if(k%2===0)tone(58,.18,'sine',v*1.6,40);if(k%2===1)noise(.05,v*.35,7000);
+    if(k===2||k===6)noise(.12,v*.5,1800);if(k%4===0)tone([196,233,262,175][(beatK>>3)%4],.22,'square',v*.12);}}else beatT=0;}
+
 /* ---------- tipo di locale dal nome e dal tipo OSM ---------- */
 function shopKind(p){const t=(p.t||'')+' '+p.n.toLowerCase();
-  if(p.custom==='pizzeria')return'pizzeria';
+  if(p.custom==='pizzeria')return'pizzeria';if(p.custom==='nazionale')return'gelateria';if(p.custom==='centrale')return'centrale';
+  if(/florist|fiorist|fiorai|fiorit/.test(t))return'fioraio';
   if(/farmac|pharmacy|chemist|herbal|erboris|optic|ottic|hearing|acustic/.test(t))return'farmacia';
   if(/tobacco|tabacc|newsagent|edicol|stationery|cartoler|ticket|copyshop/.test(t))return'tabacchi';
   if(/clothes|shoes|abbigli|moda|boutique|calzat|sport|tailor|sewing|jewel|gioiell/.test(t))return'abiti';
@@ -36,6 +60,24 @@ function makeShopInterior(p){const k=shopKind(p);if(k==='pizzeria')return makePi
     if(R()<.7){const c=I.chairs[2];I.npcs.push({x:c[0],y:c[1],a:0,look:BARTENDER(),seated:true});}
     if(p.custom==='cantaro'){I.name='Bar Il Cantaro';I.svc.push({x:72,y:150,label:'LAVORETTO',job:'commissione',giver:'Marilena',items:[{n:'Una commissione per Marilena',p:0,hp:0}]});}
     else I.svc.push({x:72,y:150,label:'LAVORETTO',job:'commissione',giver:'il barista',items:[{n:'Una commissione',p:0,hp:0}]});}
+  else if(k==='gelateria'){// Bar Nazionale: bar gelateria storico, vecchio stile
+    I.w=170;I.h=220;floor('#e8e2d6',{check:'#3a3430',tile:14});I.name='Bar Nazionale';
+    S([0,0,170,16],'bottiglie');S([128,18,36,12],'macchinacaffe');S([18,46,112,24],'vetrinaGelati','Gelati');S([130,46,26,24],'banco');
+    staff(74,32,Math.PI/2);I.svc.push({x:74,y:86,label:'ORDINA',items:[{n:'Coppetta di gelato',p:2.5,hp:20},{n:'Caffè',p:1.2,hp:15},{n:'Granita al limone',p:3,hp:25}]});
+    for(const [tx,ty] of [[34,128],[136,128],[34,186],[136,186]]){S([tx-11,ty-11,22,22],'tavolo');I.chairs.push([tx-17,ty],[tx+17,ty]);}
+    I.npcs.push({x:I.chairs[0][0],y:I.chairs[0][1],a:0,look:BARTENDER(),seated:true},{x:I.chairs[5][0],y:I.chairs[5][1],a:Math.PI,look:BARTENDER(),seated:true});
+    I.talk=[['narr','Il Bar Nazionale: vetrina dei gelati, specchi vecchi e il profumo del caffè. Qui il tempo va piano.']];}
+  else if(k==='centrale'){// La Centrale: il ritrovo dei giovani di Ozieri
+    I.w=180;I.h=230;floor('#2f2f36',{tile:15});I.name='La Centrale';I.party=true;
+    S([0,20,12,150],'bottiglie');S([34,30,22,120],'banco','Banco');S([64,6,40,12],'macchinacaffe');S([150,6,26,26],'cassa');S([150,196,26,26],'cassa');
+    staff(20,90,0);I.svc.push({x:68,y:92,label:'ORDINA',items:[{n:'Birra',p:3,hp:5},{n:'Spritz',p:4,hp:5},{n:'Panino',p:4,hp:40}]});
+    I.svc.push({x:68,y:150,label:'LAVORETTO',job:'commissione',giver:'il barista',items:[{n:'Una commissione per il barista',p:0,hp:0}]});
+    I.svc.push({x:150,y:120,label:'PARLA',job:'chiacchiere',items:[{n:'Fai due chiacchiere',p:0,hp:0}]});
+    for(const [gx,gy,n] of [[118,62,4],[110,150,3],[150,170,3]])for(let i=0;i<n;i++){const an=i/n*6.283;I.npcs.push({x:gx+Math.cos(an)*13,y:gy+Math.sin(an)*13,a:an+Math.PI,look:BARTENDER()});}
+    I.talk=[['narr','Musica alta, risate, gente che si saluta da un tavolo all\'altro: La Centrale è il posto dove a Ozieri succede tutto.']];}
+  else if(k==='fioraio'){I.w=150;I.h=180;floor('#e6ece0',{tile:12});
+    S([0,0,150,18],'fiori');S([0,22,16,110],'fiori');S([134,22,16,110],'fiori');S([44,60,62,22],'banco','Banco');staff(75,46,Math.PI/2);
+    I.svc.push({x:75,y:96,label:'COMPRA',items:[{n:'Mazzo di fiori',p:12,hp:0,item:'fiori'},{n:'Una rosa',p:3,hp:0,item:'fiori'}]});}
   else if(k==='ristorante'){I.w=200;I.h=250;floor(pick(PALE),{wood:true});
     S([150,170,50,26],'banco','Cassa');staff(176,212,-Math.PI/2);
     I.svc.push({x:150,y:218,label:'MANGIA',items:[{n:'Menù del giorno',p:12,hp:100}]});
@@ -108,6 +150,11 @@ function drawFurniture(o){const [x,y,w,h]=o.r,k=o.k;const box=(c)=>{ctx.fillStyl
   case'stender':ctx.strokeStyle='#888';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x+w/2,y+h/2,w/2-2,0,6.283);ctx.stroke();
     for(let i=0;i<10;i++){const a=i/10*6.283;ctx.fillStyle=['#b8312f','#2c5aa0','#e0a526','#ddd','#2f7d4f'][i%5];ctx.save();ctx.translate(x+w/2+Math.cos(a)*(w/2-2),y+h/2+Math.sin(a)*(h/2-2));ctx.rotate(a);ctx.fillRect(-1,-4,6,8);ctx.restore();}return true;
   case'camerino':box('#6b2f3a');ctx.fillStyle='#8a3d4a';for(let i=0;i<h;i+=5)ctx.fillRect(x,y+i,w,2);return true;
+  case'vetrinaGelati':box('#6b4a30');ctx.fillStyle='rgba(210,235,245,.75)';ctx.fillRect(x+3,y+3,w-6,h-6);
+    {const n=Math.floor((w-8)/11),cs=['#f4e7c5','#7a4a2a','#f2a7b8','#9fd36b','#f6d54a','#e8473b','#fffaf0','#c98a45'];for(let i=0;i<n;i++)for(let j=0;j<2;j++){ctx.fillStyle=cs[(i*2+j)%cs.length];rrc(x+5+i*11,y+5+j*(h/2-4),9,h/2-7,2);}}return true;
+  case'cassa':box('#1b1b20');{const p=1+.12*Math.max(0,Math.sin(time*25.1));ctx.fillStyle='#444';ctx.beginPath();ctx.arc(x+w/2,y+h/2,w*.36*p,0,6.283);ctx.fill();ctx.fillStyle='#111';ctx.beginPath();ctx.arc(x+w/2,y+h/2,w*.16,0,6.283);ctx.fill();}return true;
+  case'fiori':box('#5b6b4a');{const hz=w>h,n=Math.floor((hz?w:h)/10);for(let i=0;i<n;i++){const cx=hz?x+5+i*10:x+w/2,cy=hz?y+h/2:y+5+i*10;ctx.fillStyle='#3d5a2a';ctx.beginPath();ctx.arc(cx,cy,4.5,0,6.283);ctx.fill();
+    ctx.fillStyle=['#e8473b','#f2b632','#f4f1ea','#c084fc','#ff7ab8'][i%5];for(let k=0;k<4;k++){ctx.beginPath();ctx.arc(cx+Math.cos(k*1.57+i)*2.2,cy+Math.sin(k*1.57+i)*2.2,1.6,0,6.283);ctx.fill();}}}return true;
   case'vetrina':box('#7b5a3a');ctx.fillStyle='rgba(200,230,240,.6)';ctx.fillRect(x+3,y+3,w-6,h-6);for(let i=0;i<14;i++){ctx.fillStyle=i%3?'#c98a45':'#e8c27a';ctx.beginPath();ctx.ellipse(x+8+i*9,y+h/2,4,3,0,0,6.283);ctx.fill();}return true;
   case'pane':box('#6b4a30');for(let i=0;i<w/10;i++){ctx.fillStyle='#c98a45';ctx.beginPath();ctx.ellipse(x+6+i*10,y+h/2,4.5,4,0,0,6.283);ctx.fill();}return true;
   case'frigo2':box('#e9eef2');ctx.fillStyle='rgba(110,170,220,.55)';for(let i=0;i<w/24;i++)ctx.fillRect(x+3+i*24,y+3,20,h-6);return true;
@@ -146,7 +193,10 @@ function checkStairs(){if(!INT||!INT.stairs)return;for(const s of INT.stairs){co
 let SIDE=null;
 function randomDest(minD,maxD){for(let t=0;t<40;t++){const b=BLDS[(Math.random()*BLDS.length)|0];const d=Math.hypot(b.cx-player.x,b.cy-player.y);if(d<minD||d>maxD)continue;
   const r=nearestRoadPoint(b.cx,b.cy);if(!r)continue;return{x:r[0],y:r[1],street:streetAt(r[0],r[1])||districtAt(r[0],r[1])};}return null;}
-function startJob(s){if(SIDE){banner('Hai già un lavoretto','Finisci prima quello',1800);return;}
+const CHIACCHIERE=['Stasera c\'è gente da Chilivani, si sta tutti qui fino a tardi.','Hai visto che hanno rifatto il campetto? Domenica partita, se ci sei.',
+  'Mio cugino dice che a Pattada fanno le resolze più belle della Sardegna. Io dico che ha ragione.','Ajò, offri tu il prossimo giro?',
+  'Se ti serve una mano per qualche lavoretto, chiedi al barista: lui sa sempre chi cerca qualcuno.','Questa canzone la mettono ogni sera. Ormai la sa a memoria tutta Ozieri.'];
+function startJob(s){if(s.job==='chiacchiere'){say([['narr',pick(CHIACCHIERE)]]);return;}if(SIDE){banner('Hai già un lavoretto','Finisci prima quello',1800);return;}
   const out=intReturn?{x:intReturn.x,y:intReturn.y}:{x:player.x,y:player.y};
   if(s.job==='consegna'){const d=randomDest(4000,18000);if(!d)return;const dist=Math.hypot(d.x-out.x,d.y-out.y),T=Math.round(dist/230+35);
     SIDE={type:'consegna',giver:s.giver,t:'Consegna',text:'Porta le pizze in '+d.street,target:d,timer:T,max:T,reward:Math.round(8+dist/900),home:out};

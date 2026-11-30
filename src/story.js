@@ -83,7 +83,7 @@ const WEAPONS=[{n:'Pugni',ic:'✊',dmg:12,range:24,cd:0.38},{n:'Leppa',ic:'🔪'
 function attack(){
   if(paused||dlgOpen||callOpen||player.inCar||player.atkCd>0||!started)return;
   const W_=WEAPONS[player.weapon];player.atkCd=W_.cd;player.atk=0.001;sfx(player.weapon?'slash':'swing');
-  const fx=Math.cos(player.a),fy=Math.sin(player.a),hit=o=>{const dx=o.x-player.x,dy=o.y-player.y,d=Math.hypot(dx,dy);return d<W_.range+8&&(dx*fx+dy*fy)/(d||1)>0.2;};
+  const fx=Math.cos(player.a),fy=Math.sin(player.a),hit=o=>{if(lvClash(o,player))return false;const dx=o.x-player.x,dy=o.y-player.y,d=Math.hypot(dx,dy);return d<W_.range+8&&(dx*fx+dy*fy)/(d||1)>0.2;};
   let any=false;
   for(const f of foes){if(f.state==='dead'||!hit(f))continue;any=true;f.hp-=W_.dmg*(0.85+Math.random()*.3);f.hurt=0.2;f.wind=0;
     const d=Math.hypot(f.x-player.x,f.y-player.y)||1;const kx=f.x+(f.x-player.x)/d*14,ky=f.y+(f.y-player.y)/d*14;if(freeCircle(kx,ky,7)){f.x=kx;f.y=ky;}
@@ -138,7 +138,7 @@ function spawnFight(){foes.length=0;const c=freeSpotNear(STATION_YARD.x+25,STATI
 function storyUpdate(dt){
   player.atkCd=Math.max(0,player.atkCd-dt);if(player.atk>0){player.atk+=dt*5;if(player.atk>1)player.atk=0;}
   hurtT=Math.max(0,hurtT-dt);
-  updateFoes(dt);sideUpdate(dt);
+  updateFoes(dt);sideUpdate(dt);localsUpdate(dt);
   const near=(t,r)=>Math.hypot(player.x-t.x,player.y-t.y)<r;
   if(M1.step===1&&INT===STUDIO_INT&&near(GEM,30)){say([
       ['gem','Eccoti, grazie di essere venuto.'],

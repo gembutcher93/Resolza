@@ -10,6 +10,7 @@ const ITEMS={
   gratta:{n:'Gratta e vinci',ic:'🎟️',d:'Grattalo: magari è la volta buona.',use:true},
   panino:{n:'Panino',ic:'🥪',d:'+30 salute',use:true},
   acqua:{n:'Acqua',ic:'💧',d:'+5 salute',use:true},
+  fiori:{n:'Fiori',ic:'💐',d:'Dall\'Isola fiorita. Per qualcuno di speciale.'},
 };
 player.inv=player.inv||{};
 function hasItem(k){return (player.inv[k]||0)>0;}

@@ -97,6 +97,7 @@ function renderInterior(){const I=INT,z=cam.z,s=DPR*z;
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#0d0e10';ctx.fillRect(0,0,cv.width,cv.height);
   ctx.setTransform(s,0,0,s,cv.width/2-s*cam.x,cv.height/2-s*cam.y);
   for(const f of I.floors){const [x,y,w,h]=f.r;ctx.fillStyle=f.c;ctx.fillRect(x,y,w,h);
+    if(f.check){ctx.fillStyle=f.check;for(let gx=0,i=0;gx<w;gx+=f.tile,i++)for(let gy=0,j=0;gy<h;gy+=f.tile,j++)if((i+j)%2)ctx.fillRect(x+gx,y+gy,Math.min(f.tile,w-gx),Math.min(f.tile,h-gy));}
     if(f.tile){ctx.strokeStyle='rgba(0,0,0,.08)';ctx.lineWidth=.6;for(let gx=x;gx<x+w;gx+=f.tile){ctx.beginPath();ctx.moveTo(gx,y);ctx.lineTo(gx,y+h);ctx.stroke();}
       for(let gy=y;gy<y+h;gy+=f.tile){ctx.beginPath();ctx.moveTo(x,gy);ctx.lineTo(x+w,gy);ctx.stroke();}}
     if(f.wood){for(let gy=y,i=0;gy<y+h;gy+=7,i++){ctx.fillStyle=i%2?'rgba(0,0,0,.08)':'rgba(255,255,255,.04)';ctx.fillRect(x,gy,w,7);

@@ -16,7 +16,7 @@ await pg.evaluate(() => { try { localStorage.clear(); } catch (e) {} document.ge
 await pg.waitForTimeout(300);
 await pg.evaluate(() => { endIntro(false); hideMenu(); player.name = 'Test'; player.inv = {}; beginGame(3); });
 await pg.waitForTimeout(2500); await pg.screenshot({ path: join(OUT, '01-avvio.png') });
-for (const [k, how] of [['pizzeria', 'custom'], ['tabacchi', 'custom'], ['farmac', 'n'], ['cantaro', 'custom']]) {
+for (const [k, how] of [['pizzeria', 'custom'], ['tabacchi', 'custom'], ['farmac', 'n'], ['cantaro', 'custom'], ['nazionale', 'custom'], ['centrale', 'custom'], ['fioraio', 'custom']]) {
   const r = await pg.evaluate(([k, how]) => { if (INT) exitInterior();
     const p = POIS.find(p => how === 'custom' ? p.custom === k : new RegExp(k, 'i').test(p.n) && enterable(p)); if (!p) return 'manca ' + k;
     const d = doorOf(p); player.x = d.x; player.y = d.y; const nd = nearDoor(); if (nd) enterDoor(nd); while (dlgOpen) nextLine();
@@ -28,5 +28,25 @@ const f = await pg.evaluate(() => { const p = makePed(player.x + 15, player.y); 
 await pg.waitForTimeout(2000);
 console.log('rissa:', f, '→', await pg.evaluate(() => __p.state + ', salute giocatore ' + Math.round(player.hp)));
 await pg.screenshot({ path: join(OUT, '02-rissa.png') });
+
+// ponte dei Manunta: livelli e ringhiere (coordinate in metri)
+const ponte = await pg.evaluate(() => { const at = (x, y) => { player.x = x * 10; player.y = y * 10; updLv(player); return player.lv; }, blk = (x, y) => brBlk(player, x * 10, y * 10, 7);
+  const r = [];
+  r.push(['fuori dal ponte', at(30272, 25383) === -1]);
+  r.push(['sotto, entrando dal fianco', at(30272, 25377) === 0]);
+  r.push(['sotto: la spalla del ponte blocca', blk(30276.5, 25370.6)]);
+  r.push(['sotto: si passa verso nord', !blk(30272, 25366)]);
+  at(30258, 25366);
+  r.push(['sopra, entrando dalla testata', at(30269, 25370) === 1]);
+  r.push(['sopra: la ringhiera blocca', blk(30272, 25376)]);
+  r.push(['sopra: si prosegue su via Roma', !blk(30274.5, 25371)]);
+  return r.map(([n, ok]) => (ok ? 'ok   ' : 'FAIL ') + n).join('\n'); });
+console.log('ponte:\n' + ponte);
+// viste della mappa: ponte, piazza, campo da calcio, parcheggio, La Centrale
+for (const [n, x, y, z] of [['ponte', 30273, 25371, 2], ['piazza', 30340, 25275, .7], ['calcio', 30517, 25068, .5], ['parcheggio', 30532, 25807, .7], ['centrale', 30305, 25368, 1.4], ['studio', 30490, 25385, 1.4]]) {
+  await pg.evaluate(([x, y, z]) => { if (INT) exitInterior(); player.x = x * 10; player.y = y * 10; updLv(player); cam.x = player.x; cam.y = player.y; cam.z = z; userZoom = z / (baseZ * 1.75); }, [x, y, z]);
+  await pg.waitForTimeout(1500); await pg.screenshot({ path: join(OUT, 'map-' + n + '.png') });
+}
+console.log('FPS (2 s a piazza Garibaldi):', await pg.evaluate(() => new Promise(r => { player.x = 303400; player.y = 252750; let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 2000) requestAnimationFrame(f); else r(Math.round(n / 2)); }; requestAnimationFrame(f); })));
 console.log(errs.length ? 'ERRORI:\n' + errs.join('\n') : 'Nessun errore JS');
 await b.close();
