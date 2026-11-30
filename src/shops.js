@@ -1,0 +1,164 @@
+/* =====================================================================
+   LOCALI: interni per tipo di attività, pizzeria Sanna a due piani,
+   Cantaro (bar, pizzeria, tabaccheria) e lavoretti secondari.
+   ===================================================================== */
+
+/* ---------- i tre locali del Cantaro, accanto a Idexe' (non presenti su OpenStreetMap) ---------- */
+(()=>{const id=POIS.find(p=>/idexe/i.test(p.n));if(!id)return;const d0=doorOf(id);if(!d0)return;
+  let bd=1e18,tang=[1,0];
+  for(const f of grid[gi(Math.floor(d0.x/CS),Math.floor(d0.y/CS))]){if(f.L!==2||f.pr===0)continue;const p=f.p;
+    for(let i=2;i<p.length;i+=2){const d=segD2(d0.x,d0.y,p[i-2],p[i-1],p[i],p[i+1]);if(d<bd){bd=d;const dx=p[i]-p[i-2],dy=p[i+1]-p[i-1],L=Math.hypot(dx,dy)||1;tang=[dx/L,dy/L];}}}
+  if(tang[0]<0)tang=[-tang[0],-tang[1]];
+  const add=(off,c,n,t,custom)=>{const x=d0.x+tang[0]*off*PXM,y=d0.y+tang[1]*off*PXM,p={i:9000+POIS.length,c,n,t,custom,x:x+(id.x-d0.x),y:y+(id.y-d0.y)};p.door={x,y,a:d0.a};POIS.push(p);};
+  add(15,0,'Bar Il Cantaro','cafe','cantaro');add(24,1,'Pizzeria Sanna','restaurant','pizzeria');add(33,2,'Tabaccheria Il Mago di Oz','tobacco','tabacchi');})();
+
+/* ---------- tipo di locale dal nome e dal tipo OSM ---------- */
+function shopKind(p){const t=(p.t||'')+' '+p.n.toLowerCase();
+  if(p.custom==='pizzeria')return'pizzeria';
+  if(/farmac|pharmacy|chemist|herbal|erboris|optic|ottic|hearing|acustic/.test(t))return'farmacia';
+  if(/tobacco|tabacc|newsagent|edicol|stationery|cartoler|ticket|copyshop/.test(t))return'tabacchi';
+  if(/clothes|shoes|abbigli|moda|boutique|calzat|sport|tailor|sewing|jewel|gioiell/.test(t))return'abiti';
+  if(/hairdress|parrucch|barbier|acconc|estetic|beauty/.test(t))return'parrucchiere';
+  if(/bakery|pastry|panific|pasticc|forno|dolci|dairy|latter/.test(t))return'forno';
+  if(/supermarket|convenience|greengrocer|butcher|alimentar|market|conad|despar|eurospin|lidl|sisa|crai|macell|ortofr|beverages|alcohol|wine|coffee/.test(t))return'market';
+  if(/hardware|ferrament|agrarian|plumbing|houseware|trade|edil|car_repair|car/.test(t))return'ferramenta';
+  if(p.c===0)return'bar';if(p.c===1)return'ristorante';return'negozio';}
+
+const PALE=['#d9c9a8','#c9c2b4','#b9a585','#8a6a4a','#e6e2d8'];
+function makeShopInterior(p){const k=shopKind(p);if(k==='pizzeria')return makePizzeria(p);
+  const R=rnd(p.i*7+3),I={name:p.n,kind:k,w:150,h:200,floors:[],walls:[],solids:[],chairs:[],npcs:[],svc:[],stairs:[]};
+  const staff=(x,y,a)=>{const n={x,y,a,look:BARTENDER()};I.npcs.push(n);return n;},S=(r,kk,l,o)=>I.solids.push(Object.assign({r,k:kk,l},o||{}));
+  const floor=(c,o)=>I.floors.push(Object.assign({r:[0,0,I.w,I.h],c},o||{}));
+  if(k==='bar'){I.w=150;I.h=225;floor(pick(PALE),{wood:R()<.5,tile:12});
+    S([0,20,12,150],'bottiglie');S([38,30,22,125],'banco','Banco');S([66,6,40,12],'macchinacaffe');
+    staff(22,92,0);I.svc.push({x:72,y:92,label:'ORDINA',items:[{n:'Caffè',p:1.5,hp:15},{n:'Panino',p:4,hp:40}]});
+    for(const [tx,ty] of [[105,55],[110,120],[100,180]]){S([tx-11,ty-11,22,22],'tavolo');I.chairs.push([tx-17,ty],[tx+17,ty]);}
+    if(R()<.7){const c=I.chairs[2];I.npcs.push({x:c[0],y:c[1],a:0,look:BARTENDER(),seated:true});}
+    if(p.custom==='cantaro'){I.name='Bar Il Cantaro';I.svc.push({x:72,y:150,label:'LAVORETTO',job:'commissione',giver:'Marilena',items:[{n:'Una commissione per Marilena',p:0,hp:0}]});}
+    else I.svc.push({x:72,y:150,label:'LAVORETTO',job:'commissione',giver:'il barista',items:[{n:'Una commissione',p:0,hp:0}]});}
+  else if(k==='ristorante'){I.w=200;I.h=250;floor(pick(PALE),{wood:true});
+    S([150,170,50,26],'banco','Cassa');staff(176,212,-Math.PI/2);
+    I.svc.push({x:150,y:218,label:'MANGIA',items:[{n:'Menù del giorno',p:12,hp:100}]});
+    I.svc.push({x:120,y:200,label:'LAVORETTO',job:'consegna',giver:'il ristorante',items:[{n:'Consegna a domicilio',p:0,hp:0}]});
+    for(let r=0;r<3;r++)for(let c=0;c<2;c++){const tx=40+c*70,ty=40+r*60;S([tx-14,ty-12,28,24],'tavolo',null,{sq:true});I.chairs.push([tx-20,ty],[tx+20,ty]);}
+    I.npcs.push({x:I.chairs[1][0],y:I.chairs[1][1],a:Math.PI,look:BARTENDER(),seated:true});}
+  else if(k==='farmacia'){I.w=160;I.h=190;floor('#eef0f1',{tile:12});
+    S([0,0,160,16],'farmascaffale');S([0,30,14,120],'farmascaffale');S([146,30,14,120],'farmascaffale');S([30,58,100,18],'bancoBianco','Banco');
+    S([64,104,32,22],'espositore');staff(80,40,Math.PI/2);I.sign='croce';
+    I.svc.push({x:80,y:88,label:'COMPRA',items:[{n:'Kit di pronto soccorso',p:25,hp:100},{n:'Cerotti',p:5,hp:25}]});}
+  else if(k==='abiti'){I.w=160;I.h=200;floor('#ece7df',{wood:R()<.6});
+    S([0,0,160,14],'appendiabiti');S([0,20,14,130],'appendiabiti');S([40,50,26,26],'stender');S([90,50,26,26],'stender');S([40,110,26,26],'stender');S([90,110,26,26],'stender');
+    S([140,20,20,40],'camerino','Camerino');S([124,150,36,22],'banco','Cassa');I.mann=[[110,170],[30,170]];staff(142,140,Math.PI/2);
+    I.svc.push({x:132,y:184,label:'COMPRA',items:[{n:'Maglia nuova',p:25,hp:0,look:'shirt'},{n:'Pantaloni nuovi',p:30,hp:0,look:'pants'}]});}
+  else if(k==='market'||k==='forno'){I.w=170;I.h=210;floor('#dcdad4',{tile:14});
+    if(k==='forno'){S([20,40,130,22],'vetrina','Bancone');S([0,0,170,16],'pane');staff(85,24,Math.PI/2);
+      I.svc.push({x:85,y:76,label:'COMPRA',items:[{n:'Pane e focaccia',p:3,hp:30},{n:'Seadas',p:4,hp:35}]});}
+    else{S([0,0,170,16],'frigo2');S([0,20,14,140],'frutta');S([40,40,14,100],'gondola');S([80,40,14,100],'gondola');S([120,40,14,100],'gondola');
+      S([20,168,40,20],'cassaNastro','Cassa');staff(40,160,Math.PI/2);
+      I.svc.push({x:70,y:190,label:'COMPRA',items:[{n:'Acqua e snack',p:2,hp:10},{n:'Spesa veloce',p:6,hp:45}]});}}
+  else if(k==='parrucchiere'){I.w=150;I.h=180;floor('#e9e4dc',{tile:10});
+    S([0,20,12,120],'specchio');for(const y of [40,80,120])S([16,y-10,20,20],'poltrona');S([120,10,30,40],'lavatesta');S([110,140,40,20],'banco','Cassa');
+    staff(44,80,Math.PI);I.npcs.push({x:26,y:40,a:Math.PI,look:BARTENDER(),seated:true});
+    I.svc.push({x:60,y:120,label:'TAGLIO',items:[{n:'Taglio nuovo',p:15,hp:0,look:'hair'}]});}
+  else if(k==='tabacchi'){I.w=140;I.h=170;floor('#cfc8bb',{tile:12});
+    S([0,0,140,18],'sigarette');S([20,40,100,18],'banco','Banco');S([0,70,14,80],'riviste');S([110,100,24,24],'lotto','Lotto');staff(70,26,Math.PI/2);
+    I.svc.push({x:70,y:72,label:'COMPRA',items:[{n:'Gratta e vinci',p:2,hp:0,item:'gratta'},{n:'Acqua',p:1,hp:5}]});
+    if(p.custom==='tabacchi')I.name='Tabaccheria Il Mago di Oz';}
+  else if(k==='ferramenta'){I.w=160;I.h=200;floor('#bdbab2',{tile:16});
+    S([0,0,160,16],'metallo');S([0,20,16,140],'metallo');S([50,40,16,100],'metallo');S([100,40,16,100],'metallo');S([120,160,40,22],'banco','Banco');staff(140,150,Math.PI/2);
+    I.svc.push({x:128,y:190,label:'COMPRA',items:[{n:'Attrezzi (nessun effetto, per ora)',p:5,hp:0}]});}
+  else{I.w=150;I.h=190;floor(pick(PALE),{tile:12});
+    S([0,0,150,16],'scatole');S([0,20,14,120],'scatole');S([40,60,30,30],'espositore');S([90,60,30,30],'espositore');S([110,150,40,22],'banco','Cassa');staff(130,140,Math.PI/2);
+    I.svc.push({x:118,y:180,label:'COMPRA',items:[{n:'Acqua e snack',p:2,hp:10}]});}
+  I.door={x:I.w*0.5,w:40};I.spawn=[I.door.x,I.h-18];return I;}
+
+/* ---------- Pizzeria Sanna: piano terra + soppalco a L ---------- */
+const SUPPIO={x:84,y:26,a:Math.PI/2,look:{skin:2,hair:5,style:0,width:1.18,shirtHex:'#f2f0ea',pants:0},name:'Suppio'};
+function makePizzeria(p){
+  const G={name:'Pizzeria Sanna',kind:'pizzeria',w:100,h:175,floors:[{r:[0,0,100,175],c:'#b99a76',tile:11},{r:[0,0,48,44],c:'#d9d2c4',tile:8}],walls:[],chairs:[],npcs:[],svc:[],stairs:[],solids:[
+    {r:[0,0,46,18],k:'fornoLegna',l:'Forno'},{r:[0,22,40,10],k:'piano'},
+    {r:[0,48,14,14],k:'frigo3'},{r:[0,64,14,14],k:'frigo3'},
+    {r:[56,40,44,16],k:'banco',l:'Bancone'},{r:[86,56,14,30],k:'banco'},
+    {r:[8,104,16,16],k:'tavolo',sq:true},{r:[8,136,16,16],k:'tavolo',sq:true}],
+    bagno:{x:0,y:84,h:14},stepsR:[70,96,30,64],door:{x:42,w:30},spawn:[42,160]};
+  G.chairs.push([30,112],[30,144]);
+  const pizzaiolo={x:22,y:40,a:-Math.PI/2,look:{skin:1,hair:0,style:1,width:1.05,shirtHex:'#f2f0ea',pants:0}};
+  G.npcs.push(SUPPIO,pizzaiolo,{x:30,y:144,a:Math.PI,look:BARTENDER(),seated:true});
+  G.svc.push({x:70,y:70,label:'ORDINA',items:[{n:'Pizza al taglio',p:3,hp:30},{n:'Pizza intera',p:7,hp:70}]});
+  G.svc.push({x:66,y:30,label:'LAVORETTO',job:'consegna',giver:'Suppio',items:[{n:'Consegna pizze per Suppio',p:0,hp:0}]});
+  const U={name:'Pizzeria Sanna · soppalco',kind:'soppalco',w:100,h:125,floors:[{r:[0,0,100,125],c:'#a3825e',wood:true}],walls:[],chairs:[],npcs:[],svc:[],stairs:[],
+    solids:[{r:[0,72,62,53],k:'vuoto'},{r:[10,14,18,18],k:'tavolo',sq:true},{r:[44,14,18,18],k:'tavolo',sq:true},{r:[76,30,18,18],k:'tavolo',sq:true},{r:[76,62,14,14],k:'tavolo',sq:true}],
+    stepsR:[66,96,34,29],door:{x:0,w:0},spawn:[82,92]};
+  U.chairs.push([19,40],[53,40],[70,39],[94,39]);U.npcs.push({x:19,y:40,a:-Math.PI/2,look:BARTENDER(),seated:true},{x:53,y:40,a:-Math.PI/2,look:BARTENDER(),seated:true});
+  G.talk=[['suppio','Ajò, {nome}! Ti faccio una pizza? Oppure, se hai una macchina, ho delle consegne da fare.']];
+  G.stairs.push({trig:[70,96,30,12],to:U,spawn:[82,90],msg:'Soppalco'});
+  U.stairs.push({trig:[66,116,34,9],to:G,spawn:[84,112],msg:'Piano terra'});
+  return G;}
+
+/* ---------- arredi ---------- */
+function drawFurniture(o){const [x,y,w,h]=o.r,k=o.k;const box=(c)=>{ctx.fillStyle=c;rrc(x,y,w,h,2);};
+  switch(k){
+  case'macchinacaffe':box('#9aa0a8');ctx.fillStyle='#222';ctx.fillRect(x+4,y+3,8,6);ctx.fillRect(x+16,y+3,8,6);ctx.fillStyle='#c0392b';ctx.fillRect(x+30,y+4,5,4);return true;
+  case'farmascaffale':box('#f7f8f8');{const hz=w>h,n=Math.floor((hz?w:h)/9);for(let i=0;i<n;i++){ctx.fillStyle=['#2f9e57','#e8f0f6','#3b82c4','#f2f0ea','#e8473b'][i%5];
+    if(hz)ctx.fillRect(x+2+i*9,y+3,7,h-6);else ctx.fillRect(x+3,y+2+i*9,w-6,7);}}return true;
+  case'bancoBianco':box('#f4f4f2');ctx.fillStyle='#2f9e57';ctx.fillRect(x,y+h-3,w,3);ctx.fillStyle='#ccc';ctx.fillRect(x+10,y+4,10,8);return true;
+  case'espositore':box('#e6e1d6');for(let i=0;i<4;i++){ctx.fillStyle=['#e8473b','#3b82c4','#f2b632','#2f9e57'][i];ctx.fillRect(x+4+(i%2)*(w/2-2),y+4+((i/2)|0)*(h/2-2),w/2-6,h/2-6);}return true;
+  case'appendiabiti':box('#3a3530');{const hz=w>h,n=Math.floor((hz?w:h)/6);for(let i=0;i<n;i++){ctx.fillStyle=['#b8312f','#2c5aa0','#e0a526','#ddd','#2f7d4f','#1d1d1f','#8e44ad'][(i*3)%7];
+    if(hz)ctx.fillRect(x+1+i*6,y+2,5,h+6);else ctx.fillRect(x+2,y+1+i*6,w+6,5);}}return true;
+  case'stender':ctx.strokeStyle='#888';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x+w/2,y+h/2,w/2-2,0,6.283);ctx.stroke();
+    for(let i=0;i<10;i++){const a=i/10*6.283;ctx.fillStyle=['#b8312f','#2c5aa0','#e0a526','#ddd','#2f7d4f'][i%5];ctx.save();ctx.translate(x+w/2+Math.cos(a)*(w/2-2),y+h/2+Math.sin(a)*(h/2-2));ctx.rotate(a);ctx.fillRect(-1,-4,6,8);ctx.restore();}return true;
+  case'camerino':box('#6b2f3a');ctx.fillStyle='#8a3d4a';for(let i=0;i<h;i+=5)ctx.fillRect(x,y+i,w,2);return true;
+  case'vetrina':box('#7b5a3a');ctx.fillStyle='rgba(200,230,240,.6)';ctx.fillRect(x+3,y+3,w-6,h-6);for(let i=0;i<14;i++){ctx.fillStyle=i%3?'#c98a45':'#e8c27a';ctx.beginPath();ctx.ellipse(x+8+i*9,y+h/2,4,3,0,0,6.283);ctx.fill();}return true;
+  case'pane':box('#6b4a30');for(let i=0;i<w/10;i++){ctx.fillStyle='#c98a45';ctx.beginPath();ctx.ellipse(x+6+i*10,y+h/2,4.5,4,0,0,6.283);ctx.fill();}return true;
+  case'frigo2':box('#e9eef2');ctx.fillStyle='rgba(110,170,220,.55)';for(let i=0;i<w/24;i++)ctx.fillRect(x+3+i*24,y+3,20,h-6);return true;
+  case'frutta':{const n=Math.floor(h/14);for(let i=0;i<n;i++){ctx.fillStyle='#8a6a48';ctx.fillRect(x,y+i*14,w,13);const c=['#e8473b','#f2b632','#5fae3a','#e67e22','#8e44ad'][i%5];ctx.fillStyle=c;
+    for(let j=0;j<4;j++){ctx.beginPath();ctx.arc(x+3+((j%2)*7),y+i*14+3+((j/2)|0)*6,2.6,0,6.283);ctx.fill();}}}return true;
+  case'gondola':box('#c7c9cc');{const n=Math.floor(h/8);for(let i=0;i<n;i++){ctx.fillStyle=['#e8473b','#3b82c4','#f2b632','#2f9e57','#f2f0ea','#e67e22'][(i+(x|0))%6];ctx.fillRect(x+2,y+1+i*8,w/2-3,7);ctx.fillRect(x+w/2+1,y+1+i*8,w/2-3,7);}}return true;
+  case'cassaNastro':box('#3a3a3f');ctx.fillStyle='#111';ctx.fillRect(x+3,y+4,w-14,h-8);ctx.fillStyle='#ddd';ctx.fillRect(x+w-10,y+3,8,8);return true;
+  case'specchio':box('#bcd8e6');ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(x+2,y+4,3,h-8);return true;
+  case'poltrona':ctx.fillStyle='#1c1c20';ctx.beginPath();ctx.arc(x+w/2,y+h/2,w/2,0,6.283);ctx.fill();ctx.fillStyle='#c0392b';ctx.beginPath();ctx.arc(x+w/2,y+h/2,w/2-3,0,6.283);ctx.fill();return true;
+  case'lavatesta':box('#2a2a2e');ctx.fillStyle='#e9eef2';ctx.beginPath();ctx.ellipse(x+w/2,y+12,9,7,0,0,6.283);ctx.fill();return true;
+  case'sigarette':box('#3a2f28');{const n=Math.floor(w/5);for(let i=0;i<n;i++)for(let j=0;j<3;j++){ctx.fillStyle=['#e6e6e6','#c0392b','#f2b632','#2c5aa0','#111'][(i+j*2)%5];ctx.fillRect(x+1+i*5,y+2+j*5,4,4);}}return true;
+  case'riviste':box('#6b5a4a');for(let i=0;i<h/9;i++){ctx.fillStyle=['#e8473b','#3b82c4','#f2b632','#ddd'][i%4];ctx.fillRect(x+2,y+2+i*9,w-4,7);}return true;
+  case'lotto':box('#2f9e57');ctx.fillStyle='#f2b632';ctx.fillRect(x+4,y+4,w-8,6);ctx.fillStyle='#fff';ctx.fillRect(x+4,y+13,w-8,6);return true;
+  case'metallo':box('#7c8087');{const hz=w>h,n=Math.floor((hz?w:h)/10);for(let i=0;i<n;i++){ctx.fillStyle=['#b9bec6','#e8473b','#f2b632','#555'][i%4];if(hz)ctx.fillRect(x+2+i*10,y+4,7,h-8);else ctx.fillRect(x+4,y+2+i*10,w-8,7);}}return true;
+  case'scatole':box('#8a7050');{const hz=w>h,n=Math.floor((hz?w:h)/12);for(let i=0;i<n;i++){ctx.fillStyle=['#c9a46a','#b8862f','#d9c49a'][i%3];if(hz)ctx.fillRect(x+2+i*12,y+3,10,h-6);else ctx.fillRect(x+3,y+2+i*12,w-6,10);}}return true;
+  case'fornoLegna':ctx.fillStyle='#6b6157';rrc(x,y,w,h,3);ctx.fillStyle='#8a3a22';ctx.beginPath();ctx.ellipse(x+w/2,y+h*0.45,w*0.36,h*0.36,0,0,6.283);ctx.fill();
+    ctx.fillStyle='#ffb347';ctx.globalAlpha=.7+.3*Math.sin(time*9);ctx.beginPath();ctx.ellipse(x+w/2,y+h*0.45,w*0.18,h*0.18,0,0,6.283);ctx.fill();ctx.globalAlpha=1;return true;
+  case'piano':box('#cfd3d8');ctx.fillStyle='#f2efe6';ctx.beginPath();ctx.arc(x+12,y+5,4,0,6.283);ctx.fill();ctx.fillStyle='#c0392b';ctx.beginPath();ctx.arc(x+24,y+5,4,0,6.283);ctx.fill();return true;
+  case'frigo3':box('#e9eef2');ctx.fillStyle='rgba(110,170,220,.55)';ctx.fillRect(x+2,y+2,w-4,h-4);ctx.fillStyle='#e8473b';ctx.fillRect(x+3,y+4,3,3);return true;
+  case'vuoto':ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#5a4030';ctx.lineWidth=2.5;ctx.strokeRect(x+1,y+1,w-2,h-2);
+    ctx.lineWidth=1;for(let i=x+4;i<x+w;i+=6){ctx.beginPath();ctx.moveTo(i,y);ctx.lineTo(i,y+3);ctx.stroke();}
+    ctx.fillStyle='rgba(255,255,255,.4)';ctx.font='600 5px Rubik, sans-serif';ctx.textAlign='center';ctx.fillText('(si vede il piano di sotto)',x+w/2,y+h/2);return true;
+  }return false;}
+function drawInteriorExtras(I){
+  if(I.stepsR){const [x,y,w,h]=I.stepsR;ctx.fillStyle='#8f7a62';ctx.fillRect(x,y,w,h);for(let i=0;i<h;i+=6){ctx.fillStyle=`rgba(0,0,0,${0.08+0.25*(i/h)})`;ctx.fillRect(x,y+i,w,2);}
+    ctx.fillStyle='rgba(255,255,255,.7)';ctx.font='700 5px Rubik, sans-serif';ctx.textAlign='center';ctx.fillText(I.kind==='soppalco'?'↓ scale':'↑ scale al soppalco',x+w/2,y+(I.kind==='soppalco'?h-4:6));}
+  if(I.bagno){ctx.fillStyle='#e7e2d6';ctx.fillRect(I.bagno.x,I.bagno.y,3,I.bagno.h);ctx.fillStyle='#6b4a30';ctx.fillRect(I.bagno.x,I.bagno.y+1,4,I.bagno.h-2);
+    ctx.fillStyle='rgba(255,255,255,.6)';ctx.font='600 4px Rubik, sans-serif';ctx.textAlign='left';ctx.fillText('WC',I.bagno.x+6,I.bagno.y+I.bagno.h/2+1);}
+  if(I.mann)for(const m of I.mann){ctx.fillStyle='#d9cfc0';ctx.beginPath();ctx.ellipse(m[0],m[1],6,9,0,0,6.283);ctx.fill();ctx.fillStyle='#b8312f';ctx.beginPath();ctx.ellipse(m[0],m[1],5,7,0,0,6.283);ctx.fill();ctx.fillStyle='#d9cfc0';ctx.beginPath();ctx.arc(m[0],m[1],3,0,6.283);ctx.fill();}
+  if(I.sign==='croce'){const x=I.w-16,y=I.h-16;ctx.fillStyle='#2f9e57';ctx.fillRect(x-2,y-6,4,12);ctx.fillRect(x-6,y-2,12,4);}
+}
+function checkStairs(){if(!INT||!INT.stairs)return;for(const s of INT.stairs){const [x,y,w,h]=s.trig;if(player.x>x&&player.x<x+w&&player.y>y&&player.y<y+h){
+  INT=s.to;player.x=s.spawn[0];player.y=s.spawn[1];cam.x=player.x;cam.y=player.y;sfx('door');showDistrict(s.msg);return;}}}
+
+/* ---------- lavoretti: consegne e commissioni ---------- */
+let SIDE=null;
+function randomDest(minD,maxD){for(let t=0;t<40;t++){const b=BLDS[(Math.random()*BLDS.length)|0];const d=Math.hypot(b.cx-player.x,b.cy-player.y);if(d<minD||d>maxD)continue;
+  const r=nearestRoadPoint(b.cx,b.cy);if(!r)continue;return{x:r[0],y:r[1],street:streetAt(r[0],r[1])||districtAt(r[0],r[1])};}return null;}
+function startJob(s){if(SIDE){banner('Hai già un lavoretto','Finisci prima quello',1800);return;}
+  const out=intReturn?{x:intReturn.x,y:intReturn.y}:{x:player.x,y:player.y};
+  if(s.job==='consegna'){const d=randomDest(4000,18000);if(!d)return;const dist=Math.hypot(d.x-out.x,d.y-out.y),T=Math.round(dist/230+35);
+    SIDE={type:'consegna',giver:s.giver,t:'Consegna',text:'Porta le pizze in '+d.street,target:d,timer:T,max:T,reward:Math.round(8+dist/900),home:out};
+    addItem('pizze');say([[s.giver==='Suppio'?'suppio':'narr',s.giver==='Suppio'?'Oh {nome}! Mi porti queste pizze in '+d.street+'? Calde, eh: hai '+T+' secondi.':'Una consegna in '+d.street+', hai '+T+' secondi.']]);}
+  else{const d=randomDest(2500,9000);if(!d)return;
+    SIDE={type:'commissione',giver:s.giver,t:'Commissione',text:'Ritira la busta in '+d.street,target:d,stage:0,reward:15,home:out};
+    say([[s.giver==='Marilena'?'marilena':'narr','Mi fai un favore, {nome}? C\'è una busta da ritirare in '+d.street+'. Poi riportamela qui.']]);}
+  sfx('pick');}
+function sideUpdate(dt){if(!SIDE)return;
+  if(SIDE.timer!==undefined){SIDE.timer-=dt;if(SIDE.timer<=0){banner('Consegna fallita','Le pizze si sono freddate',2200);removeItem('pizze');SIDE=null;return;}}
+  if(INT)return;const d=Math.hypot(player.x-SIDE.target.x,player.y-SIDE.target.y);
+  if(d<60&&(!player.inCar||Math.hypot(player.inCar.vx,player.inCar.vy)<60)){
+    if(SIDE.type==='consegna'){const bonus=Math.round(SIDE.timer/SIDE.max*8);giveMoney(SIDE.reward+bonus,'Consegna');removeItem('pizze');banner('CONSEGNATO','+'+(SIDE.reward+bonus)+' €',2200);sfx('win');SIDE=null;}
+    else if(SIDE.stage===0){SIDE.stage=1;addItem('busta');SIDE.text='Riporta la busta a '+(SIDE.giver==='Marilena'?'Marilena al Cantaro':'al bar');SIDE.target=SIDE.home;sfx('pick');banner('Busta ritirata','Riportala indietro',1800);}
+    else{removeItem('busta');giveMoney(SIDE.reward,'Commissione');banner('FATTO','+'+SIDE.reward+' €',2000);sfx('win');SIDE=null;}}}

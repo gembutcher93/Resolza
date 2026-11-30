@@ -1,0 +1,45 @@
+# Resolza – La rinascita di Amsicora
+
+Gioco mobile 2D visto dall'alto, stile GTA 1, ambientato nel Logudoro vero (Ozieri, San Nicola, Chilivani, Tula, Nughedu, Ardara, Ploaghe, Mores, Erula). PWA in un unico file HTML, pubblicata su Cloudflare Pages da questo repo.
+
+Autore: Gem (tatuatore e sviluppatore, Ozieri). Parla italiano, tono informale, lo chiama "amico". Testa sul telefono (Realme GT2 Pro, Chrome Android).
+
+## Come si lavora
+
+- **Non modificare mai `index.html` a mano.** Si modificano i file in `src/` e si lancia `node tools/build.mjs`, che scrive nella radice del repo `index.html`, `sw.js`, `manifest.webmanifest`, `_headers`. Cloudflare Pages serve la radice.
+- Ogni rilascio: alza `src/version.txt` (es. 0.12 → 0.13). Il build mette la versione nel titolo e nel nome della cache del service worker, così i telefoni scaricano la versione nuova.
+- Il build fa il controllo di sintassi (`node --check`) e si ferma se c'è un errore.
+- Prova nel browser: `npm i` (installa Playwright) e `npx playwright install chromium` una volta, poi `node tools/smoke.mjs` → screenshot in `tools/shots/` ed errori JS a schermo. Allarga lo smoke test quando aggiungi cose nuove.
+- Guarda sempre gli screenshot prima di dire che una cosa grafica è fatta.
+- Commit piccoli, uno per blocco di lavoro, messaggi in italiano. Push solo quando Gem dice ok.
+
+## Architettura (src/)
+
+I moduli sono script classici concatenati in quest'ordine dentro un solo `<script>`: `core.js`, `interior.js`, `shops.js`, `story.js`, `life.js`. Condividono le variabili globali (const/let): un modulo può usare quelle dei precedenti al caricamento, e quelle dei successivi solo dentro funzioni chiamate dopo.
+
+- `data.json` → costante `D`. Mappa da OpenStreetMap, quantizzata a 0,5 m. Unità del mondo: **10 px = 1 m** (`PXM`). `D.P` = punti d'interesse `[cat, x, y, nomeIdx, tipoIdx]` (coordinate × `U`=5 → px). `D.HG` altimetria (griglia 50 m), `D.VG` vegetazione (griglia 50 m), `D.MS` luoghi della missione, `D.L` etichette.
+- Proiezione usata per i dati (`tools/prep/prep2.py`): `x_m = (lon − 8.642) · cos(40.65°) · 111320`, `y_m = (40.814 − lat) · 110540`. Px = metri × 10. Serve per piazzare qualunque cosa da coordinate GPS.
+- **core.js**: rendering a canvas, strade (grafo `EDGES`/`ADJ`, A* per la polizia), edifici, terreno a chunk da 500 m, alberi e chioma (il giocatore a piedi passa sotto, buco radiale), collisioni, auto e traffico, pedoni (`makePed`, `updatePed`, `drawPed`), animali, soldi, minimappa e mappa grande, HUD. Ordine di disegno: terreno → aree → strade/ferrovie → pedoni → storyDraw → porte → auto → edifici → animali → chioma → ombreggiatura colline → giocatore → etichette.
+- **interior.js**: sistema degli interni (`INT`, `enterInterior`, `exitInterior`, `renderInterior`), studio di Gem (`STUDIO_INT`), porte sulla mappa (`enterable`, `doorOf`, `nearDoor`, `enterDoor`, `drawDoors`), servizi dentro i locali (`useService`).
+- **shops.js**: tipo di locale (`shopKind`: farmacia, tabacchi, abiti, parrucchiere, forno, market, ferramenta, bar, ristorante), interni generati per tipo (`makeShopInterior`), Pizzeria Sanna a due piani con scale (`makePizzeria`, `checkStairs`), arredi (`drawFurniture`), lavoretti (`SIDE`, `startJob`, `sideUpdate`). In cima c'è l'IIFE che aggiunge i locali che OSM non ha (Cantaro): **è il modello da seguire per aggiungere locali mancanti**.
+- **story.js**: salvataggio (localStorage), aspetto del personaggio e `drawPerson`, dialoghi (`say`, `SPEAKERS`), telefonate, banner, armi (`WEAPONS`) e `attack`, nemici (`foes`), missione 1 (`M1`), audio sintetizzato WebAudio, intro, menu, creazione personaggio.
+- **life.js**: zaino (`ITEMS`, `addItem`, `removeItem`, `useItem`), ruota delle armi, HUD compatto (riquadro con "i" per i dettagli, obiettivo comprimibile), reazioni dei pedoni (`hitPed`, `pedSpecial`: KO, rissosi che reagiscono, paurosi che scappano).
+- `head.html` / `tail.html`: CSS e markup dell'HUD, overlay, menu.
+
+`data/fermate.json`: 111 fermate ARST vere dentro la mappa (dal GTFS ufficiale): `[nome, x_m, y_m, [linee]]`, stessa proiezione (px = metri × 10).
+
+## Regole sul contenuto (non negoziabili)
+
+- I cattivi (i potenti, gli scagnozzi, i tombaroli) sono **inventati**. Nessuna persona reale in ruolo negativo.
+- Le attività commerciali vere compaiono solo in modo neutro o positivo.
+- Luca (titolare dello studio Podere 173) e Vittoria sono colleghi di Gem: solo ruoli positivi.
+- Non ricalcare immagini di Google Maps nei dati della mappa. Gli screenshot in `docs/riferimenti/` servono solo a capire **dove** sta una cosa (Gem li ha fatti per indicare posizioni); le forme vengono da OpenStreetMap o si disegnano a mano.
+- Testi in italiano; nomi in sardo dove Gem li dà (es. "Su punzu de bronzu", con la Z).
+
+## Prestazioni
+
+Si gioca sul telefono: niente allocazioni per frame nei cicli caldi, cache su canvas per ciò che non cambia (come terreno e alberi), griglie spaziali per le ricerche (`grid`, `egrid`, celle `CS`=1000 px). Controlla gli FPS dopo ogni modifica grafica pesante.
+
+## Lavoro da fare
+
+Vedi `docs/TODO.md`. Storia: `docs/bibbia.md` (la esporta Gem). Missioni arcane: `docs/missioni-arcane.md`.
