@@ -7,7 +7,7 @@
 const PS=4,PBOX=28,OUTL='rgba(30,19,12,.92)',SILVER='#dfe4ea';
 const pCache=new Map();let pBudget=0;
 function lookKey(L){return L._k||(L._k=[L.sex,L.skin,L.skinHex,L.hair,L.hairHex,L.hs,L.style,L.beard,L.glasses,L.septum,L.plugs,L.lip,L.nose,L.rings,L.forehead,L.tattoo,
-  L.top,L.shirt,L.shirtHex,L.print,L.jersey,L.trim,L.bottom,L.pants,L.pantsHex,L.gloves,L.width,L.arm,L.mask].join('|'));}
+  L.top,L.shirt,L.shirtHex,L.print,L.jersey,L.trim,L.bottom,L.pants,L.pantsHex,L.gloves,L.width,L.arm,L.mask,L.badge,L.sides,L.cap,L.capHex,L.scrub].join('|'));}
 function lookChanged(L){delete L._k;}
 // fotogrammi: 0-7 camminata, 8 fermo, 9-12 colpo, 13 sdraiato, 14 seduto
 function pFrame(o){if(o.lying)return 13;if(o.sit)return 14;if(o.atk>0)return 9+Math.min(3,(Math.sin(Math.min(1,o.atk)*Math.PI)*4)|0);
@@ -74,6 +74,9 @@ function paintPerson(g,L,f,band){
   if(top==='canotta'){pTorso(g,dp,sh);pFill(g,skin,0,0,sh,.9);pTorso(g,dp*.92,sh*.72);pFill(g,shirt,0,0,sh*.72,1);}
   else{pTorso(g,dp,sh);pFill(g,shirt,0,0,sh,1.1);}
   pBack(g,dp,sh,top==='canotta'?'rgba(0,0,0,.18)':shade(shirt,-.35));
+  // divisa da vigilanza (scudetto sulla spalla) e divisa verde sotto il camice
+  if(L.badge){g.fillStyle='#e2c35a';g.fillRect(-1.3,-sh+.9,2.6,1.7);g.strokeStyle=OUTL;g.lineWidth=.3;g.strokeRect(-1.3,-sh+.9,2.6,1.7);g.fillStyle='#1b2a44';g.fillRect(-.6,-sh+1.4,1.2,.7);}
+  if(L.scrub){g.fillStyle=L.scrub;g.beginPath();g.moveTo(dp*.98,-2);g.lineTo(dp*.15,0);g.lineTo(dp*.98,2);g.closePath();g.fill();g.strokeStyle=OUTL;g.lineWidth=.3;g.stroke();}
   if(fem){for(const s of[-1,1]){g.beginPath();g.ellipse(dp*.72,s*sh*.32,2.3,2,0,0,6.2832);pFill(g,shirt,dp*.72+.3,s*sh*.32,2.5,1.3,.45);}}
   for(const [s,ex,ey,hx2,hy2,aw] of FA){const blk=L.tattoo==='blackwork'&&s===1;
     pCaps(g,ex,ey,hx2,hy2,aw*.9,longSl?shirt:blk?'#1b191a':skin,1);
@@ -102,6 +105,12 @@ function paintPerson(g,L,f,band){
   if(L.beard){const t=L.beard==='curata'?.85:1.1;g.fillStyle=L.beard==='curata'?shade(hair,-.1):hair;g.globalAlpha=.9;
     for(const [a0,a1] of [[.8,1.55],[-1.55,-.8],[-.28,.28]]){g.beginPath();g.arc(hx,0,hr,a0,a1);g.arc(hx+.15,0,hr-t,a1,a0,true);g.closePath();g.fill();}g.globalAlpha=1;}
   paintHair(g,hs,hair,hx,hr,skin);
+  // corona di capelli ai lati e dietro (pelato in alto)
+  if(L.sides){g.strokeStyle=hair;g.lineCap='round';g.lineWidth=1.25;g.beginPath();g.arc(hx-.1,0,hr-.55,1.15,6.2832-1.15);g.stroke();g.strokeStyle=shade(hair,-.25);g.lineWidth=.3;g.beginPath();g.arc(hx-.1,0,hr+.05,1.2,6.2832-1.2);g.stroke();}
+  // berretto di lana: calotta che copre dietro e in alto, risvolto sulla fronte, capelli che escono ai lati
+  if(L.cap){const cc=L.capHex||'#2a2a30';g.beginPath();g.ellipse(hx-.75,0,hr+.25,hr+.55,0,0,6.2832);pFill(g,cc,hx-1,0,hr+.6,1,.45);
+    g.strokeStyle=shade(cc,-.35);g.lineWidth=.25;for(let k=-2;k<=2;k++){g.beginPath();g.moveTo(hx-hr-.3,k*1.1);g.lineTo(hx+.9,k*1.25);g.stroke();}
+    g.strokeStyle=shade(cc,.18);g.lineWidth=1.1;g.beginPath();g.arc(hx-.75,0,hr-.2,-.95,.95);g.stroke();}
   if(band){g.fillStyle=band;g.fillRect(hx-1.4,-hr-.2,2.6,hr*2+.4);g.fillRect(hx-hr-1.8,-.5,1.8,.5);g.fillRect(hx-hr-1.6,.3,1.6,.5);}
   // dilatatori neri nei lobi, visibili anche sopra i capelli
   if(L.plugs)for(const s of[-1,1]){pDot(g,hx-.35,s*(hr+.35),.5,'#08080a');g.strokeStyle='rgba(255,255,255,.4)';g.lineWidth=.14;g.beginPath();g.arc(hx-.35,s*(hr+.35),.5,0,6.2832);g.stroke();}
@@ -120,7 +129,14 @@ function paintPerson(g,L,f,band){
   if(L.septum){g.lineCap='round';for(const [col,lw] of [['rgba(20,20,24,.8)',.55],[SILVER,.32]]){g.strokeStyle=col;g.lineWidth=lw;g.beginPath();g.arc(fx+.72,0,.45,-1.9,1.9);g.stroke();}}
   if(L.nose)stud(fx+.25,-.6,.27);
   if(L.lip){stud(fx-.25,-1.1,.27);stud(fx-.25,1.1,.27);}
-  if(L.glasses){g.strokeStyle='#08080a';g.lineWidth=.62;for(const s of[-1,1]){const ex=hx+hr*.8*Math.cos(.55)+.15,ey=s*hr*.8*Math.sin(.55);
+  if(L.glasses==='fronte'){for(const sg of[-1,1]){const ex=hx+.2,ey=sg*1.05;g.beginPath();g.ellipse(ex,ey,.85,.7,0,0,6.2832);g.fillStyle='rgba(200,225,240,.55)';g.fill();g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=.18;g.stroke();}
+    g.strokeStyle='#c9ccd2';g.lineWidth=.2;g.beginPath();g.moveTo(hx+.2,-.35);g.lineTo(hx+.2,.35);g.stroke();}
+  else if(L.glasses==='oro'||L.glasses==='tondi'){const oro=L.glasses==='oro';g.strokeStyle=oro?'#d4ad45':'#141414';g.lineWidth=oro?.38:.7;
+    for(const sg of[-1,1]){const ex=hx+hr*.8*Math.cos(.55)+.1,ey=sg*hr*.8*Math.sin(.55)*1.05;g.beginPath();if(oro)g.ellipse(ex-.1,ey+sg*.12,.95,1.3,sg*.25,0,6.2832);else g.arc(ex,ey,1.15,0,6.2832);
+      g.fillStyle=oro?'rgba(215,190,120,.28)':'rgba(120,140,160,.3)';g.fill();g.stroke();g.beginPath();g.moveTo(ex-.4,ey+sg*1.1);g.lineTo(hx-.3,sg*(hr-.05));g.stroke();
+      g.fillStyle='rgba(255,255,255,.85)';g.fillRect(ex+.15,ey-.55,.35,.3);}
+    g.beginPath();g.moveTo(hx+hr*.8*Math.cos(.55)+.35,-.5);g.lineTo(hx+hr*.8*Math.cos(.55)+.35,.5);g.stroke();}
+  else if(L.glasses){g.strokeStyle='#08080a';g.lineWidth=.62;for(const s of[-1,1]){const ex=hx+hr*.8*Math.cos(.55)+.15,ey=s*hr*.8*Math.sin(.55);
       g.beginPath();g.ellipse(ex,ey,.8,1.05,0,0,6.2832);g.fillStyle='rgba(160,200,225,.3)';g.fill();g.stroke();
       g.beginPath();g.moveTo(ex-.2,ey+s*1.05);g.lineTo(hx-.3,s*(hr-.05));g.stroke();}
     g.beginPath();g.moveTo(hx+hr*.8*Math.cos(.55)+.3,-.45);g.lineTo(hx+hr*.8*Math.cos(.55)+.3,.45);g.stroke();}}

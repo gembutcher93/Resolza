@@ -516,7 +516,7 @@ const msgEl=document.getElementById('msg'),msgText=document.getElementById('msgt
 function gameOver(text){paused=true;msgText.textContent=text;msgEl.style.display='flex';
   setTimeout(()=>{msgEl.style.display='none';if(player.inCar){player.inCar=null;document.body.classList.remove('incar');}
     giveMoney(-Math.round((player.money||0)*(text==='ARRESTATO'?0.15:0.1)),text==='ARRESTATO'?'Cauzione':'Spese mediche');const sp=storyRespawn();player.x=sp.x;player.y=sp.y;player.hp=100;wanted=0;bustT=0;for(let i=cars.length-1;i>=0;i--)if(cars[i].ai==='police')cars.splice(i,1);
-    cam.x=player.x;cam.y=player.y;paused=false;},2300);}
+    afterRespawn(text);cam.x=player.x;cam.y=player.y;paused=false;},2300);}
 
 /* ---------- zone e vie ---------- */
 const DIST=D.D.map(d=>({t:d[0],x:d[1]*U,y:d[2]*U,r:d[3]*PXM}));
@@ -532,7 +532,8 @@ function update(dt){
   demoTick(dt);
   if(INT){updateInterior(dt);return;}
   time+=dt;player.hitCd-=dt;
-  if(player.inCar){const c=player.inCar;stepCar(c,playerCarInput(c),dt);player.x=c.x;player.y=c.y;player.a=c.a;player.lv=c.lv;player.br=c.br;}else stepFoot(dt);
+  if(player.inCar&&player.inCar.heli)heliStep(dt);
+  else if(player.inCar){const c=player.inCar;stepCar(c,playerCarInput(c),dt);player.x=c.x;player.y=c.y;player.a=c.a;player.lv=c.lv;player.br=c.br;}else stepFoot(dt);
   for(const c of cars){if(c===player.inCar)continue;const inp=c.ai==='traffic'?aiTraffic(c):c.ai==='police'?aiPolice(c,dt):{throttle:0,steer:0,hand:true};stepCar(c,inp,dt);}
   collisions();for(const p of peds){updatePed(p,dt);updLv(p);}updateAnimals(dt);
   if(wanted>0&&time-lastCrime>16&&time-lastDecay>7){wanted--;lastDecay=time;}
@@ -540,12 +541,12 @@ function update(dt){
   spawnT-=dt;if(spawnT<=0){spawnT=0.4;manageSpawns();}
   let near=false;for(const c of cars){if(c.ai!=='police'||lvClash(c,player))continue;const d=Math.hypot(c.x-player.x,c.y-player.y);
     if(!player.inCar&&d<46)near=true;if(player.inCar&&d<62&&Math.hypot(player.inCar.vx,player.inCar.vy)<30)near=true;}
-  if(near&&wanted>0){bustT+=dt;if(bustT>(player.inCar?1.3:0.5))return gameOver('ARRESTATO');}else bustT=Math.max(0,bustT-dt);
+  if(near&&wanted>0&&!(player.inCar&&player.inCar.heli)){bustT+=dt;if(bustT>(player.inCar?1.3:0.5))return gameOver('ARRESTATO');}else bustT=Math.max(0,bustT-dt);
   storyUpdate(dt);
   if(player.hp<=0)return gameOver('FATTO FUORI');
   const tg=player.inCar||player,sp=player.inCar?Math.hypot(tg.vx,tg.vy):0,lx=player.inCar?tg.vx*0.4:0,ly=player.inCar?tg.vy*0.4:0,k=Math.min(1,dt*4.5);
   cam.x+=(tg.x+lx-cam.x)*k;cam.y+=(tg.y+ly-cam.y)*k;
-  const zt=baseZ*userZoom*(player.inCar?1.05-0.4*Math.min(1,sp/370):1.75);cam.z+=(zt-cam.z)*Math.min(1,dt*1.8);
+  const zt=baseZ*userZoom*(player.inCar?(player.inCar.heli?1.05-0.42*player.inCar.alt:1.05-0.4*Math.min(1,sp/370)):1.75);cam.z+=(zt-cam.z)*Math.min(1,dt*1.8);
   infoT-=dt;if(infoT<=0){infoT=0.4;const dn=districtAt(player.x,player.y);if(dn!==curDistrict){curDistrict=dn;showDistrict(dn);}curStreet=streetAt(player.x,player.y);curAlt=Math.round(hAt(player.x,player.y));}}
 
 /* ---------- render ---------- */
