@@ -54,7 +54,7 @@ await pg.evaluate(() => exitInterior());
 console.log('portico:', await pg.evaluate(() => { const P = PORTICI[0], at = (u, v) => [P.cx + u * P.c + v * P.ox, P.cy + u * P.s + v * P.oy], m = at(3, 0), pl = at(-P.hl + P.sp / 2, P.hw - 3.5);
   return [!solidAt(...m) ? 'ok si cammina' : 'FAIL camminamento', carBlocked(...m) ? 'ok auto fuori' : 'FAIL auto', solidAt(...pl) ? 'ok pilastro' : 'FAIL pilastro', P.blds.length ? 'ok palazzo sopra' : 'FAIL palazzo'].join(', '); }));
 // viste della mappa: ponte, piazza, campo da calcio, parcheggio, La Centrale
-for (const [n, x, y, z] of [['ponte', 30273, 25371, 2], ['piazza', 30340, 25275, .7], ['gazebo', 30355.1, 25292.7, 1.6], ['gazebo-torino', 30345, 25270.2, 1.6],['calcio', 30517, 25068, .5], ['parcheggio', 30532, 25807, .7], ['centrale', 30305, 25368, 1.4], ['studio', 30487, 25375, 2.2]]) {
+for (const [n, x, y, z] of [['ponte', 30273, 25371, 2], ['piazza-intera', 30325, 25238, .48], ['portico', 30298, 25212, 1.6], ['fontana', 30332, 25226, 2.4], ['veranda-torino', 30335, 25265.5, 1.6], ['gazebo-cardinale', 30352, 25290, 1.6], ['calcio', 30517, 25068, .5], ['parcheggio', 30532, 25807, .7], ['centrale', 30305, 25368, 1.4], ['studio', 30487, 25375, 2.2]]) {
   await pg.evaluate(([x, y, z]) => { if (INT) exitInterior(); player.x = x * 10; player.y = y * 10; updLv(player); cam.x = player.x; cam.y = player.y; cam.z = z; userZoom = z / (baseZ * 1.75); }, [x, y, z]);
   await pg.waitForTimeout(1500); await pg.screenshot({ path: join(OUT, 'map-' + n + '.png') });
 }
