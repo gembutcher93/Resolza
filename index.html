@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>FURO – Othieri · bozza 0.18</title>
+<title>FURO – Othieri · bozza 0.19</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
@@ -132,14 +132,12 @@ body:not(.ingame) #topleft,body:not(.ingame) #mini,body:not(.ingame) #hint,body:
 #boot p{font:700 18px Rubik,sans-serif;margin:22px 0 6px;animation:pulse 1.4s ease-in-out infinite;}
 #boot small{color:var(--muted);}
 @keyframes pulse{50%{opacity:.35;}}
-#menu{position:fixed;inset:0;z-index:18;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;padding:calc(env(safe-area-inset-top,0px) + 2vh) 16px calc(env(safe-area-inset-bottom,0px) + 2vh);overflow:hidden;
-  background:radial-gradient(ellipse 110% 50% at 50% 30%,#a8501c 0%,#5e240e 26%,#2a0f08 52%,#0b0606 78%);opacity:0;pointer-events:none;transition:opacity .8s;}
-#menu::before{content:"";position:absolute;left:50%;top:30%;width:120vmax;height:120vmax;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,170,70,.32) 0%,rgba(255,120,40,.1) 22%,rgba(0,0,0,0) 45%);animation:alba 7s ease-in-out infinite;pointer-events:none;}
-@keyframes alba{50%{opacity:.55;transform:translate(-50%,-50%) scale(1.08);}}
+#menu{position:fixed;inset:0;z-index:18;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2vh;padding:calc(env(safe-area-inset-top,0px) + 2vh) 16px calc(env(safe-area-inset-bottom,0px) + 26px);overflow:hidden;
+  background:linear-gradient(rgba(8,4,4,.35),rgba(8,4,4,0) 30%,rgba(8,4,4,0) 55%,rgba(8,4,4,.55));opacity:0;pointer-events:none;transition:opacity .8s;}
 #menu.show{opacity:1;pointer-events:auto;}
-#stemma{position:relative;width:min(96vw,640px,max(170px,calc((100vh - 390px) * 1.34)));height:auto;}
-.mbtn{position:relative;display:flex;flex-direction:column;gap:10px;width:min(78vw,300px);}
-.mver{position:relative;font:600 11px Rubik,sans-serif;color:rgba(242,197,138,.6);letter-spacing:.08em;}
+#stemma{position:relative;width:min(96vw,640px,max(170px,calc((100vh - 430px) * 1.34)));height:auto;}
+.mbtn{position:relative;display:flex;flex-direction:column;gap:10px;width:min(84vw,330px);padding:14px;border-radius:18px;background:rgba(12,7,5,.62);box-shadow:0 0 0 1px rgba(255,190,120,.12),0 10px 40px rgba(0,0,0,.5);}
+.mver{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 7px);font:600 11px Rubik,sans-serif;color:rgba(242,197,138,.6);letter-spacing:.08em;}
 #menu button,.card button{font:800 17px Rubik,sans-serif;padding:13px 18px;border-radius:12px;border:2px solid rgba(255,255,255,.18);background:rgba(16,14,12,.78);color:var(--fg);cursor:pointer;}
 #menu button:first-child,#cstart,#helpclose{background:var(--sun);color:#111;border-color:#000;box-shadow:0 4px 0 #000;}
 #menu button:focus-visible,.card button:focus-visible,.card input:focus-visible{outline:3px solid #fff;outline-offset:2px;}
@@ -225,7 +223,7 @@ body.inside #btnPause{top:calc(env(safe-area-inset-top,0px) + 10px);}
 <canvas id="introcv"></canvas>
 <button id="skip">Salta ›</button>
 <div class="overlay" id="boot"><div><canvas id="bootlogo" width="512" height="512" aria-label="FURO"></canvas><div class="bootsub">Othieri</div><p>Tocca per iniziare</p><small>Meglio con l'audio acceso · telefono in verticale</small></div></div>
-<div id="menu"><canvas id="stemma" width="1200" height="896" aria-label="FURO – Frades Unidos pro sa Rinàschida de Othieri"></canvas><div class="mbtn"><button id="btnNew">Nuova partita</button><button id="btnContinue">Continua</button><button id="btnIntro">Rivedi l'intro</button><button id="btnHelp">Comandi</button><button id="btnMute">Audio: sì</button></div><div class="mver">FURO · Othieri · versione 0.18</div></div>
+<div id="menu"><canvas id="stemma" width="1200" height="896" aria-label="FURO – Frades Unidos pro sa Rinàschida de Othieri"></canvas><div class="mbtn"><button id="btnNew">Nuova partita</button><button id="btnContinue">Continua</button><button id="btnIntro">Rivedi l'intro</button><button id="btnHelp">Comandi</button><button id="btnMute">Audio: sì</button></div><div class="mver">FURO · Othieri · versione 0.19</div></div>
 <div class="overlay" id="help"><div class="card"><h3>Comandi</h3>
 <p><b>Telefono:</b> joystick con il pollice sinistro, a destra SALI/SCENDI, COLPISCI (a piedi) e FRENO (in auto). Tocca la minimappa per la mappa grande. Tocca il riquadro dei dialoghi per andare avanti.</p>
 <p><b>Tastiera:</b> WASD o frecce per muoverti, E per salire e scendere, F per colpire, Spazio per il freno a mano e i dialoghi, M per la mappa.</p>
@@ -254,7 +252,7 @@ body.inside #btnPause{top:calc(env(safe-area-inset-top,0px) + 10px);}
 <div id="banner"></div>
 <button id="btnPause" aria-label="Pausa">II</button>
 <div id="zoomctl"><button id="zin" aria-label="Avvicina">+</button><button id="zout" aria-label="Allontana">−</button></div>
-<div class="overlay" id="pause"><div class="card pz"><h3>Pausa</h3><p style="margin:-6px 0 8px;opacity:.6;font-size:12px">FURO · Othieri · 0.18</p>
+<div class="overlay" id="pause"><div class="card pz"><h3>Pausa</h3><p style="margin:-6px 0 8px;opacity:.6;font-size:12px">FURO · Othieri · 0.19</p>
 <button id="presume">Riprendi</button><button id="psave">Salva partita</button><button id="phelp">Comandi</button><button id="paudio">Audio: sì</button><button id="pquit">Salva ed esci al menu</button>
 <p id="psaved"></p></div></div>
 <div class="overlay" id="msg"><span id="msgtext"></span></div>
@@ -1219,10 +1217,10 @@ let userZoom=(()=>{try{return +localStorage.getItem('resolza_zoom')||1}catch(e){
 function setZoom(z){userZoom=clamp(z,0.5,2.4);try{localStorage.setItem('resolza_zoom',userZoom)}catch(e){}}
 function resize(){W=innerWidth;H=innerHeight;DPR=Math.min(2,devicePixelRatio||1);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
   baseZ=clamp(Math.min(W,H)/650,0.45,1.4);if(!started)cam.z=baseZ*1.3;}
-addEventListener('resize',()=>{resize();if(bigOpen){resizeBig();bigClamp();}if(introOn)introResize();});resize();
+addEventListener('resize',()=>{resize();if(bigOpen){resizeBig();bigClamp();}if(introOn)introResize();else if(menuOn){MB.L=null;MB.tyS=-1;MB.bar0=0;}});resize();
 let last=performance.now();
 function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(!paused&&!bigOpen&&!dlgOpen&&!callOpen&&!pauseOpen)update(dt);if(!introOn&&!menuOn)render();if(started)drawMini();hud();
-  if(introOn)introFrame(dt);drawPreview(dt);requestAnimationFrame(frame);}
+  if(introOn)introFrame(dt);else if(menuOn)menuFrame(dt);drawPreview(dt);requestAnimationFrame(frame);}
 for(let k=0;k<25;k++)manageSpawns();
 curDistrict=districtAt(player.x,player.y);curStreet=streetAt(player.x,player.y);
 setTimeout(()=>requestAnimationFrame(frame),0);
@@ -2081,7 +2079,7 @@ function droneStop(){if(!drone)return;const t=AC.currentTime;drone.g.gain.cancel
 
 /* ---------- menu e creazione personaggio ---------- */
 function showMenu(){const m=$('menu');m.classList.add('show');menuOn=true;droneStart();$('btnContinue').style.display=loadSave()?'block':'none';$('skip').style.display='none';}
-function hideMenu(){$('menu').classList.remove('show');menuOn=false;}
+function hideMenu(){$('menu').classList.remove('show');menuOn=false;menuBgStop();}
 $('btnNew').addEventListener('click',()=>{sfx('tick');hideMenu();endIntro(false);openCreator();});
 $('btnContinue').addEventListener('click',()=>{sfx('tick');const s=loadSave();if(!s)return;player.look={...DEFAULT_LOOK,...s.look};player.name=s.name||'Amsicora';player.weapon=s.weapon||0;player.money=s.money||0;player.inv=s.inv||(s.m1>=2?{leppa:1}:{});
   hideMenu();endIntro(false);beginGame(s.m1||0,s.pos);});
@@ -2575,8 +2573,8 @@ const SC=[{d:10,jobs:[s1Sky,s1Far,s1Mid,s1Near],draw:s1Draw},{d:8,jobs:[s2Sky,s2
   {d:8,jobs:[s5Sky,s5Far,s5MidA,s5MidB,s5Near],draw:s5Draw},{d:8,jobs:[s6Sky,()=>s6Far(0),()=>s6Far(1),()=>s6Mid(0),()=>s6Mid(1),()=>s6Mid(2),()=>s6Mid(3)],draw:s6Draw},
   {d:11,jobs:[()=>s7Sky(0),()=>s7Sky(1),s7Far,()=>s7Town(0),()=>s7Town(1),s7Near,s7Tanit],draw:s7Draw}];
 let INTRO_LEN=0;for(const s of SC){s.t0=INTRO_LEN;INTRO_LEN+=s.d;}
-function introResize(){IV.d=Math.min(DPR||1,2);ic.width=Math.round(innerWidth*IV.d);ic.height=Math.round(innerHeight*IV.d);IV.W=innerWidth;IV.H=innerHeight;
-  IV.bar=Math.round(IV.H*(IV.H>IV.W?.09:.07));IV.SH=IV.H-2*IV.bar;IV.U=Math.min(IV.W,IV.SH*.75)/100;IV.mx=Math.round(IV.W*.1);IV.my=Math.round(IV.SH*.06);IV.L=[];IV.spr=null;S7.rect=null;}
+function introResize(menu){IV.d=Math.min(DPR||1,2);ic.width=Math.round(innerWidth*IV.d);ic.height=Math.round(innerHeight*IV.d);IV.W=innerWidth;IV.H=innerHeight;
+  IV.bar=menu?0:Math.round(IV.H*(IV.H>IV.W?.09:.07));IV.SH=IV.H-2*IV.bar;IV.U=Math.min(IV.W,IV.SH*.75)/100;IV.mx=Math.round(IV.W*.1);IV.my=Math.round(IV.SH*.06);IV.L=[];IV.spr=null;S7.rect=null;}
 function ensure(k){const L=IV.L[k]||(IV.L[k]=[]),J=SC[k].jobs;for(let j=0;j<J.length;j++)if(!L[j])L[j]=J[j]();return L;}
 // prepara la scena dopo un pezzo alla volta, un lavoro per fotogramma
 function bakeStep(k){if(k>=SC.length)return;const L=IV.L[k]||(IV.L[k]=[]),J=SC[k].jobs;for(let j=0;j<J.length;j++)if(!L[j]){L[j]=J[j]();return;}}
@@ -2593,9 +2591,28 @@ function introFrame(dt,force){if(!introOn||(IV.freeze&&!force))return;dt=Math.mi
   if(IV.stemA>0)drawStemma(IV.stemA);}
 function startIntro(){menuPrep();introResize();introOn=true;introT=0;IV.k=-1;IV.menuT=0;QL.fill(0);ic.style.display='block';$('skip').style.display='block';document.body.classList.add('intro');droneStop();iaStart();}
 function endIntro(toMenu){const was=introOn;introOn=false;ic.style.display='none';$('skip').style.display='none';document.body.classList.remove('intro');
+  if(was&&toMenu&&IV.menuT){MB.bar0=IV.bar;MB.tyS=S7.ty+IV.bar;}
   if(was){iaStop();try{localStorage.setItem(INTRO_KEY,'1');}catch(e){}IV.L=[];IV.spr=null;}if(toMenu&&!menuOn)showMenu();}
 // per le prove: salta a un istante dell'intro e ne disegna qualche fotogramma
 function introSeek(t){IV.freeze=true;introT=Math.max(0,t-1.2);IA.di=DR.length;for(let i=0;i<24;i++)introFrame(.05,1);}
+/* ---------- sfondo del menu: la scena 7 all'alba, con gli stessi piani dell'intro ----------
+   Niente bande nere; 30 fotogrammi al secondo, 20 dopo i primi 20 s, così a menu aperto
+   a lungo consuma poco. Dopo l'intro le bande si ritirano e Tanit scende dietro il paese. */
+const MB={L:null,t:0,acc:0,tyS:-1,bar0:0};
+function menuBgStart(){introResize(1);IV.bar=-Math.round(IV.SH*.1);MB.L=[s7Sky(1),s7Far(),s7Town(1),s7Near(),s7Tanit()];MB.t=0;MB.acc=1;QL.fill(0);ic.style.display='block';}
+function menuBgStop(){MB.L=null;MB.tyS=-1;MB.bar0=0;if(!introOn)ic.style.display='none';}
+function menuFrame(dt){if(!MB.L)menuBgStart();MB.t+=dt;MB.acc+=dt;if(MB.acc<(MB.t>20?.05:.033))return;dt=Math.min(MB.acc,.1);MB.acc=0;
+  const W=IV.W,S=IV.SH,U=IV.U,t=MB.t,L=MB.L,tr=iease(t/2.5),pu=.5+.5*Math.sin(t*1.2),tyE=S*.6,ty0=MB.tyS-IV.bar,ty=MB.tyS>=0?ty0+(tyE-ty0)*tr:tyE,T=L[4].T*(1-.4*tr);
+  IV.z=1.03;IV.cx=W*.03*Math.sin(t*.09);IV.cy=S*.008*Math.sin(t*.13);IV.sx=IV.sy=0;
+  ix.setTransform(1,0,0,1,0,0);ix.fillStyle='#140c10';ix.fillRect(0,0,ic.width,ic.height);blit(L[0],0);blit(L[1],.15);
+  icam(.08);ix.globalCompositeOperation='lighter';const lr=U*(85+12*pu);ix.globalAlpha=.4+.18*pu;ix.drawImage(soft('255,150,60'),W/2-lr,ty-lr*.8,2*lr,1.6*lr);
+  ix.globalAlpha=.82+.18*pu;ix.drawImage(L[4],W/2-T/2,ty-T*.62,T,T);ix.globalAlpha=1;ix.globalCompositeOperation='source-over';
+  blit(L[2],.35);
+  icam(.35);ix.globalCompositeOperation='lighter';ix.globalAlpha=.2+.1*pu;const r2=W*1.1;ix.drawImage(soft('255,140,60'),W/2-r2,ty-r2*.5,2*r2,r2*1.2);ix.globalAlpha=1;ix.globalCompositeOperation='source-over';
+  blit(L[3],1);
+  if(Math.random()<dt*3)pAdd(0,Math.random()*W,S*(.65+Math.random()*.35),(Math.random()-.5)*U,-U*(2+Math.random()*3),4+Math.random()*3,U*(.25+Math.random()*.2),.6);
+  pStep(dt);pDraw(.6);
+  if(MB.bar0>0&&tr<1){const b=MB.bar0*(1-tr);ix.setTransform(IV.d,0,0,IV.d,0,0);ix.fillStyle='#000';ix.fillRect(0,0,W,b);ix.fillRect(0,IV.H-b,W,b);}}
 function menuPrep(){$('btnContinue').style.display=loadSave()?'block':'none';}
 $('skip').addEventListener('click',()=>endIntro(true));
 $('boot').addEventListener('click',()=>{audioInit();$('boot').style.display='none';let seen=false;try{seen=localStorage.getItem(INTRO_KEY)==='1';}catch(e){}if(seen){menuPrep();showMenu();}else startIntro();});

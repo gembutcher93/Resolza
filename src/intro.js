@@ -430,8 +430,8 @@ const SC=[{d:10,jobs:[s1Sky,s1Far,s1Mid,s1Near],draw:s1Draw},{d:8,jobs:[s2Sky,s2
   {d:8,jobs:[s5Sky,s5Far,s5MidA,s5MidB,s5Near],draw:s5Draw},{d:8,jobs:[s6Sky,()=>s6Far(0),()=>s6Far(1),()=>s6Mid(0),()=>s6Mid(1),()=>s6Mid(2),()=>s6Mid(3)],draw:s6Draw},
   {d:11,jobs:[()=>s7Sky(0),()=>s7Sky(1),s7Far,()=>s7Town(0),()=>s7Town(1),s7Near,s7Tanit],draw:s7Draw}];
 let INTRO_LEN=0;for(const s of SC){s.t0=INTRO_LEN;INTRO_LEN+=s.d;}
-function introResize(){IV.d=Math.min(DPR||1,2);ic.width=Math.round(innerWidth*IV.d);ic.height=Math.round(innerHeight*IV.d);IV.W=innerWidth;IV.H=innerHeight;
-  IV.bar=Math.round(IV.H*(IV.H>IV.W?.09:.07));IV.SH=IV.H-2*IV.bar;IV.U=Math.min(IV.W,IV.SH*.75)/100;IV.mx=Math.round(IV.W*.1);IV.my=Math.round(IV.SH*.06);IV.L=[];IV.spr=null;S7.rect=null;}
+function introResize(menu){IV.d=Math.min(DPR||1,2);ic.width=Math.round(innerWidth*IV.d);ic.height=Math.round(innerHeight*IV.d);IV.W=innerWidth;IV.H=innerHeight;
+  IV.bar=menu?0:Math.round(IV.H*(IV.H>IV.W?.09:.07));IV.SH=IV.H-2*IV.bar;IV.U=Math.min(IV.W,IV.SH*.75)/100;IV.mx=Math.round(IV.W*.1);IV.my=Math.round(IV.SH*.06);IV.L=[];IV.spr=null;S7.rect=null;}
 function ensure(k){const L=IV.L[k]||(IV.L[k]=[]),J=SC[k].jobs;for(let j=0;j<J.length;j++)if(!L[j])L[j]=J[j]();return L;}
 // prepara la scena dopo un pezzo alla volta, un lavoro per fotogramma
 function bakeStep(k){if(k>=SC.length)return;const L=IV.L[k]||(IV.L[k]=[]),J=SC[k].jobs;for(let j=0;j<J.length;j++)if(!L[j]){L[j]=J[j]();return;}}
@@ -448,9 +448,28 @@ function introFrame(dt,force){if(!introOn||(IV.freeze&&!force))return;dt=Math.mi
   if(IV.stemA>0)drawStemma(IV.stemA);}
 function startIntro(){menuPrep();introResize();introOn=true;introT=0;IV.k=-1;IV.menuT=0;QL.fill(0);ic.style.display='block';$('skip').style.display='block';document.body.classList.add('intro');droneStop();iaStart();}
 function endIntro(toMenu){const was=introOn;introOn=false;ic.style.display='none';$('skip').style.display='none';document.body.classList.remove('intro');
+  if(was&&toMenu&&IV.menuT){MB.bar0=IV.bar;MB.tyS=S7.ty+IV.bar;}
   if(was){iaStop();try{localStorage.setItem(INTRO_KEY,'1');}catch(e){}IV.L=[];IV.spr=null;}if(toMenu&&!menuOn)showMenu();}
 // per le prove: salta a un istante dell'intro e ne disegna qualche fotogramma
 function introSeek(t){IV.freeze=true;introT=Math.max(0,t-1.2);IA.di=DR.length;for(let i=0;i<24;i++)introFrame(.05,1);}
+/* ---------- sfondo del menu: la scena 7 all'alba, con gli stessi piani dell'intro ----------
+   Niente bande nere; 30 fotogrammi al secondo, 20 dopo i primi 20 s, così a menu aperto
+   a lungo consuma poco. Dopo l'intro le bande si ritirano e Tanit scende dietro il paese. */
+const MB={L:null,t:0,acc:0,tyS:-1,bar0:0};
+function menuBgStart(){introResize(1);IV.bar=-Math.round(IV.SH*.1);MB.L=[s7Sky(1),s7Far(),s7Town(1),s7Near(),s7Tanit()];MB.t=0;MB.acc=1;QL.fill(0);ic.style.display='block';}
+function menuBgStop(){MB.L=null;MB.tyS=-1;MB.bar0=0;if(!introOn)ic.style.display='none';}
+function menuFrame(dt){if(!MB.L)menuBgStart();MB.t+=dt;MB.acc+=dt;if(MB.acc<(MB.t>20?.05:.033))return;dt=Math.min(MB.acc,.1);MB.acc=0;
+  const W=IV.W,S=IV.SH,U=IV.U,t=MB.t,L=MB.L,tr=iease(t/2.5),pu=.5+.5*Math.sin(t*1.2),tyE=S*.6,ty0=MB.tyS-IV.bar,ty=MB.tyS>=0?ty0+(tyE-ty0)*tr:tyE,T=L[4].T*(1-.4*tr);
+  IV.z=1.03;IV.cx=W*.03*Math.sin(t*.09);IV.cy=S*.008*Math.sin(t*.13);IV.sx=IV.sy=0;
+  ix.setTransform(1,0,0,1,0,0);ix.fillStyle='#140c10';ix.fillRect(0,0,ic.width,ic.height);blit(L[0],0);blit(L[1],.15);
+  icam(.08);ix.globalCompositeOperation='lighter';const lr=U*(85+12*pu);ix.globalAlpha=.4+.18*pu;ix.drawImage(soft('255,150,60'),W/2-lr,ty-lr*.8,2*lr,1.6*lr);
+  ix.globalAlpha=.82+.18*pu;ix.drawImage(L[4],W/2-T/2,ty-T*.62,T,T);ix.globalAlpha=1;ix.globalCompositeOperation='source-over';
+  blit(L[2],.35);
+  icam(.35);ix.globalCompositeOperation='lighter';ix.globalAlpha=.2+.1*pu;const r2=W*1.1;ix.drawImage(soft('255,140,60'),W/2-r2,ty-r2*.5,2*r2,r2*1.2);ix.globalAlpha=1;ix.globalCompositeOperation='source-over';
+  blit(L[3],1);
+  if(Math.random()<dt*3)pAdd(0,Math.random()*W,S*(.65+Math.random()*.35),(Math.random()-.5)*U,-U*(2+Math.random()*3),4+Math.random()*3,U*(.25+Math.random()*.2),.6);
+  pStep(dt);pDraw(.6);
+  if(MB.bar0>0&&tr<1){const b=MB.bar0*(1-tr);ix.setTransform(IV.d,0,0,IV.d,0,0);ix.fillStyle='#000';ix.fillRect(0,0,W,b);ix.fillRect(0,IV.H-b,W,b);}}
 function menuPrep(){$('btnContinue').style.display=loadSave()?'block':'none';}
 $('skip').addEventListener('click',()=>endIntro(true));
 $('boot').addEventListener('click',()=>{audioInit();$('boot').style.display='none';let seen=false;try{seen=localStorage.getItem(INTRO_KEY)==='1';}catch(e){}if(seen){menuPrep();showMenu();}else startIntro();});

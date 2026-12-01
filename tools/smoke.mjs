@@ -19,7 +19,7 @@ const BASE = 'http://127.0.0.1:' + srv.address().port + '/';
 const b = await chromium.launch();
 const errs = [];
 // intro e menu su un telefono a densità 2 (come il gioco vero): fotogrammi di tutte le scene, poi tutta l'intro di fila
-{ const pi = await b.newPage({ viewport: { width: 400, height: 820 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }); pi.on('pageerror', e => errs.push('intro: ' + e.message));
+{ const pi = await b.newPage({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }); pi.on('pageerror', e => errs.push('intro: ' + e.message));
   await pi.goto(BASE); await pi.waitForTimeout(2000); await pi.screenshot({ path: join(OUT, '00-avvio-tocca.png') });
   await pi.evaluate(() => { try { localStorage.clear(); } catch (e) {} document.getElementById('boot').click(); }); await pi.waitForTimeout(300);
   for (const [n, t] of [['1-notte', 6], ['2-navi', 15.5], ['3-richiamo', 24], ['4-battaglia', 33.4], ['4b-mischia', 38], ['5-caduta', 45.6], ['5b-amsicora', 48.5], ['6-secoli', 54], ['6b-oggi', 58.4], ['7-tanit', 64.5], ['7b-stemma', 68.4]]) {
@@ -27,6 +27,8 @@ const errs = [];
   console.log('intro:', await pi.evaluate(() => { const t0 = performance.now(); IV.freeze = false; introT = 0; IV.k = -1; IV.menuT = 0; let n = 0; while (introOn && n < 1000) { introFrame(.1); n++; }
     return (introOn ? 'FAIL non finisce' : 'ok finita in ' + (n / 10).toFixed(1) + ' s di intro') + ', menu ' + (menuOn ? 'aperto' : 'NON aperto') + ', vista salvata ' + localStorage.getItem(INTRO_KEY) + ', ' + Math.round(performance.now() - t0) + ' ms'; }));
   await pi.waitForTimeout(1500); await pi.screenshot({ path: join(OUT, 'menu.png') });
+  await pi.waitForTimeout(2500); await pi.screenshot({ path: join(OUT, 'menu-alba.png') });
+  console.log('sfondo menu:', await pi.evaluate(() => { const on = !!MB.L && getComputedStyle(ic).display === 'block'; hideMenu(); const off = !MB.L && getComputedStyle(ic).display === 'none'; showMenu(); return (on ? 'acceso' : 'FAIL spento') + ', ' + (off ? 'si spegne' : 'FAIL resta acceso'); }));
   console.log('FPS intro (battaglia, 2 s):', await pi.evaluate(() => new Promise(r => { hideMenu(); startIntro(); introT = 30; let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 2000) requestAnimationFrame(f); else { endIntro(false); r(Math.round(n / 2)); } }; requestAnimationFrame(f); })));
   await pi.close(); }
 if (process.argv[2] === 'intro') { console.log(errs.length ? 'ERRORI:\n' + errs.join('\n') : 'Nessun errore JS'); await b.close(); srv.close(); process.exit(0); }

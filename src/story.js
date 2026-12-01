@@ -236,7 +236,7 @@ function droneStop(){if(!drone)return;const t=AC.currentTime;drone.g.gain.cancel
 
 /* ---------- menu e creazione personaggio ---------- */
 function showMenu(){const m=$('menu');m.classList.add('show');menuOn=true;droneStart();$('btnContinue').style.display=loadSave()?'block':'none';$('skip').style.display='none';}
-function hideMenu(){$('menu').classList.remove('show');menuOn=false;}
+function hideMenu(){$('menu').classList.remove('show');menuOn=false;menuBgStop();}
 $('btnNew').addEventListener('click',()=>{sfx('tick');hideMenu();endIntro(false);openCreator();});
 $('btnContinue').addEventListener('click',()=>{sfx('tick');const s=loadSave();if(!s)return;player.look={...DEFAULT_LOOK,...s.look};player.name=s.name||'Amsicora';player.weapon=s.weapon||0;player.money=s.money||0;player.inv=s.inv||(s.m1>=2?{leppa:1}:{});
   hideMenu();endIntro(false);beginGame(s.m1||0,s.pos);});

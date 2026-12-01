@@ -950,10 +950,10 @@ let userZoom=(()=>{try{return +localStorage.getItem('resolza_zoom')||1}catch(e){
 function setZoom(z){userZoom=clamp(z,0.5,2.4);try{localStorage.setItem('resolza_zoom',userZoom)}catch(e){}}
 function resize(){W=innerWidth;H=innerHeight;DPR=Math.min(2,devicePixelRatio||1);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
   baseZ=clamp(Math.min(W,H)/650,0.45,1.4);if(!started)cam.z=baseZ*1.3;}
-addEventListener('resize',()=>{resize();if(bigOpen){resizeBig();bigClamp();}if(introOn)introResize();});resize();
+addEventListener('resize',()=>{resize();if(bigOpen){resizeBig();bigClamp();}if(introOn)introResize();else if(menuOn){MB.L=null;MB.tyS=-1;MB.bar0=0;}});resize();
 let last=performance.now();
 function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(!paused&&!bigOpen&&!dlgOpen&&!callOpen&&!pauseOpen)update(dt);if(!introOn&&!menuOn)render();if(started)drawMini();hud();
-  if(introOn)introFrame(dt);drawPreview(dt);requestAnimationFrame(frame);}
+  if(introOn)introFrame(dt);else if(menuOn)menuFrame(dt);drawPreview(dt);requestAnimationFrame(frame);}
 for(let k=0;k<25;k++)manageSpawns();
 curDistrict=districtAt(player.x,player.y);curStreet=streetAt(player.x,player.y);
 setTimeout(()=>requestAnimationFrame(frame),0);
