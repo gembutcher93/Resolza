@@ -1,4 +1,4 @@
-# Resolza – Le missioni arcane
+# FURO – Le missioni arcane
 
 (Copia del documento approvato da Gem il 30/11/2026. L'originale è il Claude Doc "Resolza – Le missioni arcane".)
 

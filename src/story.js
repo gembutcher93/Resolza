@@ -1,5 +1,5 @@
 /* =====================================================================
-   RESOLZA – storia, personaggio, combattimento, intro e menu
+   FURO – storia, personaggio, combattimento, intro e menu
    ===================================================================== */
 
 /* ---------- salvataggio ---------- */
@@ -234,57 +234,9 @@ function droneStart(){if(!AC||muted||drone)return;const t=AC.currentTime,g=AC.cr
 function droneStop(){if(!drone)return;const t=AC.currentTime;drone.g.gain.cancelScheduledValues(t);drone.g.gain.setValueAtTime(drone.g.gain.value,t);drone.g.gain.linearRampToValueAtTime(0,t+1.5);
   const d=drone;drone=null;setTimeout(()=>d.os.forEach(o=>o.stop()),1700);}
 
-/* ---------- intro ---------- */
-const ic=$('introcv'),ix=ic.getContext('2d');let introT=-1,introOn=false,introDur=13.5,hits={};
-const RIDGE=Array.from({length:80},(_,i)=>0.6+0.07*Math.sin(i*.16)+0.035*Math.sin(i*.47+1)+0.012*Math.sin(i*1.3));
-function introResize(){ic.width=Math.round(innerWidth*DPR);ic.height=Math.round(innerHeight*DPR);}
-function startIntro(){introResize();introOn=true;introT=0;hits={};ic.style.display='block';$('skip').style.display='block';document.body.classList.add('intro');droneStart();}
-function endIntro(toMenu){introOn=false;ic.style.display='none';$('skip').style.display='none';document.body.classList.remove('intro');if(toMenu)showMenu();}
-$('skip').addEventListener('click',()=>{introT=Math.max(introT,10.2);hits={a:1,b:1,c:1};});
-function hit(k,t,fn){if(introT>=t&&!hits[k]){hits[k]=1;fn();}}
-function introText(t1,t2,txt,y,size,col,font){const a=clamp(Math.min(introT-t1,t2-introT)/0.6,0,1);if(a<=0)return;ix.globalAlpha=a;
-  ix.font=`${font||'600'} ${size}px ${font==='b'?'Bungee, Impact':'Rubik'}, sans-serif`;ix.fillStyle=col||'#f6f1e4';ix.textAlign='center';ix.textBaseline='middle';
-  ix.fillText(txt,ic.width/DPR/2,y);ix.globalAlpha=1;}
-function introFrame(dt){
-  introT+=dt;const w=ic.width/DPR,h=ic.height/DPR,t=introT;ix.setTransform(DPR,0,0,DPR,0,0);
-  hit('a',0.05,()=>sfx('drum'));hit('b',3.6,()=>sfx('drum'));hit('c',7.1,()=>sfx('drum'));hit('d',10.4,()=>{sfx('slashbig');setTimeout(()=>sfx('big'),180);});
-  if(t<7){// scena antica
-    ix.clearRect(0,0,w,h);const g=ix.createLinearGradient(0,0,0,h);g.addColorStop(0,'#14080a');g.addColorStop(.6,'#5a1610');g.addColorStop(1,'#1a0805');ix.fillStyle=g;ix.fillRect(0,0,w,h);
-    const sunY=h*.62-Math.min(1,t/6)*h*.12;ix.fillStyle='#ffb347';ix.globalAlpha=.9;ix.beginPath();ix.arc(w/2,sunY,Math.min(w,h)*.16,0,6.283);ix.fill();ix.globalAlpha=1;
-    ix.fillStyle='#0b0506';ix.beginPath();ix.moveTo(0,h);for(let i=0;i<RIDGE.length;i++)ix.lineTo(i/(RIDGE.length-1)*w,h*RIDGE[i]+(t*2));ix.lineTo(w,h);ix.closePath();ix.fill();
-    // nuraghe
-    if(t>3){const a=clamp((t-3)/1.2,0,1),nx=w*.5,base=h*.62,s=Math.min(w,h)*.0032;ix.globalAlpha=a;
-      ix.fillStyle='#070304';ix.beginPath();ix.moveTo(nx-44*s,base+6*s);ix.quadraticCurveTo(nx-40*s,base-50*s,nx-26*s,base-92*s);ix.lineTo(nx+26*s,base-92*s);
-      ix.quadraticCurveTo(nx+40*s,base-50*s,nx+44*s,base+6*s);ix.closePath();ix.fill();
-      ix.strokeStyle='rgba(120,40,25,.45)';ix.lineWidth=1;for(let r=1;r<9;r++){const yy=base-r*10.5*s,hw=44*s-(r*10.5*s)*0.19;ix.beginPath();ix.moveTo(nx-hw,yy);ix.lineTo(nx+hw,yy);ix.stroke();}
-      ix.fillStyle='#2a0d0a';ix.beginPath();ix.moveTo(nx-6*s,base+6*s);ix.lineTo(nx-6*s,base-14*s);ix.lineTo(nx,base-20*s);ix.lineTo(nx+6*s,base-14*s);ix.lineTo(nx+6*s,base+6*s);ix.fill();
-      ix.globalAlpha=1;}
-    introText(.4,3.3,'Sardegna, 215 a.C.',h*.25,22);
-    introText(3.7,6.8,'Amsicora guida i sardi contro Roma.',h*.25,18);
-    introText(4.3,6.8,'Perde la guerra. Non la dignità.',h*.25+28,15,'#d7b48a');
-  }else{// sorvolo del Logudoro vero
-    const u=clamp((t-7)/6,0,1),ease=u*u*(3-2*u);
-    cam.x=STUDIO.x-2600+2600*ease;cam.y=STUDIO.y-1800+1800*ease;cam.z=baseZ*(0.28+0.22*ease);
-    ix.clearRect(0,0,w,h);ix.fillStyle=`rgba(25,6,4,${t<7.6?1-(t-7)/0.6*0.55:0.45})`;ix.fillRect(0,0,w,h);
-    const vg=ix.createRadialGradient(w/2,h/2,Math.min(w,h)*.2,w/2,h/2,Math.max(w,h)*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.85)');ix.fillStyle=vg;ix.fillRect(0,0,w,h);
-    introText(7.4,10.3,'Ventidue secoli dopo.',h*.2,18);
-    introText(8.2,10.3,'Logudoro. Il popolo è stanco.',h*.2+28,15,'#d7b48a');
-    if(t>=10.4){// titolo
-      const k=clamp((t-10.4)/.35,0,1);ix.fillStyle='rgba(8,4,4,.55)';ix.fillRect(0,0,w,h);
-      ix.save();ix.translate(w/2,h*.36);ix.rotate(-0.06);const sc=1+(1-k)*0.6;ix.scale(sc,sc);ix.globalAlpha=k;
-      ix.font=`${Math.min(w*.16,96)}px Bungee, Impact, sans-serif`;ix.textAlign='center';ix.textBaseline='middle';
-      ix.fillStyle='#000';ix.fillText('RESOLZA',5,5);ix.fillStyle='#f2b632';ix.fillText('RESOLZA',0,0);ix.restore();
-      const sl=clamp((t-10.3)/.25,0,1);ix.strokeStyle='#fff';ix.lineWidth=3;ix.globalAlpha=1-clamp((t-10.7)/.5,0,1);ix.beginPath();ix.moveTo(w*.05,h*.42);ix.lineTo(w*.05+w*.9*sl,h*.3);ix.stroke();ix.globalAlpha=1;
-      introText(10.9,99,'LA RINASCITA DI AMSICORA',h*.36+Math.min(w*.16,96)*.75,Math.min(w*.045,20),'#f6f1e4','700');
-      if(t>=11.6&&!$('menu').classList.contains('show')){showMenu();}
-    }
-  }
-}
-
 /* ---------- menu e creazione personaggio ---------- */
-function showMenu(){const m=$('menu');m.classList.add('show');$('btnContinue').style.display=loadSave()?'block':'none';$('skip').style.display='none';}
-function hideMenu(){$('menu').classList.remove('show');}
-$('boot').addEventListener('click',()=>{audioInit();$('boot').style.display='none';startIntro();});
+function showMenu(){const m=$('menu');m.classList.add('show');menuOn=true;droneStart();$('btnContinue').style.display=loadSave()?'block':'none';$('skip').style.display='none';}
+function hideMenu(){$('menu').classList.remove('show');menuOn=false;}
 $('btnNew').addEventListener('click',()=>{sfx('tick');hideMenu();endIntro(false);openCreator();});
 $('btnContinue').addEventListener('click',()=>{sfx('tick');const s=loadSave();if(!s)return;player.look={...DEFAULT_LOOK,...s.look};player.name=s.name||'Amsicora';player.weapon=s.weapon||0;player.money=s.money||0;player.inv=s.inv||(s.m1>=2?{leppa:1}:{});
   hideMenu();endIntro(false);beginGame(s.m1||0,s.pos);});

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#14181d">
-<title>Resolza – bozza 0.11</title>
+<title>FURO – Othieri · bozza 0.11</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
@@ -123,13 +123,20 @@ body.incar #btnAtk{display:none !important;}
 body:not(.ingame) #topleft,body:not(.ingame) #mini,body:not(.ingame) #hint,body:not(.ingame) .btn,body:not(.ingame) #joyzone,body:not(.ingame) #district{display:none !important;}
 #introcv{position:fixed;inset:0;width:100%;height:100%;z-index:15;display:none;}
 #skip{position:fixed;z-index:17;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;display:none;font:700 13px Rubik,sans-serif;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 14px;}
-#boot{z-index:30;background:#0b0606;text-align:center;cursor:pointer;}
-.boottitle{font-family:Bungee,Impact,sans-serif;font-size:clamp(42px,14vw,90px);color:var(--sun);text-shadow:4px 4px 0 #000;transform:rotate(-4deg);}
+#boot{z-index:30;background:radial-gradient(ellipse 90% 55% at 50% 38%,#5a2410 0%,#2a0f08 45%,#0b0606 80%);text-align:center;cursor:pointer;}
+#bootlogo{width:min(70vw,46vh,360px);height:auto;display:block;margin:0 auto;filter:drop-shadow(0 0 28px rgba(255,140,40,.35));}
+.bootsub{font:700 15px Rubik,sans-serif;letter-spacing:.32em;color:#f2c58a;margin-top:6px;text-transform:uppercase;}
 #boot p{font:700 18px Rubik,sans-serif;margin:22px 0 6px;animation:pulse 1.4s ease-in-out infinite;}
 #boot small{color:var(--muted);}
 @keyframes pulse{50%{opacity:.35;}}
-#menu{position:fixed;z-index:18;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 9vh);transform:translate(-50%,20px);display:flex;flex-direction:column;gap:10px;width:min(78vw,300px);opacity:0;pointer-events:none;transition:opacity .5s,transform .5s;}
-#menu.show{opacity:1;pointer-events:auto;transform:translate(-50%,0);}
+#menu{position:fixed;inset:0;z-index:18;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;padding:calc(env(safe-area-inset-top,0px) + 2vh) 16px calc(env(safe-area-inset-bottom,0px) + 2vh);overflow:hidden;
+  background:radial-gradient(ellipse 110% 50% at 50% 30%,#a8501c 0%,#5e240e 26%,#2a0f08 52%,#0b0606 78%);opacity:0;pointer-events:none;transition:opacity .8s;}
+#menu::before{content:"";position:absolute;left:50%;top:30%;width:120vmax;height:120vmax;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,170,70,.32) 0%,rgba(255,120,40,.1) 22%,rgba(0,0,0,0) 45%);animation:alba 7s ease-in-out infinite;pointer-events:none;}
+@keyframes alba{50%{opacity:.55;transform:translate(-50%,-50%) scale(1.08);}}
+#menu.show{opacity:1;pointer-events:auto;}
+#stemma{position:relative;width:min(96vw,640px,max(170px,calc((100vh - 390px) * 1.34)));height:auto;}
+.mbtn{position:relative;display:flex;flex-direction:column;gap:10px;width:min(78vw,300px);}
+.mver{position:relative;font:600 11px Rubik,sans-serif;color:rgba(242,197,138,.6);letter-spacing:.08em;}
 #menu button,.card button{font:800 17px Rubik,sans-serif;padding:13px 18px;border-radius:12px;border:2px solid rgba(255,255,255,.18);background:rgba(16,14,12,.78);color:var(--fg);cursor:pointer;}
 #menu button:first-child,#cstart,#helpclose{background:var(--sun);color:#111;border-color:#000;box-shadow:0 4px 0 #000;}
 #menu button:focus-visible,.card button:focus-visible,.card input:focus-visible{outline:3px solid #fff;outline-offset:2px;}
@@ -214,8 +221,8 @@ body.inside #btnPause{top:calc(env(safe-area-inset-top,0px) + 10px);}
 
 <canvas id="introcv"></canvas>
 <button id="skip">Salta ›</button>
-<div class="overlay" id="boot"><div><div class="boottitle">RESOLZA</div><p>Tocca per iniziare</p><small>Meglio con l'audio acceso · telefono in verticale</small></div></div>
-<div id="menu"><button id="btnNew">Nuova partita</button><button id="btnContinue">Continua</button><button id="btnHelp">Comandi</button><button id="btnMute">Audio: sì</button></div>
+<div class="overlay" id="boot"><div><canvas id="bootlogo" width="512" height="512" aria-label="FURO"></canvas><div class="bootsub">Othieri</div><p>Tocca per iniziare</p><small>Meglio con l'audio acceso · telefono in verticale</small></div></div>
+<div id="menu"><canvas id="stemma" width="1200" height="896" aria-label="FURO – Frades Unidos pro sa Rinàschida de Othieri"></canvas><div class="mbtn"><button id="btnNew">Nuova partita</button><button id="btnContinue">Continua</button><button id="btnIntro">Rivedi l'intro</button><button id="btnHelp">Comandi</button><button id="btnMute">Audio: sì</button></div><div class="mver">FURO · Othieri · versione __VER__</div></div>
 <div class="overlay" id="help"><div class="card"><h3>Comandi</h3>
 <p><b>Telefono:</b> joystick con il pollice sinistro, a destra SALI/SCENDI, COLPISCI (a piedi) e FRENO (in auto). Tocca la minimappa per la mappa grande. Tocca il riquadro dei dialoghi per andare avanti.</p>
 <p><b>Tastiera:</b> WASD o frecce per muoverti, E per salire e scendere, F per colpire, Spazio per il freno a mano e i dialoghi, M per la mappa.</p>

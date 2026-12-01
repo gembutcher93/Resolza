@@ -1,5 +1,5 @@
 /* =====================================================================
-   RESOLZA – zaino, ruota delle armi, HUD compatto, gente che reagisce
+   FURO – zaino, ruota delle armi, HUD compatto, gente che reagisce
    ===================================================================== */
 const ITEMS={
   leppa:{n:'Leppa',ic:KNIFE_IC.leppa,d:'Il coltello sardo di Gem, a lama fissa. Equipaggiala dalla ruota delle armi.'},

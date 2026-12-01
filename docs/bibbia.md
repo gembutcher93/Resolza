@@ -2,7 +2,7 @@
 > - Nello studio Podere 173 lavorano in tre: Gem (postazione più in alto), Luca e **Vittoria**. Anche Vittoria è una persona vera: solo ruoli positivi. Ufficialmente non c'entrano con la rivolta (devono restare anonimi), ma in realtà fanno tutti parte del gruppo.
 > - Le missioni arcane sono in `docs/missioni-arcane.md`.
 
-# Resolza – La rinascita di Amsicora
+# FURO – Frades Unidos pro sa Rinàschida de Othieri
 ## Bibbia della storia e delle missioni (v1.0)
 
 > Documento per lo sviluppo. Ogni missione è scritta per essere codificata a mano: passi numerati, nemici, veicoli, ricompense, fallimento.

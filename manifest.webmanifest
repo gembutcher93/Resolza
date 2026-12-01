@@ -1,12 +1,13 @@
 {
- "name": "Resolza – La rinascita di Amsicora",
- "short_name": "Resolza",
+ "name": "FURO – Othieri",
+ "short_name": "FURO",
  "start_url": "./",
  "scope": "./",
  "display": "fullscreen",
  "orientation": "portrait",
  "background_color": "#0b0606",
  "theme_color": "#14181d",
+ "description": "Frades Unidos pro sa Rinàschida de Othieri",
  "lang": "it",
  "icons": [
   {

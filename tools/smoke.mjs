@@ -3,15 +3,36 @@
 //       node tools/smoke.mjs        → screenshot in tools/shots/, errori stampati a schermo
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { readFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { join, dirname, extname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'tools', 'shots'); mkdirSync(OUT, { recursive: true });
+// server locale: i loghi stanno in file separati e il canvas li può leggere solo dalla stessa origine (non da file://)
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
+const srv = createServer(async (q, r) => { try { const p = decodeURIComponent(new URL(q.url, 'http://x').pathname), f = join(ROOT, p === '/' ? 'index.html' : p);
+  if (!f.startsWith(ROOT)) throw 0; const body = await readFile(f); r.writeHead(200, { 'content-type': MIME[extname(f)] || 'application/octet-stream' }); r.end(body); } catch (e) { r.writeHead(404); r.end(); } });
+await new Promise(res => srv.listen(0, '127.0.0.1', res));
+const BASE = 'http://127.0.0.1:' + srv.address().port + '/';
 const b = await chromium.launch();
+const errs = [];
+// intro e menu su un telefono a densità 2 (come il gioco vero): fotogrammi di tutte le scene, poi tutta l'intro di fila
+{ const pi = await b.newPage({ viewport: { width: 400, height: 820 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }); pi.on('pageerror', e => errs.push('intro: ' + e.message));
+  await pi.goto(BASE); await pi.waitForTimeout(2000); await pi.screenshot({ path: join(OUT, '00-avvio-tocca.png') });
+  await pi.evaluate(() => { try { localStorage.clear(); } catch (e) {} document.getElementById('boot').click(); }); await pi.waitForTimeout(300);
+  for (const [n, t] of [['1-notte', 6], ['2-navi', 15.5], ['3-richiamo', 24], ['4-battaglia', 33.4], ['4b-mischia', 38], ['5-caduta', 45.6], ['5b-amsicora', 48.5], ['6-secoli', 54], ['6b-oggi', 58.4], ['7-tanit', 64.5], ['7b-stemma', 68.4]]) {
+    await pi.evaluate(t => introSeek(t), t); await pi.waitForTimeout(150); await pi.screenshot({ path: join(OUT, 'intro-' + n + '.png') }); }
+  console.log('intro:', await pi.evaluate(() => { const t0 = performance.now(); IV.freeze = false; introT = 0; IV.k = -1; IV.menuT = 0; let n = 0; while (introOn && n < 1000) { introFrame(.1); n++; }
+    return (introOn ? 'FAIL non finisce' : 'ok finita in ' + (n / 10).toFixed(1) + ' s di intro') + ', menu ' + (menuOn ? 'aperto' : 'NON aperto') + ', vista salvata ' + localStorage.getItem(INTRO_KEY) + ', ' + Math.round(performance.now() - t0) + ' ms'; }));
+  await pi.waitForTimeout(1500); await pi.screenshot({ path: join(OUT, 'menu.png') });
+  console.log('FPS intro (battaglia, 2 s):', await pi.evaluate(() => new Promise(r => { hideMenu(); startIntro(); introT = 30; let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 2000) requestAnimationFrame(f); else { endIntro(false); r(Math.round(n / 2)); } }; requestAnimationFrame(f); })));
+  await pi.close(); }
+if (process.argv[2] === 'intro') { console.log(errs.length ? 'ERRORI:\n' + errs.join('\n') : 'Nessun errore JS'); await b.close(); srv.close(); process.exit(0); }
 const pg = await b.newPage({ viewport: { width: 400, height: 820 }, hasTouch: true, isMobile: true });
-const errs = []; pg.on('pageerror', e => errs.push(e.message));
-await pg.goto(pathToFileURL(join(ROOT, 'index.html')).href); await pg.waitForTimeout(2500);
+pg.on('pageerror', e => errs.push(e.message));
+await pg.goto(BASE); await pg.waitForTimeout(2500);
 await pg.evaluate(() => { try { localStorage.clear(); } catch (e) {} document.getElementById('boot')?.click(); });
 await pg.waitForTimeout(300);
 await pg.evaluate(() => { endIntro(false); hideMenu(); player.name = 'Test'; player.inv = {}; beginGame(3); });
@@ -91,4 +112,4 @@ for (const [n, x, y, z] of [['ponte', 30273, 25371, 2], ['piazza-intera', 30325,
 }
 console.log('FPS (2 s a piazza Garibaldi):', await pg.evaluate(() => new Promise(r => { player.x = 303400; player.y = 252750; let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 2000) requestAnimationFrame(f); else r(Math.round(n / 2)); }; requestAnimationFrame(f); })));
 console.log(errs.length ? 'ERRORI:\n' + errs.join('\n') : 'Nessun errore JS');
-await b.close();
+await b.close(); srv.close();

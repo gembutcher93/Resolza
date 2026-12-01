@@ -952,7 +952,7 @@ function resize(){W=innerWidth;H=innerHeight;DPR=Math.min(2,devicePixelRatio||1)
   baseZ=clamp(Math.min(W,H)/650,0.45,1.4);if(!started)cam.z=baseZ*1.3;}
 addEventListener('resize',()=>{resize();if(bigOpen){resizeBig();bigClamp();}if(introOn)introResize();});resize();
 let last=performance.now();
-function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(!paused&&!bigOpen&&!dlgOpen&&!callOpen&&!pauseOpen)update(dt);render();if(started)drawMini();hud();
+function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(!paused&&!bigOpen&&!dlgOpen&&!callOpen&&!pauseOpen)update(dt);if(!introOn&&!menuOn)render();if(started)drawMini();hud();
   if(introOn)introFrame(dt);drawPreview(dt);requestAnimationFrame(frame);}
 for(let k=0;k<25;k++)manageSpawns();
 curDistrict=districtAt(player.x,player.y);curStreet=streetAt(player.x,player.y);

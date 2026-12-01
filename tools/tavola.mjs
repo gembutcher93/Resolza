@@ -24,7 +24,7 @@ for(let y=0;y<820;y+=22)for(let x=(y/22%2)*17;x<1400;x+=34){g.fillStyle='rgba(12
 g.fillStyle='#c9c6bf';g.fillRect(0,600,1400,220);g.strokeStyle='rgba(0,0,0,.08)';for(let x=0;x<1400;x+=36){g.beginPath();g.moveTo(x,600);g.lineTo(x,820);g.stroke();}for(let y=600;y<820;y+=36){g.beginPath();g.moveTo(0,y);g.lineTo(1400,y);g.stroke();}
 const T=(t,x,y,s,c)=>{g.font='600 '+(s||15)+'px system-ui, sans-serif';g.textAlign='center';g.fillStyle=c||'#2b2017';g.fillText(t,x,y);};
 const person=(L,x,y,sc,a,o)=>{g.save();g.translate(x,y);g.scale(sc,sc);g.rotate(a);drawPerson(g,L,Object.assign({a},o||{}));g.restore();};
-g.font='800 26px system-ui';g.textAlign='left';g.fillStyle='#2b2017';g.fillText('Resolza · tavola 3: proporzioni di Gem, Luca, Vicky e Aldo',24,40);
+g.font='800 26px system-ui';g.textAlign='left';g.fillStyle='#2b2017';g.fillText('FURO · tavola 3: proporzioni di Gem, Luca, Vicky e Aldo',24,40);
 g.font='500 14px system-ui';g.fillText('Gem pallavolista (il più alto, snello), Luca e Aldo calciatori (più robusti, braccia più grosse), Vicky esile. Gem in jersey 666.',24,62);
 const four=[['Gem',STAFF_LOOK.gem],['Luca',STAFF_LOOK.luca],['Vicky',STAFF_LOOK.vicky],['Aldo',STAFF_LOOK.aldo]];
 T('1 · rivolti verso il basso (9,5×)',360,100,14,'#6b5a45');T('2 · rivolti verso l’alto, schiena in basso (9,5×)',1050,100,14,'#6b5a45');
