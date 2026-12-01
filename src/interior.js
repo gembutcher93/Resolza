@@ -214,7 +214,7 @@ function renderInterior(){const I=INT,z=cam.z,s=DPR*z;
       ctx.fillStyle='#d9d2c4';if(o.sq){rrc(x,y,w,h,2);ctx.fillStyle='#b03a2e';ctx.fillRect(x+3,y+3,w-6,h-6);ctx.fillStyle='#f2efe6';ctx.fillRect(x+6,y+6,w-12,h-12);}
       else{ctx.beginPath();ctx.arc(x+w/2,y+h/2,w/2,0,6.283);ctx.fill();ctx.fillStyle='#5a4a3c';ctx.beginPath();ctx.arc(x+w/2,y+h/2,2.5,0,6.283);ctx.fill();}}
     else if(!drawFurniture(o)){ctx.fillStyle=o.c||'#777';rrc(x,y,w,h,2);ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(x+1,y+1,w-2,2);}}
-  drawInteriorExtras(I);if(I.garage)drawGarage(I);
+  drawInteriorExtras(I);if(I.garage){drawGarage(I);demoDrawInt();}
   for(const c of I.chairs){ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.arc(c[0]+1.5,c[1]+2,5,0,6.283);ctx.fill();ctx.fillStyle='#d6d1c4';ctx.beginPath();ctx.arc(c[0],c[1],5,0,6.283);ctx.fill();}
   ctx.fillStyle='#e7e2d6';for(const w of I.walls)ctx.fillRect(w[0],w[1],w[2],w[3]);
   ctx.strokeStyle='#e7e2d6';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,I.h);ctx.lineTo(0,0);ctx.lineTo(I.w,0);ctx.lineTo(I.w,I.h);ctx.stroke();

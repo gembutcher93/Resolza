@@ -1,5 +1,7 @@
 # FURO – lavoro da fare (versione 0.12 in poi)
 
+> **Dalla 0.20 la web app è congelata come versione di prova.** Qui sotto resta la lista storica: le fasi non ancora fatte passano al gioco in Godot. Sulla web app solo correzioni di bug.
+
 Fai le fasi in ordine. Alla fine di ogni fase: build, smoke test, screenshot guardati, commit, e un riassunto breve a Gem di cosa è cambiato e cosa provare sul telefono. Se una posizione non è chiara dagli screenshot, chiedi a Gem invece di indovinare.
 
 ## Fase 1 – Mappa: posizioni, locali mancanti, grafica

@@ -113,5 +113,30 @@ for (const [n, x, y, z] of [['ponte', 30273, 25371, 2], ['piazza-intera', 30325,
   await pg.waitForTimeout(1500); await pg.screenshot({ path: join(OUT, 'map-' + n + '.png') });
 }
 console.log('FPS (2 s a piazza Garibaldi):', await pg.evaluate(() => new Promise(r => { player.x = 303400; player.y = 252750; let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 2000) requestAnimationFrame(f); else r(Math.round(n / 2)); }; requestAnimationFrame(f); })));
+// versione di prova: fine della missione 1 (saltata con goStep), un codice scansionato, la griglia, il bus, una secondaria, la notte dei manifesti
+const shot = async (n, z) => { if (z) await pg.evaluate(z => { cam.z = z; userZoom = z / (baseZ * 1.75); }, z); await pg.waitForTimeout(900); await pg.screenshot({ path: join(OUT, n + '.png') }); };
+await pg.evaluate(() => { if (INT) exitInterior(); const p = freeSpotNear(STUDIO.x + 40, STUDIO.y + 40); player.x = p.x; player.y = p.y; goStep(6); });
+await pg.waitForTimeout(3600); await pg.screenshot({ path: join(OUT, 'demo-fine.png') });
+console.log('fine della prova:', await pg.evaluate(() => { const ok = getComputedStyle($('demoend')).display === 'flex' && /FINE DELLA PROVA/.test($('detext').textContent) && /0 \/ 20/.test($('detext').textContent);
+  const flag = lsGet(DEMO_FINE, 0); closeEnd(); return (ok ? 'ok compare' : 'FAIL non compare') + ', ' + (flag ? 'flag salvato' : 'FAIL flag'); }));
+console.log('adesivo:', await pg.evaluate(() => { const c = CODES[0], s = codeSpot(c); player.x = s.x + Math.cos(s.wa + Math.PI) * 20; player.y = s.y + Math.sin(s.wa + Math.PI) * 20; cam.x = s.x; cam.y = s.y; return 'a ' + (s.x / 10).toFixed(0) + ',' + (s.y / 10).toFixed(0) + (s.wall ? ' sul muro' : ' su un palo'); }));
+await shot('demo-adesivo', 4);
+console.log('scansione:', await pg.evaluate(() => new Promise(r => { const lab = ACT && ACT.label; if (lab !== 'SCANSIONA') return r('FAIL pulsante: ' + lab); ACT.fn(); setTimeout(() => r((codTrovati.includes(0) ? 'ok' : 'FAIL') + ' trovato, codici ' + codeCount() + '/20, HUD "' + $('codehud').textContent + '"'), 1300); })));
+await pg.waitForTimeout(200); await pg.screenshot({ path: join(OUT, 'demo-scansione.png') });
+await pg.evaluate(() => openCodes()); await pg.waitForTimeout(400); await pg.screenshot({ path: join(OUT, 'demo-codici.png') }); await pg.evaluate(() => $('codesclose').click());
+console.log('bus:', await pg.evaluate(() => new Promise(r => { const s = STOPS.find(s => /S\.Sebastiano/i.test(s.n)), p = stopSpot(s); player.x = p.x; player.y = p.y; demoTick(0.016);
+  const lab = ACT && ACT.label; openBus(s); const n = $('buslist').children.length, t = STOPS.find(o => /Tula Municipio/i.test(o.n));
+  busGo(t); setTimeout(() => r((lab === 'BUS' ? 'ok pulsante' : 'FAIL pulsante ' + lab) + ', ' + n + ' fermate in lista, ' + (Math.hypot(player.x - t.x, player.y - t.y) < 400 ? 'ok arrivato a ' + t.n : 'FAIL non arrivato')), 2600); })));
+await pg.waitForTimeout(300); await pg.screenshot({ path: join(OUT, 'demo-tula.png') });
+console.log('secondaria "Su pane de s\'ora":', await pg.evaluate(() => new Promise(r => { const n = NPCS[0], s = npcSpot(n); player.x = s.x + 20; player.y = s.y; demoTick(0.016); const lab = ACT && ACT.label;
+  ACT && ACT.fn(); while (dlgOpen) nextLine(); const T = SIDE && SIDE.target; if (!T) return r('FAIL non parte');
+  player.x = T.x + 15; player.y = T.y; setTimeout(() => { while (dlgOpen) nextLine(); r((lab === 'PARLA' ? 'ok pulsante' : 'FAIL pulsante ' + lab) + ', ' + (sqFatte.pane ? 'ok completata, soldi ' + player.money + ' €' : 'FAIL non completata')); }, 800); })));
+console.log("S'Ape de tziu Bachis:", await pg.evaluate(() => { sqFatte = {}; if (SIDE) SIDE = null; const n = NPCS[1], s = npcSpot(n); player.x = s.x; player.y = s.y; startSQ('ape'); while (dlgOpen) nextLine();
+  const c = QST && QST.ape; if (!c) return 'FAIL Ape'; player.inCar = c; c.ai = null; demoTick(0.016); const q = QST; const r = q && q.cp ? 'ok ' + q.cp.length + ' checkpoint, oro ' + q.oro + ' s, argento ' + q.arg + ' s, bronzo ' + q.bro + ' s' : 'FAIL non parte';
+  player.inCar = null; sqAbort(); return r; }));
+console.log('Sos manifestos:', await pg.evaluate(() => { const n = NPCS[3], s = npcSpot(n); player.x = s.x; player.y = s.y; startSQ('manifesti'); while (dlgOpen) nextLine(); return GUARDS.length + ' ronde, ' + POSTERS.length + ' muri'; }));
+await pg.waitForTimeout(2500); await shot('demo-notte', 1.4);
+console.log('manifesti:', await pg.evaluate(() => new Promise(r => { for (const g of GUARDS) g.x = g.y = 0; for (const p of POSTERS) { player.x = p.x; player.y = p.y; postPoster(p); }
+  setTimeout(() => r((sqFatte.manifesti ? 'ok completata' : 'FAIL') + ', premio ' + (codTrovati.includes(19) ? 'ok codice 20' : 'FAIL codice')), 2600); })));
 console.log(errs.length ? 'ERRORI:\n' + errs.join('\n') : 'Nessun errore JS');
 await b.close(); srv.close();

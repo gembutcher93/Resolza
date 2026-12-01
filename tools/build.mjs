@@ -12,9 +12,9 @@ const VERSION = src('version.txt').trim();
 // nome del gioco e capitolo tenuti separati: i capitoli futuri cambiano solo CAPITOLO
 const GIOCO = 'FURO', CAPITOLO = 'Othieri';
 // ordine di caricamento: conta, perché i moduli usano const/let globali dei precedenti
-const MODULES = ['core.js', 'interior.js', 'shops.js', 'story.js', 'intro.js', 'people.js', 'life.js'];
+const MODULES = ['core.js', 'interior.js', 'shops.js', 'story.js', 'intro.js', 'people.js', 'life.js', 'demo.js'];
 
-const js = "'use strict';\nlet INT=null,intReturn=null;\nconst D=" + src('data.json').trim() + ";\n" +
+const js = "'use strict';\nlet INT=null,intReturn=null;\nconst D=" + src('data.json').trim() + ";\nconst FERMATE=" + readFileSync(join(ROOT, 'data', 'fermate.json'), 'utf8').trim() + ";\n" +
   MODULES.map(m => `/* ===== ${m} ===== */\n` + src(m)).join('\n');
 
 // controllo sintassi prima di scrivere
@@ -23,7 +23,7 @@ writeFileSync(tmp, js);
 try { execFileSync(process.execPath, ['--check', tmp], { stdio: 'pipe' }); }
 catch (e) { console.error('ERRORE DI SINTASSI:\n' + e.stderr.toString()); process.exit(1); }
 
-let html = src('head.html').replace(/bozza [\d.]+/, 'bozza ' + VERSION).replace('__VER__', VERSION).replace('<h3>Pausa</h3>', '<h3>Pausa</h3><p style="margin:-6px 0 8px;opacity:.6;font-size:12px">' + GIOCO + ' · ' + CAPITOLO + ' · ' + VERSION + '</p>') + '<script>\n' + js + '\n</script>' + src('tail.html');
+let html = src('head.html').replace(/bozza [\d.]+/, 'bozza ' + VERSION).replaceAll('__VER__', VERSION).replace('<h3>Pausa</h3>', '<h3>Pausa</h3><p style="margin:-6px 0 8px;opacity:.6;font-size:12px">' + GIOCO + ' · ' + CAPITOLO + ' · ' + VERSION + '</p>') + '<script>\n' + js + '\n</script>' + src('tail.html');
 html = html.replace('<meta name="theme-color" content="#14181d">',
   '<meta name="theme-color" content="#14181d">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icons/icon-192.png">\n<meta name="apple-mobile-web-app-capable" content="yes">');
 // service worker + avviso "nuova versione": controlla gli aggiornamenti all'avvio, ogni 5 minuti e quando si torna sul gioco

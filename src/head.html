@@ -175,6 +175,38 @@ body:not(.ingame) #topleft,body:not(.ingame) #mini,body:not(.ingame) #hint,body:
   font:800 14px Rubik,sans-serif;color:var(--fg);background:var(--panel);border:1px solid var(--line);cursor:pointer;}
 body:not(.ingame) #btnPause{display:none;}
 #pause{display:none;z-index:26;background:rgba(8,8,8,.8);}
+/* versione di prova: pulsante azione, codici, fine della prova, bus */
+#btnAct{width:74px;height:74px;background:#7be38f;right:calc(env(safe-area-inset-right,0px) + 112px);bottom:calc(env(safe-area-inset-bottom,0px) + 132px);font-size:11px;display:none !important;}
+body.ingame.act #btnAct{display:flex !important;}
+#codehud{position:fixed;z-index:22;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translate(-50%,-140%);transition:transform .35s;font:800 15px Rubik,sans-serif;color:#111;background:#f4f2ec;padding:7px 14px;border-radius:10px;border:2px solid #111;box-shadow:0 3px 0 #000;pointer-events:none;}
+#codehud.show{transform:translate(-50%,0);}
+#frag{position:fixed;z-index:22;left:50%;top:44vh;transform:translateX(-50%);width:min(86vw,380px);text-align:center;font:italic 600 17px/1.35 Rubik,sans-serif;color:#fff6dc;background:rgba(12,8,6,.82);border:1px solid rgba(255,190,120,.35);border-radius:14px;padding:12px 16px;opacity:0;transition:opacity .5s;pointer-events:none;}
+#frag.show{opacity:1;}#frag small{display:block;font:800 10px Rubik,sans-serif;letter-spacing:.14em;color:#ff5a46;margin-bottom:4px;font-style:normal;}
+#demoend{display:none;z-index:27;flex-direction:column;overflow:auto;background:radial-gradient(ellipse 120% 60% at 50% 18%,rgba(168,80,28,.6),rgba(42,15,8,.94) 45%,rgba(8,4,4,.98) 80%);}
+.de{width:min(92vw,430px);text-align:center;margin:auto;}
+#dstemma{width:min(78vw,340px);height:auto;filter:drop-shadow(0 6px 18px rgba(0,0,0,.6));}
+#demoend.in #dstemma{animation:deIn 1s cubic-bezier(.2,1.5,.4,1) both;}
+@keyframes deIn{from{opacity:0;transform:scale(.55) rotate(-8deg);}}
+#detext h2{font:400 clamp(28px,9vw,42px) Bungee,Impact,sans-serif;color:var(--sun);text-shadow:3px 3px 0 #000;margin:6px 0 10px;}
+#detext p{font:500 15px/1.45 Rubik,sans-serif;color:#f1e6d2;margin:0 0 10px;}#detext b{color:#fff;}
+#detext .cap{color:var(--sun);font-size:16px;}#detext .cnt{display:inline-block;background:#f4f2ec;color:#111;border-radius:8px;padding:5px 12px;font-weight:700;}#detext .cnt b{color:#111;}
+#detext .fr{font-style:italic;font-size:18px;color:#fff6dc;}
+#demoend.in #detext>*{animation:deUp .6s both;}@keyframes deUp{from{opacity:0;transform:translateY(16px);}}
+.debtn{display:flex;flex-direction:column;gap:9px;margin:14px auto 0;width:min(80vw,300px);}
+.debtn button{font:800 16px Rubik,sans-serif;padding:12px 16px;border-radius:12px;border:2px solid rgba(255,255,255,.18);background:rgba(16,14,12,.8);color:var(--fg);}
+#deplay{background:var(--sun) !important;color:#111 !important;border-color:#000 !important;box-shadow:0 4px 0 #000;}
+#demoend.in .debtn{animation:deUp .6s 1.7s both;}#deshared{font-size:12px;color:var(--muted);min-height:1em;word-break:break-all;}
+#codes,#busov{display:none;z-index:27;background:rgba(8,8,8,.86);}
+#codegrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0 12px;}
+.cd{background:#22252a;border:1px solid var(--line);border-radius:10px;padding:7px 8px;font-size:11px;line-height:1.3;display:flex;flex-direction:column;gap:2px;}
+.cd b{font-size:12px;color:var(--muted);}.cd span{color:var(--muted);}.cd i{color:#8d8a82;}
+.cd.on{background:#f4f2ec;color:#111;border-color:#111;}.cd.on b{color:#c0392b;}.cd.on span{color:#555;}.cd.on i{color:#111;}
+#buslist{display:flex;flex-direction:column;gap:6px;max-height:58vh;overflow:auto;margin-bottom:10px;}
+#buslist button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;font:600 14px Rubik,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#22252a;color:var(--fg);}
+#buslist small{color:var(--muted);white-space:nowrap;}
+#codes .card>button,#busov .card>button{width:100%;}
+#fade{display:none;z-index:28;background:#000;color:#f1e6d2;font:700 18px Rubik,sans-serif;text-align:center;}
+.mdemo{position:absolute;z-index:2;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;font:800 11px Rubik,sans-serif;letter-spacing:.1em;color:#111;background:var(--sun);padding:4px 9px;border-radius:6px;box-shadow:0 2px 0 #000;}
 #btnBag::after{content:attr(data-n);position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;border-radius:8px;background:var(--sun);color:#111;font:800 10px Rubik,sans-serif;line-height:16px;}
 #btnBag[data-n='0']::after{display:none;}
 #topleft.open ~ #obj{top:calc(env(safe-area-inset-top,0px) + 150px) !important;}
@@ -216,11 +248,13 @@ body.inside #btnPause{top:calc(env(safe-area-inset-top,0px) + 10px);}
 <div class="btn" id="btnCar">SALI</div>
 <div class="btn" id="btnHand">FRENO</div>
 <div class="btn" id="btnAtk">COLPISCI</div>
+<div class="btn" id="btnAct"></div>
+<div id="codehud"></div><div id="frag"></div>
 
 <canvas id="introcv"></canvas>
 <button id="skip">Salta ›</button>
 <div class="overlay" id="boot"><div><canvas id="bootlogo" width="512" height="512" aria-label="FURO"></canvas><div class="bootsub">Othieri</div><p>Tocca per iniziare</p><small>Meglio con l'audio acceso · telefono in verticale</small></div></div>
-<div id="menu"><canvas id="stemma" width="1200" height="896" aria-label="FURO – Frades Unidos pro sa Rinàschida de Othieri"></canvas><div class="mbtn"><button id="btnNew">Nuova partita</button><button id="btnContinue">Continua</button><button id="btnIntro">Rivedi l'intro</button><button id="btnHelp">Comandi</button><button id="btnMute">Audio: sì</button></div><div class="mver">FURO · Othieri · versione __VER__</div></div>
+<div id="menu"><div class="mdemo">DEMO · __VER__</div><canvas id="stemma" width="1200" height="896" aria-label="FURO – Frades Unidos pro sa Rinàschida de Othieri"></canvas><div class="mbtn"><button id="btnNew">Nuova partita</button><button id="btnContinue">Continua</button><button id="btnIntro">Rivedi l'intro</button><button id="btnHelp">Comandi</button><button id="btnMute">Audio: sì</button></div><div class="mver">FURO · Othieri · versione __VER__</div></div>
 <div class="overlay" id="help"><div class="card"><h3>Comandi</h3>
 <p><b>Telefono:</b> joystick con il pollice sinistro, a destra SALI/SCENDI, COLPISCI (a piedi) e FRENO (in auto). Tocca la minimappa per la mappa grande. Tocca il riquadro dei dialoghi per andare avanti.</p>
 <p><b>Tastiera:</b> WASD o frecce per muoverti, E per salire e scendere, F per colpire, Spazio per il freno a mano e i dialoghi, M per la mappa.</p>
@@ -250,8 +284,13 @@ body.inside #btnPause{top:calc(env(safe-area-inset-top,0px) + 10px);}
 <button id="btnPause" aria-label="Pausa">II</button>
 <div id="zoomctl"><button id="zin" aria-label="Avvicina">+</button><button id="zout" aria-label="Allontana">−</button></div>
 <div class="overlay" id="pause"><div class="card pz"><h3>Pausa</h3>
-<button id="presume">Riprendi</button><button id="psave">Salva partita</button><button id="phelp">Comandi</button><button id="paudio">Audio: sì</button><button id="pquit">Salva ed esci al menu</button>
+<button id="presume">Riprendi</button><button id="pcodes">Codici</button><button id="pdemo">La demo</button><button id="psave">Salva partita</button><button id="phelp">Comandi</button><button id="paudio">Audio: sì</button><button id="pquit">Salva ed esci al menu</button>
 <p id="psaved"></p></div></div>
+<div class="overlay" id="demoend"><div class="de"><canvas id="dstemma" width="600" height="448" aria-label="FURO"></canvas><div id="detext"></div>
+<div class="debtn"><button id="deplay">Continua a esplorare</button><button id="deshare">Condividi</button><button id="demenu">Menu</button></div><p id="deshared"></p></div></div>
+<div class="overlay" id="codes"><div class="card"><h3>Codici <span id="codetot"></span></h3><div id="codegrid"></div><button id="codesclose">Chiudi</button></div></div>
+<div class="overlay" id="busov"><div class="card"><h3 id="bustitle">Fermata</h3><p style="margin:-4px 0 8px;font-size:12px">Bus ARST: scegli dove scendere.</p><div id="buslist"></div><button id="busclose">Resto qui</button></div></div>
+<div class="overlay" id="fade"><span id="fadetxt"></span></div>
 <div class="overlay" id="msg"><span id="msgtext"></span></div>
 <div id="bigwrap"><canvas id="big"></canvas><div class="bigbar"><button id="bigmis">Missione</button><button id="bigme">Dove sono</button><button id="bigclose">Chiudi</button></div><div id="biginfo"></div><div id="biglegend"></div></div>
 

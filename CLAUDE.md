@@ -2,6 +2,8 @@
 
 Capitolo 1: **Othieri** (Ozieri). "Furo" in sardo vuol dire "rubo": è la citazione di Grand Theft Auto. Altri capitoli verranno in altre zone della Sardegna: il nome del gioco (`GIOCO`) e quello del capitolo (`CAPITOLO`) stanno separati in `tools/build.mjs`. "Resolza" ora è solo il nome dell'arma (il coltello pattadese). Il dominio resolza.pages.dev, il repo e le chiavi di salvataggio (`resolza_*`) restano così.
 
+**Dalla 0.20 la web app è la versione di prova (demo) ed è congelata**: solo correzioni di bug, niente funzioni nuove. Il gioco vero si fa in Godot in un altro repo.
+
 Gioco mobile 2D visto dall'alto, stile GTA 1, ambientato nel Logudoro vero (Ozieri, San Nicola, Chilivani, Tula, Nughedu, Ardara, Ploaghe, Mores, Erula). PWA in un unico file HTML, pubblicata su Cloudflare Pages da questo repo.
 
 Autore: Gem (tatuatore e sviluppatore, Ozieri). Parla italiano, tono informale, lo chiama "amico". Testa sul telefono (Realme GT2 Pro, Chrome Android).
@@ -17,7 +19,7 @@ Autore: Gem (tatuatore e sviluppatore, Ozieri). Parla italiano, tono informale, 
 
 ## Architettura (src/)
 
-I moduli sono script classici concatenati in quest'ordine dentro un solo `<script>`: `core.js`, `interior.js`, `shops.js`, `story.js`, `intro.js`, `people.js`, `life.js`. Condividono le variabili globali (const/let): un modulo può usare quelle dei precedenti al caricamento, e quelle dei successivi solo dentro funzioni chiamate dopo.
+I moduli sono script classici concatenati in quest'ordine dentro un solo `<script>`: `core.js`, `interior.js`, `shops.js`, `story.js`, `intro.js`, `people.js`, `life.js`, `demo.js`. Condividono le variabili globali (const/let): un modulo può usare quelle dei precedenti al caricamento, e quelle dei successivi solo dentro funzioni chiamate dopo.
 
 - `data.json` → costante `D`. Mappa da OpenStreetMap, quantizzata a 0,5 m. Unità del mondo: **10 px = 1 m** (`PXM`). `D.P` = punti d'interesse `[cat, x, y, nomeIdx, tipoIdx]` (coordinate × `U`=5 → px). `D.HG` altimetria (griglia 50 m), `D.VG` vegetazione (griglia 50 m), `D.MS` luoghi della missione, `D.L` etichette.
 - Proiezione usata per i dati (`tools/prep/prep2.py`): `x_m = (lon − 8.642) · cos(40.65°) · 111320`, `y_m = (40.814 − lat) · 110540`. Px = metri × 10. Serve per piazzare qualunque cosa da coordinate GPS.
@@ -27,6 +29,7 @@ I moduli sono script classici concatenati in quest'ordine dentro un solo `<scrip
 - **story.js**: salvataggio (localStorage), aspetto del personaggio e `drawPerson`, dialoghi (`say`, `SPEAKERS`), telefonate, banner, armi (`WEAPONS`) e `attack`, nemici (`foes`), missione 1 (`M1`), audio sintetizzato WebAudio, menu, creazione personaggio.
 - **intro.js**: intro di circa 70 s (sette scene dal 215 a.C. a Othieri oggi), tutta vettoriale. Ogni scena ha una lista di lavori (`jobs`) che disegnano i piani fermi su canvas fuori schermo, uno per fotogramma durante la scena prima; `draw` sposta solo i piani e le figure. Audio dell'intro (launeddas, tamburo, vento) in `IA`. Logo: `assets/logo/` (file separati, nella cache del service worker); lo sfondo grigio dei PNG/WebP si toglie al caricamento (`keyOut`). L'intro parte da sola solo la prima volta (`furo_intro_vista`). Sfondo del menu: gli stessi piani della scena 7 senza bande, a 30 fps (20 dopo 20 s), `menuFrame` in `MB`; si ferma con `hideMenu`. Nello smoke test: `introSeek(t)` e `node tools/smoke.mjs intro` per provare solo intro e menu.
 - **life.js**: zaino (`ITEMS`, `addItem`, `removeItem`, `useItem`), ruota delle armi, HUD compatto (riquadro con "i" per i dettagli, obiettivo comprimibile), reazioni dei pedoni (`hitPed`, `pedSpecial`: KO, rissosi che reagiscono, paurosi che scappano).
+- **demo.js**: versione di prova. Schermata "Fine della prova" dopo la missione 1 (una volta, `furo_demo_fine`; poi "La demo" in pausa), 20 codici a barre (`CODES`, trovati in `furo_codici`; il 20 è il premio di Sos manifestos, il 5 sta nel parcheggio sotterraneo), griglia "Codici" in pausa, bus ARST come viaggio rapido (`STOPS` da `data/fermate.json`, inclusa nel build come `FERMATE`), quattro secondarie con personaggi inventati (`NPCS`, `startSQ`, `QST`; riusano `SIDE` per obiettivo, timer e anello verde; finite in `furo_secondarie`), notte solo durante Sos manifestos (`NIGHT`, ronde in `GUARDS`). Un solo pulsante azione `#btnAct` (SCANSIONA / ATTACCA / PARLA / BUS, tasto R).
 - `head.html` / `tail.html`: CSS e markup dell'HUD, overlay, menu.
 
 `data/fermate.json`: 111 fermate ARST vere dentro la mappa (dal GTFS ufficiale): `[nome, x_m, y_m, [linee]]`, stessa proiezione (px = metri × 10).

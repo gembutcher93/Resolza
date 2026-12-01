@@ -331,7 +331,7 @@ function startJob(s){if(s.job==='chiacchiere'){say([['narr',pick(CHIACCHIERE)]])
     SIDE={type:'commissione',giver:s.giver,t:'Commissione',text:'Ritira la busta in '+d.street,target:d,stage:0,reward:15,home:out};
     say([[s.giver==='Marilena'?'marilena':'narr','Mi fai un favore, {nome}? C\'è una busta da ritirare in '+d.street+'. Poi riportamela qui.']]);}
   sfx('pick');}
-function sideUpdate(dt){if(!SIDE)return;
+function sideUpdate(dt){if(!SIDE||SIDE.demo)return;
   if(SIDE.timer!==undefined){SIDE.timer-=dt;if(SIDE.timer<=0){banner('Consegna fallita','Le pizze si sono freddate',2200);removeItem('pizze');SIDE=null;return;}}
   if(INT)return;const d=Math.hypot(player.x-SIDE.target.x,player.y-SIDE.target.y);
   if(d<60&&(!player.inCar||Math.hypot(player.inCar.vx,player.inCar.vy)<60)){
