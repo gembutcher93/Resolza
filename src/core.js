@@ -56,9 +56,20 @@ D.B.forEach((b,bi)=>{const p=dec(b,1);if(D.RF&&bi in D.RF){addTettoia(p,D.RF[bi]
   const f=addF(Object.assign({L:4,k:b[0],p,bb:bbOf(p)},obbOf(p)));f.ri=b[0]===1?ROOFS.length:((h2(BLDS.length,7)*ROOFS.length)|0);BLDS.push(f);});
 // griglia collisioni edifici
 const BCS=500,BGW=Math.ceil(WX/BCS)+1,BGH=Math.ceil(WY/BCS)+1,bgrid=Array.from({length:BGW*BGH},()=>[]);
-for(const f of BLDS){const b=f.bb;for(let y=Math.max(0,Math.floor(b[1]/BCS));y<=Math.min(BGH-1,Math.floor(b[3]/BCS));y++)
-  for(let x=Math.max(0,Math.floor(b[0]/BCS));x<=Math.min(BGW-1,Math.floor(b[2]/BCS));x++)bgrid[y*BGW+x].push(f);}
-function solidAt(x,y){if(!(x>20&&y>20&&x<WX-20&&y<WY-20))return true;
+function bgAdd(f){const b=f.bb;for(let y=Math.max(0,Math.floor(b[1]/BCS));y<=Math.min(BGH-1,Math.floor(b[3]/BCS));y++)
+  for(let x=Math.max(0,Math.floor(b[0]/BCS));x<=Math.min(BGW-1,Math.floor(b[2]/BCS));x++)bgrid[y*BGW+x].push(f);return f;}
+for(const f of BLDS)bgAdd(f);
+// ostacoli invisibili (ringhiere, sedute, pilastri, panchine): poligoni nella griglia delle collisioni, non disegnati da qui
+function addSolid(p){return bgAdd({p,bb:bbOf(p)});}
+function boxPoly(cx,cy,a,hl,hw){const c=Math.cos(a),s=Math.sin(a),p=new Float32Array(8);[[-hl,-hw],[hl,-hw],[hl,hw],[-hl,hw]].forEach(([u,v],k)=>{p[2*k]=cx+u*c-v*s;p[2*k+1]=cy+u*s+v*c;});return p;}
+/* ---------- portici (generici): striscia dentro un palazzo dove si cammina sotto il piano di sopra ----------
+   PORTICO(x1,y1,x2,y2,profondità,passo) in metri: facciata da (x1,y1) a (x2,y2). Le auto non entrano, i pilastri stanno sul bordo strada,
+   il palazzo diventa trasparente quando il giocatore è sotto o vicino. */
+const PORTICI=[];let PU=0,PV=0;
+function porticoAt(x,y){for(const P of PORTICI){if(Math.abs(x-P.cx)>P.r||Math.abs(y-P.cy)>P.r)continue;const dx=x-P.cx,dy=y-P.cy;PU=dx*P.c+dy*P.s;PV=dx*P.ox+dy*P.oy;
+  if(Math.abs(PU)<P.hl&&Math.abs(PV)<P.hw)return P;}return null;}
+const pillarHit=P=>PV>P.hw-7&&Math.abs(((PU+P.hl)%P.sp)-P.sp/2)<3.5;
+function solidAt(x,y){if(!(x>20&&y>20&&x<WX-20&&y<WY-20))return true;{const P=PORTICI.length?porticoAt(x,y):null;if(P)return pillarHit(P);}
   const c=bgrid[Math.floor(y/BCS)*BGW+Math.floor(x/BCS)];
   for(const f of c){const b=f.bb;if(x<b[0]||x>b[2]||y<b[1]||y>b[3])continue;if(pip(f.p,x,y))return true;}return false;}
 const agrid=Array.from({length:BGW*BGH},()=>[]);
@@ -100,7 +111,7 @@ function brBlk(o,x,y,r){const B=o.br;if(!B||o.lv<0)return false;const rx=x-B.cx,
 const lvClash=(a,b)=>a.br&&a.br===b.br&&a.lv>=0&&b.lv>=0&&a.lv!==b.lv;
 let curO=null;// chi si sta muovendo adesso (lo usano carBlocked e freeCircle)
 let strictCar=false;
-function carBlocked(x,y){if(solidAt(x,y))return true;if(curO&&curO.br&&brBlk(curO,x,y,0))return true;const a=areaAt(x,y);if(a===0)return !onDriveRoadAt(x,y);
+function carBlocked(x,y){if(PORTICI.length&&porticoAt(x,y))return true;if(solidAt(x,y))return true;if(curO&&curO.br&&brBlk(curO,x,y,0))return true;const a=areaAt(x,y);if(a===0)return !onDriveRoadAt(x,y);
   if(forestAt(x,y))return !onDriveRoadAt(x,y);
   if(strictCar){const cl=vegC(x,y),s=slopeAt(x,y);if((cl===3||(cl===5&&s>0.1)||s>0.24)&&!onDriveRoadAt(x,y))return true;}
   return false;}
@@ -645,6 +656,31 @@ function drawTettoia(t){const o=player.inCar||player,under=!INT&&Math.abs(o.x-t.
   if(t.fuel||t.col){ctx.save();ctx.clip(t.P);ctx.translate(t.cx,t.cy);ctx.rotate(t.ang);ctx.fillStyle=t.fuel?'rgba(192,57,43,.85)':'rgba(255,255,255,.35)';
     if(t.fuel)ctx.fillRect(-t.hl,-t.hw,2*t.hl,8);else for(let u=-t.hl;u<t.hl;u+=14)ctx.fillRect(u,-t.hw,7,2*t.hw);ctx.restore();}
   ctx.globalAlpha=1;}
+function PORTICO(x1,y1,x2,y2,dep,step){x1*=PXM;y1*=PXM;x2*=PXM;y2*=PXM;dep*=PXM;
+  const L=Math.hypot(x2-x1,y2-y1),c=(x2-x1)/L,s=(y2-y1)/L,mx=(x1+x2)/2,my=(y1+y2)/2;let ox=s,oy=-c;// normale verso la strada
+  if(solidAt(mx+ox*dep/2,my+oy*dep/2)){ox=-ox;oy=-oy;}
+  const P={cx:mx-ox*dep/2,cy:my-oy*dep/2,x:mx,y:my,c,s,ox,oy,hl:L/2,hw:dep/2,r:L/2+dep,sp:(step||4)*PXM,open:0,ang:Math.atan2(s,c),k:ox*-s+oy*c>0?1:-1,blds:[]};
+  for(let k=0;k<=8;k++){const t=-P.hl+2*P.hl*k/8,x=P.cx+t*c,y=P.cy+t*s;
+    for(const f of bgrid[Math.floor(y/BCS)*BGW+Math.floor(x/BCS)])if(f.L===4&&!P.blds.includes(f)&&pip(f.p,x,y)){P.blds.push(f);f.por=P;}}
+  PORTICI.push(P);return P;}
+// pavimento del camminamento (sotto il palazzo: si vede solo quando il palazzo diventa trasparente)
+function drawPorticoFloor(P){const hl=P.hl,hw=P.hw,k=P.k;ctx.save();ctx.translate(P.cx,P.cy);ctx.rotate(P.ang);
+  ctx.fillStyle='#d8ccb0';ctx.fillRect(-hl,-hw,2*hl,2*hw);ctx.strokeStyle='rgba(90,70,45,.18)';ctx.lineWidth=1;ctx.beginPath();
+  for(let u=-hl;u<hl;u+=9){ctx.moveTo(u,-hw);ctx.lineTo(u,hw);}for(let v=-hw;v<hw;v+=9){ctx.moveTo(-hl,v);ctx.lineTo(hl,v);}ctx.stroke();
+  ctx.fillStyle='rgba(40,25,10,.22)';ctx.fillRect(-hl,k>0?-hw:hw-hw*.7,2*hl,hw*.7);
+  ctx.fillStyle='#4a3424';for(let u=-hl+P.sp;u<hl-P.sp/2;u+=P.sp*2)ctx.fillRect(u-6,k>0?-hw:hw-3,12,3);
+  ctx.restore();}
+// pilastri e archi sopra tutto, con la trasparenza del palazzo
+function drawPorticoTop(P){const hl=P.hl,hw=P.hw,k=P.k,vo=k*(hw-3.5),vb=k*hw;ctx.save();ctx.translate(P.cx,P.cy);ctx.rotate(P.ang);ctx.globalAlpha=P.open;
+  ctx.strokeStyle='rgba(120,100,75,.55)';ctx.lineWidth=2;ctx.beginPath();
+  for(let u=-hl+P.sp/2;u+P.sp<=hl+1;u+=P.sp){ctx.moveTo(u,vo);ctx.quadraticCurveTo(u+P.sp/2,vo-k*hw*1.1,u+P.sp,vo);}ctx.stroke();
+  ctx.strokeStyle='rgba(120,100,75,.25)';ctx.lineWidth=1;ctx.beginPath();for(let u=-hl+P.sp/2;u<=hl;u+=P.sp){ctx.moveTo(u,vo);ctx.lineTo(u,-vb);}ctx.stroke();
+  ctx.fillStyle='#efe5cf';ctx.fillRect(-hl,vb-(k>0?2.5:0),2*hl,2.5);
+  for(let u=-hl+P.sp/2;u<=hl;u+=P.sp){ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(u-2.5,vo-1.5,7,7);ctx.fillStyle='#ece1c8';ctx.fillRect(u-3.5,vo-3.5,7,7);
+    ctx.strokeStyle='rgba(70,50,30,.7)';ctx.lineWidth=.8;ctx.strokeRect(u-3.5,vo-3.5,7,7);}
+  ctx.restore();ctx.globalAlpha=1;}
+// arredi a terra (lo) e sopra le persone (hi): fontane, statue, verande, aiuole, panchine, stalli
+const DECOR=[];
 // impalcato del ponte: si disegna dopo chi sta sotto e prima di chi sta sopra; trasparente se il giocatore è sotto
 function drawBridge(B){const o=player.inCar||player,under=o.br===B&&o.lv===0;
   ctx.save();ctx.translate(B.cx,B.cy);ctx.rotate(B.ang);ctx.globalAlpha=under?.5:1;
@@ -688,7 +724,10 @@ function render(){
       ctx.strokeStyle='#5a3d28';ctx.setLineDash([5,9]);ctx.stroke(f.P);ctx.setLineDash([]);}
     else{ctx.strokeStyle='#8f8a80';ctx.lineWidth=16;ctx.stroke(f.P);ctx.strokeStyle='#8a8270';ctx.lineWidth=11;ctx.stroke(f.P);}
     ctx.lineCap='round';}
-  const vis=o=>o.x>vx0-60&&o.x<vx1+60&&o.y>vy0-60&&o.y<vy1+60;
+  const vis=o=>o.x>vx0-60&&o.x<vx1+60&&o.y>vy0-60&&o.y<vy1+60,visR=(o,r)=>o.x>vx0-r&&o.x<vx1+r&&o.y>vy0-r&&o.y<vy1+r;
+  {const o=player.inCar||player;for(const P of PORTICI){const dx=o.x-P.cx,dy=o.y-P.cy,u=dx*P.c+dy*P.s,v=dx*P.ox+dy*P.oy;
+    P.open+=((Math.abs(u)<P.hl+40&&v>-P.hw&&v<P.hw+70?1:0)-P.open)*.12;if(visR(P,P.r))drawPorticoFloor(P);}}
+  for(const d of DECOR)if(d.lo&&visR(d,d.r))d.lo(d);
   // prima chi passa sotto i ponti, poi gli impalcati, poi tutti gli altri
   for(const p of peds)if(p.lv===0&&vis(p))drawPed(p);
   for(const c of cars)if(c.lv===0&&vis(c))drawCar(c);
@@ -700,13 +739,15 @@ function render(){
   drawDoors(vis);
   if(!player.inCar){const c=nearestCar();if(c){ctx.strokeStyle='rgba(242,182,50,'+(0.5+0.4*Math.sin(time*6))+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(c.x,c.y,30,0,6.283);ctx.stroke();}}
   for(const c of cars)if(c.lv!==0&&vis(c))drawCar(c);
+  for(const d of DECOR)if(d.hi&&visR(d,d.r))d.hi(d);
   ctx.fillStyle='rgba(0,0,0,.28)';ctx.save();ctx.translate(12,16);for(const f of BL)ctx.fill(f.P);ctx.restore();
-  for(const f of BL){const pat=ROOFPAT[f.ri];if(pat.setTransform)pat.setTransform(new DOMMatrix().translateSelf(f.cx,f.cy).rotateSelf(f.ang*57.2958));
+  for(const f of BL){ctx.globalAlpha=f.por?1-.86*f.por.open:1;const pat=ROOFPAT[f.ri];if(pat.setTransform)pat.setTransform(new DOMMatrix().translateSelf(f.cx,f.cy).rotateSelf(f.ang*57.2958));
     ctx.fillStyle=pat;ctx.fill(f.P);
     if(f.hw>12){ctx.save();ctx.clip(f.P);ctx.translate(f.cx,f.cy);ctx.rotate(f.ang);ctx.fillStyle='rgba(0,0,0,.17)';ctx.fillRect(-f.hl-8,0,2*f.hl+16,f.hw+8);if(!f.rect){ctx.restore();ctx.lineWidth=3;ctx.strokeStyle='rgba(50,22,12,.6)';ctx.stroke(f.P);continue;}ctx.restore();ctx.save();ctx.clip(f.P);ctx.translate(f.cx,f.cy);ctx.rotate(f.ang);ctx.fillStyle='rgba(0,0,0,.17)';ctx.fillRect(-f.hl-8,0,2*f.hl+16,f.hw+8);
       const rl=Math.max(0,f.hl-f.hw);ctx.strokeStyle='rgba(70,30,18,.75)';ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(-rl,0);ctx.lineTo(rl,0);
       ctx.moveTo(-rl,0);ctx.lineTo(-f.hl,-f.hw);ctx.moveTo(-rl,0);ctx.lineTo(-f.hl,f.hw);ctx.moveTo(rl,0);ctx.lineTo(f.hl,-f.hw);ctx.moveTo(rl,0);ctx.lineTo(f.hl,f.hw);ctx.stroke();ctx.restore();}
     ctx.lineWidth=3;ctx.strokeStyle='rgba(50,22,12,.6)';ctx.stroke(f.P);}
+  ctx.globalAlpha=1;for(const P of PORTICI)if(P.open>.02&&visR(P,P.r))drawPorticoTop(P);
 
   for(const t of TE)drawTettoia(t);
   drawAnimals(vis);

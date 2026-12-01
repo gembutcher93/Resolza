@@ -310,9 +310,20 @@ D.B.forEach((b,bi)=>{const p=dec(b,1);if(D.RF&&bi in D.RF){addTettoia(p,D.RF[bi]
   const f=addF(Object.assign({L:4,k:b[0],p,bb:bbOf(p)},obbOf(p)));f.ri=b[0]===1?ROOFS.length:((h2(BLDS.length,7)*ROOFS.length)|0);BLDS.push(f);});
 // griglia collisioni edifici
 const BCS=500,BGW=Math.ceil(WX/BCS)+1,BGH=Math.ceil(WY/BCS)+1,bgrid=Array.from({length:BGW*BGH},()=>[]);
-for(const f of BLDS){const b=f.bb;for(let y=Math.max(0,Math.floor(b[1]/BCS));y<=Math.min(BGH-1,Math.floor(b[3]/BCS));y++)
-  for(let x=Math.max(0,Math.floor(b[0]/BCS));x<=Math.min(BGW-1,Math.floor(b[2]/BCS));x++)bgrid[y*BGW+x].push(f);}
-function solidAt(x,y){if(!(x>20&&y>20&&x<WX-20&&y<WY-20))return true;
+function bgAdd(f){const b=f.bb;for(let y=Math.max(0,Math.floor(b[1]/BCS));y<=Math.min(BGH-1,Math.floor(b[3]/BCS));y++)
+  for(let x=Math.max(0,Math.floor(b[0]/BCS));x<=Math.min(BGW-1,Math.floor(b[2]/BCS));x++)bgrid[y*BGW+x].push(f);return f;}
+for(const f of BLDS)bgAdd(f);
+// ostacoli invisibili (ringhiere, sedute, pilastri, panchine): poligoni nella griglia delle collisioni, non disegnati da qui
+function addSolid(p){return bgAdd({p,bb:bbOf(p)});}
+function boxPoly(cx,cy,a,hl,hw){const c=Math.cos(a),s=Math.sin(a),p=new Float32Array(8);[[-hl,-hw],[hl,-hw],[hl,hw],[-hl,hw]].forEach(([u,v],k)=>{p[2*k]=cx+u*c-v*s;p[2*k+1]=cy+u*s+v*c;});return p;}
+/* ---------- portici (generici): striscia dentro un palazzo dove si cammina sotto il piano di sopra ----------
+   PORTICO(x1,y1,x2,y2,profondità,passo) in metri: facciata da (x1,y1) a (x2,y2). Le auto non entrano, i pilastri stanno sul bordo strada,
+   il palazzo diventa trasparente quando il giocatore è sotto o vicino. */
+const PORTICI=[];let PU=0,PV=0;
+function porticoAt(x,y){for(const P of PORTICI){if(Math.abs(x-P.cx)>P.r||Math.abs(y-P.cy)>P.r)continue;const dx=x-P.cx,dy=y-P.cy;PU=dx*P.c+dy*P.s;PV=dx*P.ox+dy*P.oy;
+  if(Math.abs(PU)<P.hl&&Math.abs(PV)<P.hw)return P;}return null;}
+const pillarHit=P=>PV>P.hw-7&&Math.abs(((PU+P.hl)%P.sp)-P.sp/2)<3.5;
+function solidAt(x,y){if(!(x>20&&y>20&&x<WX-20&&y<WY-20))return true;{const P=PORTICI.length?porticoAt(x,y):null;if(P)return pillarHit(P);}
   const c=bgrid[Math.floor(y/BCS)*BGW+Math.floor(x/BCS)];
   for(const f of c){const b=f.bb;if(x<b[0]||x>b[2]||y<b[1]||y>b[3])continue;if(pip(f.p,x,y))return true;}return false;}
 const agrid=Array.from({length:BGW*BGH},()=>[]);
@@ -354,7 +365,7 @@ function brBlk(o,x,y,r){const B=o.br;if(!B||o.lv<0)return false;const rx=x-B.cx,
 const lvClash=(a,b)=>a.br&&a.br===b.br&&a.lv>=0&&b.lv>=0&&a.lv!==b.lv;
 let curO=null;// chi si sta muovendo adesso (lo usano carBlocked e freeCircle)
 let strictCar=false;
-function carBlocked(x,y){if(solidAt(x,y))return true;if(curO&&curO.br&&brBlk(curO,x,y,0))return true;const a=areaAt(x,y);if(a===0)return !onDriveRoadAt(x,y);
+function carBlocked(x,y){if(PORTICI.length&&porticoAt(x,y))return true;if(solidAt(x,y))return true;if(curO&&curO.br&&brBlk(curO,x,y,0))return true;const a=areaAt(x,y);if(a===0)return !onDriveRoadAt(x,y);
   if(forestAt(x,y))return !onDriveRoadAt(x,y);
   if(strictCar){const cl=vegC(x,y),s=slopeAt(x,y);if((cl===3||(cl===5&&s>0.1)||s>0.24)&&!onDriveRoadAt(x,y))return true;}
   return false;}
@@ -899,6 +910,31 @@ function drawTettoia(t){const o=player.inCar||player,under=!INT&&Math.abs(o.x-t.
   if(t.fuel||t.col){ctx.save();ctx.clip(t.P);ctx.translate(t.cx,t.cy);ctx.rotate(t.ang);ctx.fillStyle=t.fuel?'rgba(192,57,43,.85)':'rgba(255,255,255,.35)';
     if(t.fuel)ctx.fillRect(-t.hl,-t.hw,2*t.hl,8);else for(let u=-t.hl;u<t.hl;u+=14)ctx.fillRect(u,-t.hw,7,2*t.hw);ctx.restore();}
   ctx.globalAlpha=1;}
+function PORTICO(x1,y1,x2,y2,dep,step){x1*=PXM;y1*=PXM;x2*=PXM;y2*=PXM;dep*=PXM;
+  const L=Math.hypot(x2-x1,y2-y1),c=(x2-x1)/L,s=(y2-y1)/L,mx=(x1+x2)/2,my=(y1+y2)/2;let ox=s,oy=-c;// normale verso la strada
+  if(solidAt(mx+ox*dep/2,my+oy*dep/2)){ox=-ox;oy=-oy;}
+  const P={cx:mx-ox*dep/2,cy:my-oy*dep/2,x:mx,y:my,c,s,ox,oy,hl:L/2,hw:dep/2,r:L/2+dep,sp:(step||4)*PXM,open:0,ang:Math.atan2(s,c),k:ox*-s+oy*c>0?1:-1,blds:[]};
+  for(let k=0;k<=8;k++){const t=-P.hl+2*P.hl*k/8,x=P.cx+t*c,y=P.cy+t*s;
+    for(const f of bgrid[Math.floor(y/BCS)*BGW+Math.floor(x/BCS)])if(f.L===4&&!P.blds.includes(f)&&pip(f.p,x,y)){P.blds.push(f);f.por=P;}}
+  PORTICI.push(P);return P;}
+// pavimento del camminamento (sotto il palazzo: si vede solo quando il palazzo diventa trasparente)
+function drawPorticoFloor(P){const hl=P.hl,hw=P.hw,k=P.k;ctx.save();ctx.translate(P.cx,P.cy);ctx.rotate(P.ang);
+  ctx.fillStyle='#d8ccb0';ctx.fillRect(-hl,-hw,2*hl,2*hw);ctx.strokeStyle='rgba(90,70,45,.18)';ctx.lineWidth=1;ctx.beginPath();
+  for(let u=-hl;u<hl;u+=9){ctx.moveTo(u,-hw);ctx.lineTo(u,hw);}for(let v=-hw;v<hw;v+=9){ctx.moveTo(-hl,v);ctx.lineTo(hl,v);}ctx.stroke();
+  ctx.fillStyle='rgba(40,25,10,.22)';ctx.fillRect(-hl,k>0?-hw:hw-hw*.7,2*hl,hw*.7);
+  ctx.fillStyle='#4a3424';for(let u=-hl+P.sp;u<hl-P.sp/2;u+=P.sp*2)ctx.fillRect(u-6,k>0?-hw:hw-3,12,3);
+  ctx.restore();}
+// pilastri e archi sopra tutto, con la trasparenza del palazzo
+function drawPorticoTop(P){const hl=P.hl,hw=P.hw,k=P.k,vo=k*(hw-3.5),vb=k*hw;ctx.save();ctx.translate(P.cx,P.cy);ctx.rotate(P.ang);ctx.globalAlpha=P.open;
+  ctx.strokeStyle='rgba(120,100,75,.55)';ctx.lineWidth=2;ctx.beginPath();
+  for(let u=-hl+P.sp/2;u+P.sp<=hl+1;u+=P.sp){ctx.moveTo(u,vo);ctx.quadraticCurveTo(u+P.sp/2,vo-k*hw*1.1,u+P.sp,vo);}ctx.stroke();
+  ctx.strokeStyle='rgba(120,100,75,.25)';ctx.lineWidth=1;ctx.beginPath();for(let u=-hl+P.sp/2;u<=hl;u+=P.sp){ctx.moveTo(u,vo);ctx.lineTo(u,-vb);}ctx.stroke();
+  ctx.fillStyle='#efe5cf';ctx.fillRect(-hl,vb-(k>0?2.5:0),2*hl,2.5);
+  for(let u=-hl+P.sp/2;u<=hl;u+=P.sp){ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(u-2.5,vo-1.5,7,7);ctx.fillStyle='#ece1c8';ctx.fillRect(u-3.5,vo-3.5,7,7);
+    ctx.strokeStyle='rgba(70,50,30,.7)';ctx.lineWidth=.8;ctx.strokeRect(u-3.5,vo-3.5,7,7);}
+  ctx.restore();ctx.globalAlpha=1;}
+// arredi a terra (lo) e sopra le persone (hi): fontane, statue, verande, aiuole, panchine, stalli
+const DECOR=[];
 // impalcato del ponte: si disegna dopo chi sta sotto e prima di chi sta sopra; trasparente se il giocatore è sotto
 function drawBridge(B){const o=player.inCar||player,under=o.br===B&&o.lv===0;
   ctx.save();ctx.translate(B.cx,B.cy);ctx.rotate(B.ang);ctx.globalAlpha=under?.5:1;
@@ -942,7 +978,10 @@ function render(){
       ctx.strokeStyle='#5a3d28';ctx.setLineDash([5,9]);ctx.stroke(f.P);ctx.setLineDash([]);}
     else{ctx.strokeStyle='#8f8a80';ctx.lineWidth=16;ctx.stroke(f.P);ctx.strokeStyle='#8a8270';ctx.lineWidth=11;ctx.stroke(f.P);}
     ctx.lineCap='round';}
-  const vis=o=>o.x>vx0-60&&o.x<vx1+60&&o.y>vy0-60&&o.y<vy1+60;
+  const vis=o=>o.x>vx0-60&&o.x<vx1+60&&o.y>vy0-60&&o.y<vy1+60,visR=(o,r)=>o.x>vx0-r&&o.x<vx1+r&&o.y>vy0-r&&o.y<vy1+r;
+  {const o=player.inCar||player;for(const P of PORTICI){const dx=o.x-P.cx,dy=o.y-P.cy,u=dx*P.c+dy*P.s,v=dx*P.ox+dy*P.oy;
+    P.open+=((Math.abs(u)<P.hl+40&&v>-P.hw&&v<P.hw+70?1:0)-P.open)*.12;if(visR(P,P.r))drawPorticoFloor(P);}}
+  for(const d of DECOR)if(d.lo&&visR(d,d.r))d.lo(d);
   // prima chi passa sotto i ponti, poi gli impalcati, poi tutti gli altri
   for(const p of peds)if(p.lv===0&&vis(p))drawPed(p);
   for(const c of cars)if(c.lv===0&&vis(c))drawCar(c);
@@ -954,13 +993,15 @@ function render(){
   drawDoors(vis);
   if(!player.inCar){const c=nearestCar();if(c){ctx.strokeStyle='rgba(242,182,50,'+(0.5+0.4*Math.sin(time*6))+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(c.x,c.y,30,0,6.283);ctx.stroke();}}
   for(const c of cars)if(c.lv!==0&&vis(c))drawCar(c);
+  for(const d of DECOR)if(d.hi&&visR(d,d.r))d.hi(d);
   ctx.fillStyle='rgba(0,0,0,.28)';ctx.save();ctx.translate(12,16);for(const f of BL)ctx.fill(f.P);ctx.restore();
-  for(const f of BL){const pat=ROOFPAT[f.ri];if(pat.setTransform)pat.setTransform(new DOMMatrix().translateSelf(f.cx,f.cy).rotateSelf(f.ang*57.2958));
+  for(const f of BL){ctx.globalAlpha=f.por?1-.86*f.por.open:1;const pat=ROOFPAT[f.ri];if(pat.setTransform)pat.setTransform(new DOMMatrix().translateSelf(f.cx,f.cy).rotateSelf(f.ang*57.2958));
     ctx.fillStyle=pat;ctx.fill(f.P);
     if(f.hw>12){ctx.save();ctx.clip(f.P);ctx.translate(f.cx,f.cy);ctx.rotate(f.ang);ctx.fillStyle='rgba(0,0,0,.17)';ctx.fillRect(-f.hl-8,0,2*f.hl+16,f.hw+8);if(!f.rect){ctx.restore();ctx.lineWidth=3;ctx.strokeStyle='rgba(50,22,12,.6)';ctx.stroke(f.P);continue;}ctx.restore();ctx.save();ctx.clip(f.P);ctx.translate(f.cx,f.cy);ctx.rotate(f.ang);ctx.fillStyle='rgba(0,0,0,.17)';ctx.fillRect(-f.hl-8,0,2*f.hl+16,f.hw+8);
       const rl=Math.max(0,f.hl-f.hw);ctx.strokeStyle='rgba(70,30,18,.75)';ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(-rl,0);ctx.lineTo(rl,0);
       ctx.moveTo(-rl,0);ctx.lineTo(-f.hl,-f.hw);ctx.moveTo(-rl,0);ctx.lineTo(-f.hl,f.hw);ctx.moveTo(rl,0);ctx.lineTo(f.hl,-f.hw);ctx.moveTo(rl,0);ctx.lineTo(f.hl,f.hw);ctx.stroke();ctx.restore();}
     ctx.lineWidth=3;ctx.strokeStyle='rgba(50,22,12,.6)';ctx.stroke(f.P);}
+  ctx.globalAlpha=1;for(const P of PORTICI)if(P.open>.02&&visR(P,P.r))drawPorticoTop(P);
 
   for(const t of TE)drawTettoia(t);
   drawAnimals(vis);
@@ -1387,24 +1428,19 @@ fixPOI(/^Farmacia Bogliolo$/,{dx:30511.6,dy:25394.6,a:Math.PI/2});// sul fronte 
 fixPOI(/^Manunta Sport$/,{n:'Manunta Sport Abbigliamento'});
 placePOI({n:'Bar Nazionale',c:0,t:'ice_cream',custom:'nazionale',x:30487.5,y:25386,dx:30487.5,dy:25390.3,a:1.82});
 const CENTRALE=placePOI({n:'La Centrale',c:0,t:'bar',custom:'centrale',x:30310,y:25371,dx:30310,dy:25366.4,a:-1.795});
-// piazza Garibaldi (posizioni date da Gem sui punti numerati): Caffè Torino al 4, Cardinale caffè al 9 con il gazebo all'8,
-// Manunta Calzature resta com'è, l'Armeria sullo stesso fronte poco prima di Manunta (verso nord-ovest)
-fixPOI(/^Torino$/,{n:'Caffè Torino',dx:30340.5,dy:25273,a:-0.546});
-const CARDINALE=placePOI({n:'Cardinale caffè',c:0,t:'cafe',custom:'cardinale',x:30357,y:25301,dx:30356,dy:25298,a:-Math.PI/2});
+// piazza Garibaldi (schizzo di Gem): Caffè Torino con la veranda, Cardinale con il gazebo d'angolo, Armeria prima di Manunta.
+// Porte attaccate al muro del palazzo; TOR_A = normale del muro verso la piazza.
+const TOR_D=[30330.2,25268],TOR_A=-0.549;
+fixPOI(/^Torino$/,{n:'Caffè Torino',dx:TOR_D[0]+.6*Math.cos(TOR_A),dy:TOR_D[1]+.6*Math.sin(TOR_A),a:TOR_A});
+const CARDINALE=placePOI({n:'Cardinale caffè',c:0,t:'cafe',custom:'cardinale',x:30357,y:25302,dx:30356.1,dy:25298.7,a:-1.338});
 {const m=POIS.find(p=>p.n==='Manunta'&&/shoes/.test(p.t));if(m){m.n='Manunta Sport Calzature';const d=doorOf(m),t=roadTangent(d.x,d.y);
   POIS.push({i:9000+POIS.length,c:2,n:'Armeria',t:'weapons',custom:'armeria',x:m.x-t[0]*90,y:m.y-t[1]*90,door:{x:d.x-t[0]*90,y:d.y-t[1]*90,a:d.a}});}}
-// gazebo aperti (Cardinale e Caffè Torino): tetto che diventa trasparente quando ci passi sotto, tavolini sotto
-function gazebo(x,y,a){const cx=x*PXM,cy=y*PXM,h=25,c=Math.cos(a),s=Math.sin(a),p=new Float32Array(8);
-  [[-h,-h],[h,-h],[h,h],[-h,h]].forEach(([u,v],k)=>{p[2*k]=cx+u*c-v*s;p[2*k+1]=cy+u*s+v*c;});
-  const g=addTettoia(p,false,'#f3f1ea');g.tables=[[-12,-12],[12,-12],[-12,12],[12,12]].map(([u,v])=>[cx+u*c-v*s,cy+u*s+v*c]);}
-gazebo(30355.1,25292.7,Math.atan2(37,22.5));
-gazebo(30340.5+5.3*Math.cos(-0.546),25273+5.3*Math.sin(-0.546),-0.546);// davanti all'ingresso del Torino
 placePOI({n:"L'Isola fiorita di Pietro Amati",c:2,t:'florist',custom:'fioraio',x:30283,y:25381,dx:30280.2,dy:25381,a:Math.PI});
 
 /* ---------- La Centrale: ragazzi davanti all'ingresso e musica ---------- */
 const CROWDS=[{x:CENTRALE.door.x,y:CENTRALE.door.y,a:CENTRALE.door.a,on:false}];
 let beatT=0,beatK=0;
-function localsUpdate(dt){
+function localsUpdate(dt){piazzaUpdate(dt);
   for(const s of CROWDS){const d=Math.hypot(player.x-s.x,player.y-s.y);if(d>1400)s.on=false;
     if(!s.on&&!INT&&d<900){s.on=true;const fx=-Math.sin(s.a),fy=Math.cos(s.a),ox=Math.cos(s.a),oy=Math.sin(s.a);// fx,fy lungo la facciata; ox,oy verso la strada
       for(const [g,n] of [[-38,4],[34,3],[64,2]])for(let k=0;k<n;k++){const an=k/n*6.283+g,r=9+(k%2)*3,cx=s.x+fx*g+ox*14,cy=s.y+fy*g+oy*14,p=makePed(cx+Math.cos(an)*r,cy+Math.sin(an)*r);if(solidAt(p.x,p.y))continue;
@@ -1414,9 +1450,87 @@ function localsUpdate(dt){
   if(v>0.01){beatT-=dt;if(beatT<=0){beatT+=0.25;const k=beatK++%8;if(k%2===0)tone(58,.18,'sine',v*1.6,40);if(k%2===1)noise(.05,v*.35,7000);
     if(k===2||k===6)noise(.12,v*.5,1800);if(k%4===0)tone([196,233,262,175][(beatK>>3)%4],.22,'square',v*.12);}}else beatT=0;}
 
+/* ---------- piazza Garibaldi com'è davvero (schizzo e foto di Gem) ---------- */
+const PARK_SLOTS=[];let parkT=0;
+function piazzaUpdate(dt){if((parkT-=dt)>0||INT)return;parkT=1;const q0=PARK_SLOTS[6];if(!q0||Math.hypot(player.x-q0.x,player.y-q0.y)>2000)return;
+  for(const q of PARK_SLOTS){if(!q.full||(q.car&&cars.includes(q.car)))continue;
+    if(Math.hypot(player.x-q.x,player.y-q.y)<700||cars.some(o=>Math.hypot(o.x-q.x,o.y-q.y)<40))continue;q.car=makeCar(q.x,q.y,q.a,null);cars.push(q.car);}}
+function placePiazzaGaribaldi(){const M=PXM;
+  // il parcheggio OSM in mezzo all'anello in realtà è piazza pedonale
+  for(const f of grid[gi(Math.floor(30320*M/CS),Math.floor(25210*M/CS))])if(f.L===0&&f.t===6&&Math.abs(f.bb[0]/M-30288)<3&&Math.abs(f.bb[3]/M-25250)<3){f.t=13;f.o=AREA_ORDER[13];}
+  // portico lungo il palazzo a ovest: il piano di sopra (ristorante e teatro) copre il marciapiede
+  PORTICO(30280,25177.5,30321,25253,3.5,4);
+  // parcheggi lungo il bordo, sul lato del portico (braccio ovest dell'anello)
+  {const x0=30289.5,y0=25169,dx=.483,dy=.875,ex=.875,ey=-.483,a=Math.atan2(dy,dx),c=Math.cos(a),s=Math.sin(a);
+    for(let t=9;t<=80;t+=5.6)PARK_SLOTS.push({x:(x0+dx*t-ex*3.8)*M,y:(y0+dy*t-ey*3.8)*M,a,full:Math.random()<.75,car:null});
+    const L=PARK_SLOTS,A=L[0],B=L[L.length-1];
+    DECOR.push({x:(A.x+B.x)/2,y:(A.y+B.y)/2,r:460,lo(){ctx.strokeStyle='rgba(245,240,225,.7)';ctx.lineWidth=1.2;ctx.beginPath();
+      for(const q of L)for(const k of[-28,28]){ctx.moveTo(q.x+k*c-12*s,q.y+k*s+12*c);ctx.lineTo(q.x+k*c+12*s,q.y+k*s-12*c);}
+      ctx.moveTo(A.x-28*c-12*s,A.y-28*s+12*c);ctx.lineTo(B.x+28*c-12*s,B.y+28*s+12*c);ctx.stroke();}});}
+  // alberi e panchine nella parte pedonale, in fila lungo i due bracci dell'anello
+  const addTree=(x,y,r)=>{const k=gi(Math.floor(x/CS),Math.floor(y/CS));if(!REALT.has(k))REALT.set(k,[]);REALT.get(k).push([x,y,r]);};
+  const BEN=[];
+  for(const [x0,y0,dx,dy,nx,ny,s1] of [[30289.5,25169,.483,.875,.875,-.483,58],[30308.5,25165,.468,.884,-.884,.468,50]])
+    for(let t=12;t<=s1;t+=13){addTree((x0+dx*t+nx*5.5)*M,(y0+dy*t+ny*5.5)*M,26);
+      if(t+6.5<=s1){const x=(x0+dx*(t+6.5)+nx*5.5)*M,y=(y0+dy*(t+6.5)+ny*5.5)*M,a=Math.atan2(dy,dx);BEN.push([x,y,a]);addSolid(boxPoly(x,y,a,9,2.6));}}
+  for(const [x,y,a] of BEN)DECOR.push({x,y,r:14,lo(){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(-8,-1,18,6);
+    ctx.fillStyle='#3a3a3e';ctx.fillRect(-8,-2.8,2,5.6);ctx.fillRect(6,-2.8,2,5.6);ctx.fillStyle='#8a6a48';for(let k=-2.4;k<2.5;k+=1.6)ctx.fillRect(-9,k,18,1.1);ctx.restore();}});
+  // aiuola lunga con alberi in fila a bordo strada (lato est)
+  {const ax=30345.9,ay=25256.6,bx=30357.9,by=25276,a=Math.atan2(by-ay,bx-ax),L=Math.hypot(bx-ax,by-ay)*M/2,cx=(ax+bx)/2*M,cy=(ay+by)/2*M;
+    addSolid(boxPoly(cx,cy,a,L,10));for(let t=-L+20;t<=L-20;t+=42)addTree(cx+Math.cos(a)*t,cy+Math.sin(a)*t,36);
+    DECOR.push({x:cx,y:cy,r:L+30,lo(){ctx.save();ctx.translate(cx,cy);ctx.rotate(a);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(-L+2,-7,2*L,20);
+      ctx.fillStyle='#b7ad99';ctx.fillRect(-L,-10,2*L,20);ctx.fillStyle='#5b4330';ctx.fillRect(-L+2.5,-7.5,2*L-5,15);
+      ctx.fillStyle='#4f7a3a';for(let u=-L+8;u<L-6;u+=9){ctx.beginPath();ctx.arc(u,(Math.abs(u*7)%5)-2,3.2,0,6.283);ctx.fill();}ctx.restore();}});}
+  // veranda del Caffè Torino: pedana rialzata con 3 scalini, tavolini ai due lati e corridoio fino alla porta sul muro
+  {const n=[Math.cos(TOR_A),Math.sin(TOR_A)],w=[-n[1],n[0]],at=(u,v)=>[(TOR_D[0]+n[0]*u+w[0]*v)*M,(TOR_D[1]+n[1]*u+w[1]*v)*M];
+    const [cx,cy]=at(5.3,0),H=50,TB=[[-35,-30],[-13,-30],[9,-30],[31,-30],[-27,30],[0,30],[27,30]];
+    addTettoia(boxPoly(cx,cy,TOR_A,H,H),false,'#f1efe8');
+    for(const [u,v,hl,hw] of [[5.3,-5,H,1.5],[5.3,5,H,1.5],[10.3,-3.1,1.5,19],[10.3,3.1,1.5,19]]){const [x,y]=at(u,v);addSolid(boxPoly(x,y,TOR_A,hl,hw));}
+    DECOR.push({x:cx,y:cy,r:90,lo(){ctx.save();ctx.translate(cx,cy);ctx.rotate(TOR_A);ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(-H+3,-H+4,2*H+11,2*H);
+      for(let k=0;k<3;k++){ctx.fillStyle=['#a99e89','#bcb29d','#cfc5b0'][k];ctx.fillRect(H+7.4-k*3.7,-12,3.7,24);ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(H+7.4-k*3.7,-12,.8,24);}
+      ctx.fillStyle='#8f6c48';ctx.fillRect(-H,-H,2*H,2*H);ctx.fillStyle='rgba(0,0,0,.12)';for(let v=-H;v<H;v+=5)ctx.fillRect(-H,v,2*H,1);
+      ctx.fillStyle='#a3805a';ctx.fillRect(-H,-8,2*H,16);
+      ctx.strokeStyle='rgba(205,232,240,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-H,-H);ctx.lineTo(H,-H);ctx.lineTo(H,-12);ctx.moveTo(H,12);ctx.lineTo(H,H);ctx.lineTo(-H,H);ctx.stroke();
+      for(const [x,y] of TB){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.arc(x+2,y+3,6,0,6.283);ctx.fill();ctx.fillStyle='#d6d1c4';
+        for(const o of[-8,8]){ctx.beginPath();ctx.arc(x+o,y,2.6,0,6.283);ctx.fill();}ctx.fillStyle='#f4f1ea';ctx.beginPath();ctx.arc(x,y,5.5,0,6.283);ctx.fill();}
+      ctx.restore();}});}
+  // gazebo del Cardinale: copre tutto l'angolo a gradino, pieno di tavolini
+  {const p=Float32Array.from([30343.3,25288.5,30346,25292.5,30350.5,25298,30361,25300.5,30360.5,25291.5,30366.5,25290.5,30364.5,25284.5,30352,25285],v=>v*M);
+    const g=addTettoia(p,false,'#f3f1ea'),D=CARDINALE.door;g.tables=[];
+    for(let x=30343;x<30367;x+=3)for(let y=25284;y<25301;y+=3){const X=x*M,Y=y*M;if(!pip(p,X,Y)||Math.hypot(X-D.x,Y-D.y)<22)continue;let ok=true;
+      for(let i=0;i<p.length;i+=2){const j=(i+2)%p.length;if(segD2(X,Y,p[i],p[i+1],p[j],p[j+1])<196){ok=false;break;}}if(ok)g.tables.push([X,Y]);}}
+  // statua di Garibaldi in mezzo a una seduta quadrata di pietra, tra i due gazebo
+  {const cx=30342*M,cy=25278.5*M,a=1.022,c=Math.cos(a),s=Math.sin(a);
+    for(const [u,v,hl,hw] of [[0,-20,24,4],[0,20,24,4],[-20,0,4,16],[20,0,4,16]])addSolid(boxPoly(cx+u*c-v*s,cy+u*s+v*c,a,hl,hw));
+    DECOR.push({x:cx,y:cy,r:40,lo(){ctx.save();ctx.translate(cx,cy);ctx.rotate(a);ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(-21,-20,48,48);
+      ctx.fillStyle='#a8a296';ctx.fillRect(-24,-24,48,48);ctx.fillStyle='#cbc5b8';ctx.fillRect(-22.5,-22.5,45,45);ctx.fillStyle='#6f8a4e';ctx.fillRect(-16,-16,32,32);
+      ctx.strokeStyle='rgba(60,50,40,.5)';ctx.lineWidth=1;ctx.strokeRect(-24,-24,48,48);ctx.strokeRect(-16,-16,32,32);
+      ctx.fillStyle='#8f897c';ctx.fillRect(-7,-7,14,14);ctx.fillStyle='#b4ada0';ctx.fillRect(-6,-6,12,12);ctx.restore();},
+      hi(){ctx.save();ctx.translate(cx,cy);ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(5,7,6,9,a,0,6.283);ctx.fill();ctx.rotate(a+Math.PI/2);
+        const B='#55664a',Bl='#7d9068',Bd='#34402c';ctx.fillStyle=Bd;ctx.beginPath();ctx.ellipse(-2,0,4.5,7.5,0,0,6.283);ctx.fill();
+        ctx.fillStyle=B;ctx.beginPath();ctx.ellipse(0,0,3.4,6.4,0,0,6.283);ctx.fill();ctx.strokeStyle=Bd;ctx.lineWidth=.7;ctx.stroke();
+        ctx.strokeStyle=B;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(1,4.5);ctx.lineTo(6,7.5);ctx.stroke();
+        ctx.strokeStyle='#9aa48c';ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(-1,5.6);ctx.lineTo(7.5,5.2);ctx.stroke();
+        ctx.fillStyle=Bl;ctx.beginPath();ctx.arc(.6,0,2.6,0,6.283);ctx.fill();ctx.strokeStyle=Bd;ctx.lineWidth=.6;ctx.stroke();
+        ctx.fillStyle=Bd;ctx.beginPath();ctx.arc(.3,0,1.6,0,6.283);ctx.fill();ctx.fillRect(1.4,-1.2,1.6,2.4);ctx.restore();}});}
+  // fontana a raso: getti che escono dalle griglie in cerchio, fanno un arco e ricadono nella griglia più avanti, pavimento bagnato
+  {const cx=30332*M,cy=25226*M,R=32,N=12,wet=ctx.createRadialGradient(cx,cy,4,cx,cy,46),J=[];
+    wet.addColorStop(0,'rgba(40,55,70,.55)');wet.addColorStop(.75,'rgba(40,55,70,.35)');wet.addColorStop(1,'rgba(40,55,70,0)');
+    for(let j=0;j<N;j++){const a0=j/N*6.2832,a1=a0+Math.PI/2;J.push([cx+Math.cos(a0)*R,cy+Math.sin(a0)*R,cx+Math.cos(a1)*R,cy+Math.sin(a1)*R,j*.9,a0]);}
+    DECOR.push({x:cx,y:cy,r:70,lo(){ctx.fillStyle='#6d6a66';ctx.beginPath();ctx.arc(cx,cy,42,0,6.283);ctx.fill();ctx.fillStyle=wet;ctx.beginPath();ctx.arc(cx,cy,46,0,6.283);ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=1;for(let k=0;k<3;k++){ctx.beginPath();ctx.arc(cx,cy,12+k*11+((time*6)%11),0,6.283);ctx.stroke();}
+      for(const q of J){ctx.save();ctx.translate(q[0],q[1]);ctx.rotate(q[5]);ctx.fillStyle='#2a2b2e';ctx.fillRect(-2.5,-4,5,8);ctx.fillStyle='#55575c';for(let k=-3;k<4;k+=2)ctx.fillRect(-2,k,4,.8);ctx.restore();}
+      ctx.fillStyle='rgba(255,255,255,'+(.1+.06*Math.sin(time*2))+')';ctx.beginPath();ctx.ellipse(cx-14,cy-10,10,4,-.6,0,6.283);ctx.fill();},
+      hi(){for(const q of J){const h=clamp(Math.sin(time*1.4+q[4])*1.4,0,1);if(h<.05)continue;const H=26*h,mx=(q[0]+q[2])/2,my=(q[1]+q[3])/2;
+        ctx.strokeStyle='rgba(0,0,0,.07)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(q[0],q[1]);ctx.lineTo(q[2],q[3]);ctx.stroke();
+        ctx.strokeStyle='rgba(225,242,255,'+(.35+.35*h)+')';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(q[0],q[1]);ctx.quadraticCurveTo(mx,my-2*H,q[2],q[3]);ctx.stroke();
+        ctx.fillStyle='rgba(240,250,255,.8)';for(let k=1;k<9;k++){const t=(k/9+time*.9+q[4])%1,x=q[0]+(q[2]-q[0])*t,y=q[1]+(q[3]-q[1])*t-4*H*t*(1-t);ctx.fillRect(x-.8,y-.8,1.6,1.6);}
+        const sp=(time*2.2+q[4])%1;ctx.strokeStyle='rgba(230,245,255,'+(.6*(1-sp)*h)+')';ctx.lineWidth=1;ctx.beginPath();ctx.arc(q[2],q[3],2+sp*6,0,6.283);ctx.stroke();
+        ctx.beginPath();ctx.arc(q[0],q[1],1.5+h*1.5,0,6.283);ctx.stroke();}}});}
+}placePiazzaGaribaldi();
 /* ---------- tipo di locale dal nome e dal tipo OSM ---------- */
 function shopKind(p){const t=(p.t||'')+' '+p.n.toLowerCase();
-  if(p.custom==='pizzeria')return'pizzeria';if(p.custom==='nazionale')return'gelateria';if(p.custom==='centrale')return'centrale';if(p.custom==='armeria')return'armeria';
+  if(p.custom==='pizzeria')return'pizzeria';if(p.custom==='cardinale')return'cardinale';if(p.custom==='nazionale')return'gelateria';if(p.custom==='centrale')return'centrale';if(p.custom==='armeria')return'armeria';
   if(/florist|fiorist|fiorai|fiorit/.test(t))return'fioraio';
   if(/farmac|pharmacy|chemist|herbal|erboris|optic|ottic|hearing|acustic/.test(t))return'farmacia';
   if(/tobacco|tabacc|newsagent|edicol|stationery|cartoler|ticket|copyshop/.test(t))return'tabacchi';
@@ -1439,7 +1553,15 @@ function makeShopInterior(p){const k=shopKind(p);if(k==='pizzeria')return makePi
     if(R()<.7){const c=I.chairs[2];I.npcs.push({x:c[0],y:c[1],a:0,look:BARTENDER(),seated:true});}
     if(p.custom==='cantaro'){I.name='Bar Il Cantaro';I.svc.push({x:72,y:150,label:'LAVORETTO',job:'commissione',giver:'Marilena',items:[{n:'Una commissione per Marilena',p:0,hp:0}]});}
     else I.svc.push({x:72,y:150,label:'LAVORETTO',job:'commissione',giver:'il barista',items:[{n:'Una commissione',p:0,hp:0}]});}
-  else if(k==='gelateria'){// Bar Nazionale: bar gelateria storico, vecchio stile
+  else if(k==='cardinale'){// Cardinale caffè: bar e ristorantino che fa i pranzi, cucina a vista
+    I.w=210;I.h=240;floor('#cdb894',{wood:true});I.name='Cardinale caffè';I.floors.push({r:[144,0,66,64],c:'#d9dcdf',tile:9});
+    I.walls.push([140,0,4,64],[144,64,44,4]);S([150,6,56,20],'cucina','Cucina');staff(178,40,-Math.PI/2);
+    S([0,0,96,16],'bottiglie');S([12,28,84,20],'banco','Bancone bar');S([100,4,36,12],'macchinacaffe');staff(54,22,Math.PI/2);
+    I.svc.push({x:54,y:62,label:'ORDINA',items:[{n:'Caffè',p:1.3,hp:15},{n:'Cornetto',p:1.5,hp:20},{n:'Spremuta',p:3,hp:25}]});
+    I.svc.push({x:118,y:84,label:'PRANZO',items:[{n:'Menù del giorno',p:13,hp:100},{n:'Primo e caffè',p:9,hp:70}]});
+    for(let r=0;r<3;r++)for(let c=0;c<2;c++){const tx=52+c*96,ty=118+r*44;S([tx-15,ty-11,30,22],'tavolo',null,{sq:true});I.chairs.push([tx-21,ty],[tx+21,ty]);}
+    I.npcs.push({x:I.chairs[1][0],y:I.chairs[1][1],a:Math.PI,look:BARTENDER(),seated:true},{x:I.chairs[6][0],y:I.chairs[6][1],a:0,look:BARTENDER(),seated:true},{x:I.chairs[7][0],y:I.chairs[7][1],a:Math.PI,look:BARTENDER(),seated:true});
+    I.talk=[['narr','Al Cardinale si prende il caffè al banco e a mezzogiorno si pranza: tovaglie a quadri e profumo di sugo dalla cucina.']];}  else if(k==='gelateria'){// Bar Nazionale: bar gelateria storico, vecchio stile
     I.w=170;I.h=220;floor('#e8e2d6',{check:'#3a3430',tile:14});I.name='Bar Nazionale';
     S([0,0,170,16],'bottiglie');S([128,18,36,12],'macchinacaffe');S([18,46,112,24],'vetrinaGelati','Gelati');S([130,46,26,24],'banco');
     staff(74,32,Math.PI/2);I.svc.push({x:74,y:86,label:'ORDINA',items:[{n:'Coppetta di gelato',p:2.5,hp:20},{n:'Caffè',p:1.2,hp:15},{n:'Granita al limone',p:3,hp:25}]});
