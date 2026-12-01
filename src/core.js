@@ -60,7 +60,7 @@ function bgAdd(f){const b=f.bb;for(let y=Math.max(0,Math.floor(b[1]/BCS));y<=Mat
   for(let x=Math.max(0,Math.floor(b[0]/BCS));x<=Math.min(BGW-1,Math.floor(b[2]/BCS));x++)bgrid[y*BGW+x].push(f);return f;}
 for(const f of BLDS)bgAdd(f);
 // ostacoli invisibili (ringhiere, sedute, pilastri, panchine): poligoni nella griglia delle collisioni, non disegnati da qui
-function addSolid(p){return bgAdd({p,bb:bbOf(p)});}
+function addSolid(p){return bgAdd({p,bb:bbOf(p),hard:1});}
 function boxPoly(cx,cy,a,hl,hw){const c=Math.cos(a),s=Math.sin(a),p=new Float32Array(8);[[-hl,-hw],[hl,-hw],[hl,hw],[-hl,hw]].forEach(([u,v],k)=>{p[2*k]=cx+u*c-v*s;p[2*k+1]=cy+u*s+v*c;});return p;}
 /* ---------- portici (generici): striscia dentro un palazzo dove si cammina sotto il piano di sopra ----------
    PORTICO(x1,y1,x2,y2,profondità,passo) in metri: facciata da (x1,y1) a (x2,y2). Le auto non entrano, i pilastri stanno sul bordo strada,
@@ -69,9 +69,27 @@ const PORTICI=[];let PU=0,PV=0;
 function porticoAt(x,y){for(const P of PORTICI){if(Math.abs(x-P.cx)>P.r||Math.abs(y-P.cy)>P.r)continue;const dx=x-P.cx,dy=y-P.cy;PU=dx*P.c+dy*P.s;PV=dx*P.ox+dy*P.oy;
   if(Math.abs(PU)<P.hl&&Math.abs(PV)<P.hw)return P;}return null;}
 const pillarHit=P=>PV>P.hw-7&&Math.abs(((PU+P.hl)%P.sp)-P.sp/2)<3.5;
-function solidAt(x,y){if(!(x>20&&y>20&&x<WX-20&&y<WY-20))return true;{const P=PORTICI.length?porticoAt(x,y):null;if(P)return pillarHit(P);}
-  const c=bgrid[Math.floor(y/BCS)*BGW+Math.floor(x/BCS)];
-  for(const f of c){const b=f.bb;if(x<b[0]||x>b[2]||y<b[1]||y>b[3])continue;if(pip(f.p,x,y))return true;}return false;}
+// car=1: per le auto i corridoi pedonali non valgono (tra le case e sulle scale non passano)
+function solidAt(x,y,car){if(!(x>20&&y>20&&x<WX-20&&y<WY-20))return true;{const P=PORTICI.length?porticoAt(x,y):null;if(P)return car?true:pillarHit(P);}
+  const c=bgrid[Math.floor(y/BCS)*BGW+Math.floor(x/BCS)];let hit=0;
+  for(const f of c){const b=f.bb;if(x<b[0]||x>b[2]||y<b[1]||y>b[3])continue;if(pip(f.p,x,y)){if(f.hard)return true;hit=1;}}
+  return hit?(car||!pedAt(x,y)):false;}
+/* ---------- passaggi pedonali: scalinate, vicoli e sentieri ----------
+   OSM li disegna sottili o rasenti alle case: lungo ognuno si scava un corridoio percorribile (pw = mezza larghezza in px).
+   Scalinate almeno 3 m, vicoli e sentieri almeno 2,4 m. Le auto non passano né nei corridoi tra le case né sulle scale. */
+const PEDW={steps:15,footway:12,path:12,pedestrian:12,cycleway:12};
+const PEDFIX=[[30506,25430,23]];// scalinata del vicolo sotto lo studio: dal vivo larga 4-5 m (primo punto in metri, mezza larghezza in px)
+const pgrid=Array.from({length:BGW*BGH},()=>[]);
+for(const f of ROADS){const w0=PEDW[f.cls];if(!w0)continue;f.pw=Math.max(w0,f.cls==='pedestrian'?f.w/2:0);
+  for(const [x,y,w] of PEDFIX)if(Math.hypot(f.p[0]-x*PXM,f.p[1]-y*PXM)<15)f.pw=w;
+  const b=f.bb;for(let y=Math.max(0,Math.floor((b[1]-f.pw)/BCS));y<=Math.min(BGH-1,Math.floor((b[3]+f.pw)/BCS));y++)
+    for(let x=Math.max(0,Math.floor((b[0]-f.pw)/BCS));x<=Math.min(BGW-1,Math.floor((b[2]+f.pw)/BCS));x++)pgrid[y*BGW+x].push(f);}
+function pedAt(x,y){for(const f of pgrid[Math.floor(y/BCS)*BGW+Math.floor(x/BCS)]){const p=f.p,lim=f.pw*f.pw;for(let i=2;i<p.length;i+=2)if(segD2(x,y,p[i-2],p[i-1],p[i],p[i+1])<lim)return f;}return null;}
+// i passaggi che tagliano le case si ridisegnano sopra i tetti, così si vede dove si passa
+for(const f of ROADS){if(!f.pw)continue;const p=f.p;f.cut=false;
+  for(let i=2;i<p.length&&!f.cut;i+=2){const l=Math.hypot(p[i]-p[i-2],p[i+1]-p[i-1])||1,nx=-(p[i+1]-p[i-1])/l,ny=(p[i]-p[i-2])/l;
+    for(let d=0;d<=l&&!f.cut;d+=8)for(const s of[-1,0,1]){const x=p[i-2]+(p[i]-p[i-2])*d/l+nx*s*f.pw*.8,y=p[i-1]+(p[i+1]-p[i-1])*d/l+ny*s*f.pw*.8;
+      for(const q of bgrid[Math.floor(y/BCS)*BGW+Math.floor(x/BCS)]){const b=q.bb;if(!q.hard&&x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3]&&pip(q.p,x,y)){f.cut=true;break;}}}}}
 const agrid=Array.from({length:BGW*BGH},()=>[]);
 {const seen=new Set();for(const c of grid)for(const f of c){if(f.L!==0||!(f.t===0||f.t===8||f.t===2)||seen.has(f.id))continue;seen.add(f.id);const b=f.bb;
   for(let y=Math.max(0,Math.floor(b[1]/BCS));y<=Math.min(BGH-1,Math.floor(b[3]/BCS));y++)for(let x=Math.max(0,Math.floor(b[0]/BCS));x<=Math.min(BGW-1,Math.floor(b[2]/BCS));x++)agrid[y*BGW+x].push(f);}}
@@ -110,10 +128,10 @@ function brBlk(o,x,y,r){const B=o.br;if(!B||o.lv<0)return false;const rx=x-B.cx,
   return o.lv===1?(u<B.lh&&v>B.wh-r&&v<B.zh+40):(v<B.wh+r&&u>B.lh-4-r&&u<B.lh+60);}
 const lvClash=(a,b)=>a.br&&a.br===b.br&&a.lv>=0&&b.lv>=0&&a.lv!==b.lv;
 let curO=null;// chi si sta muovendo adesso (lo usano carBlocked e freeCircle)
-let strictCar=false;
-function carBlocked(x,y){if(PORTICI.length&&porticoAt(x,y))return true;if(solidAt(x,y))return true;if(curO&&curO.br&&brBlk(curO,x,y,0))return true;const a=areaAt(x,y);if(a===0)return !onDriveRoadAt(x,y);
-  if(forestAt(x,y))return !onDriveRoadAt(x,y);
-  if(strictCar){const cl=vegC(x,y),s=slopeAt(x,y);if((cl===3||(cl===5&&s>0.1)||s>0.24)&&!onDriveRoadAt(x,y))return true;}
+// le auto vanno ovunque (marciapiedi, piazze, erba) come nei vecchi GTA: le fermano solo muri, acqua, bosco fitto, pilastri, fioriere, scale e ponti
+function carBlocked(x,y){if(solidAt(x,y,1))return true;if(curO&&curO.br&&brBlk(curO,x,y,0))return true;{const s=pedAt(x,y);if(s&&s.cls==='steps')return true;}
+  const a=areaAt(x,y);if(a===0)return !onDriveRoadAt(x,y);
+  if(vegC(x,y)!==3&&forestAt(x,y))return !onDriveRoadAt(x,y);
   return false;}
 function freeCircle(x,y,r){if(INT)return intFree(x,y,r);if(curO&&curO.br&&brBlk(curO,x,y,r))return false;return!solidAt(x-r,y-r)&&!solidAt(x+r,y-r)&&!solidAt(x-r,y+r)&&!solidAt(x+r,y+r)&&!solidAt(x,y)&&!waterAt(x,y);}
 /* ---------- vegetazione: boschi, macchia, campi, pascoli ---------- */
@@ -323,14 +341,15 @@ function carHits(x,y,a){const ca=Math.cos(a),sa=Math.sin(a);for(const p of CARPT
   player.x=SPAWN.x;player.y=SPAWN.y;})();
 
 /* ---------- fisica auto ---------- */
-function stepCar(c,inp,dt){strictCar=(c===player.inCar||c.ai==='police');curO=c;stepCar2(c,inp,dt);curO=null;updLv(c);}
+function stepCar(c,inp,dt){curO=c;stepCar2(c,inp,dt);curO=null;updLv(c);}
 function stepCar2(c,inp,dt){
   let fx=Math.cos(c.a),fy=Math.sin(c.a),fs=c.vx*fx+c.vy*fy,lx=c.vx-fx*fs,ly=c.vy-fy*fs;const th=inp.throttle;
   if(th>0)fs+=(fs<-5?900:c.acc)*th*dt;else if(th<0)fs+=(fs>5?-900:-260)*(-th)*dt;else fs-=fs*1.2*dt;
   fs-=fs*0.25*dt;if(inp.hand)fs-=fs*1.5*dt;
-  const sl=(hAt(c.x+fx*30,c.y+fy*30)-hAt(c.x-fx*30,c.y-fy*30))/6;fs-=98*sl*3.4*dt;
+  const parked=c!==player.inCar&&!c.ai;// auto lasciata o parcheggiata: freno a mano tirato
+  const sl=(hAt(c.x+fx*30,c.y+fy*30)-hAt(c.x-fx*30,c.y-fy*30))/6;if(parked){fs*=Math.exp(-8*dt);lx*=Math.exp(-8*dt);ly*=Math.exp(-8*dt);}else fs-=98*sl*3.4*dt;
   if(sl>0.02&&fs>0)fs=Math.min(fs,c.max*(1-clamp((sl-0.02)*2.6,0,0.55)));
-  if((c===player.inCar||c.ai==='police')&&!onRoadAt(c.x,c.y)){const k=vegC(c.x,c.y);fs-=fs*(k===2?2.6:k===1?1.0:0.6)*dt;if(k===2)fs=Math.min(fs,150);}
+  if((c===player.inCar||c.ai==='police')&&!onRoadAt(c.x,c.y)){const k=vegC(c.x,c.y);fs-=fs*(k===2?2.6:k===1?1.0:k===3?0:0.6)*dt;if(k===2)fs=Math.min(fs,150);}
   fs=clamp(fs,-130,c.max+90);
   const sf=Math.min(1,Math.abs(fs)/110)*Math.sign(fs),na=c.a+inp.steer*(inp.hand?3.6:2.7)*sf*dt;
   if(!carHits(c.x,c.y,na))c.a=na;
@@ -656,14 +675,21 @@ function drawTettoia(t){const o=player.inCar||player,under=!INT&&Math.abs(o.x-t.
   if(t.fuel||t.col){ctx.save();ctx.clip(t.P);ctx.translate(t.cx,t.cy);ctx.rotate(t.ang);ctx.fillStyle=t.fuel?'rgba(192,57,43,.85)':'rgba(255,255,255,.35)';
     if(t.fuel)ctx.fillRect(-t.hl,-t.hw,2*t.hl,8);else for(let u=-t.hl;u<t.hl;u+=14)ctx.fillRect(u,-t.hw,7,2*t.hw);ctx.restore();}
   ctx.globalAlpha=1;}
-function PORTICO(x1,y1,x2,y2,dep,step){x1*=PXM;y1*=PXM;x2*=PXM;y2*=PXM;dep*=PXM;
+// PORTICO(x1,y1,x2,y2,dentro,fuori,passo) in metri: facciata OSM da (x1,y1) a (x2,y2); il camminamento va da "dentro" m sotto il palazzo
+// a "fuori" m oltre la facciata, dove stanno i pilastri. Il piano di sopra copre tutto (soletta disegnata sopra la parte esterna).
+function PORTICO(x1,y1,x2,y2,din,dout,step){x1*=PXM;y1*=PXM;x2*=PXM;y2*=PXM;din*=PXM;dout*=PXM;
   const L=Math.hypot(x2-x1,y2-y1),c=(x2-x1)/L,s=(y2-y1)/L,mx=(x1+x2)/2,my=(y1+y2)/2;let ox=s,oy=-c;// normale verso la strada
-  if(solidAt(mx+ox*dep/2,my+oy*dep/2)){ox=-ox;oy=-oy;}
-  const P={cx:mx-ox*dep/2,cy:my-oy*dep/2,x:mx,y:my,c,s,ox,oy,hl:L/2,hw:dep/2,r:L/2+dep,sp:(step||4)*PXM,open:0,ang:Math.atan2(s,c),k:ox*-s+oy*c>0?1:-1,blds:[]};
-  for(let k=0;k<=8;k++){const t=-P.hl+2*P.hl*k/8,x=P.cx+t*c,y=P.cy+t*s;
+  if(solidAt(mx+ox*din/2,my+oy*din/2)){ox=-ox;oy=-oy;}
+  const P={cx:mx+ox*(dout-din)/2,cy:my+oy*(dout-din)/2,x:mx,y:my,c,s,ox,oy,hl:L/2,hw:(din+dout)/2,dout,r:L/2+din+dout,sp:(step||4)*PXM,open:0,ang:Math.atan2(s,c),k:ox*-s+oy*c>0?1:-1,blds:[]};
+  for(let k=0;k<=8;k++){const t=-P.hl+2*P.hl*k/8,x=mx-ox*din/2+t*c,y=my-oy*din/2+t*s;
     for(const f of bgrid[Math.floor(y/BCS)*BGW+Math.floor(x/BCS)])if(f.L===4&&!P.blds.includes(f)&&pip(f.p,x,y)){P.blds.push(f);f.por=P;}}
+  // soletta: la parte del piano di sopra che sporge sulla strada fino ai pilastri
+  P.slab=new Float32Array([x1,y1,x2,y2,x2+ox*dout,y2+oy*dout,x1+ox*dout,y1+oy*dout]);P.slabP=mkPath(P.slab,true);
   PORTICI.push(P);return P;}
-// pavimento del camminamento (sotto il palazzo: si vede solo quando il palazzo diventa trasparente)
+function drawPorticoSlab(P){const f=P.blds[0];if(!f)return;const a=1-.86*P.open;
+  ctx.globalAlpha=a*.9;ctx.fillStyle='rgba(0,0,0,.28)';ctx.save();ctx.translate(12,16);ctx.fill(P.slabP);ctx.restore();
+  ctx.globalAlpha=a;const pat=ROOFPAT[f.ri];if(pat.setTransform)pat.setTransform(new DOMMatrix().translateSelf(f.cx,f.cy).rotateSelf(f.ang*57.2958));ctx.fillStyle=pat;ctx.fill(P.slabP);
+  ctx.fillStyle='rgba(0,0,0,.12)';ctx.fill(P.slabP);ctx.lineWidth=3;ctx.strokeStyle='rgba(50,22,12,.6)';ctx.stroke(P.slabP);ctx.globalAlpha=1;}// pavimento del camminamento (sotto il palazzo: si vede solo quando il palazzo diventa trasparente)
 function drawPorticoFloor(P){const hl=P.hl,hw=P.hw,k=P.k;ctx.save();ctx.translate(P.cx,P.cy);ctx.rotate(P.ang);
   ctx.fillStyle='#d8ccb0';ctx.fillRect(-hl,-hw,2*hl,2*hw);ctx.strokeStyle='rgba(90,70,45,.18)';ctx.lineWidth=1;ctx.beginPath();
   for(let u=-hl;u<hl;u+=9){ctx.moveTo(u,-hw);ctx.lineTo(u,hw);}for(let v=-hw;v<hw;v+=9){ctx.moveTo(-hl,v);ctx.lineTo(hl,v);}ctx.stroke();
@@ -679,6 +705,8 @@ function drawPorticoTop(P){const hl=P.hl,hw=P.hw,k=P.k,vo=k*(hw-3.5),vb=k*hw;ctx
   for(let u=-hl+P.sp/2;u<=hl;u+=P.sp){ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(u-2.5,vo-1.5,7,7);ctx.fillStyle='#ece1c8';ctx.fillRect(u-3.5,vo-3.5,7,7);
     ctx.strokeStyle='rgba(70,50,30,.7)';ctx.lineWidth=.8;ctx.strokeRect(u-3.5,vo-3.5,7,7);}
   ctx.restore();ctx.globalAlpha=1;}
+function drawSteps(f){const w=2*f.pw;ctx.lineCap='butt';ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=w+4;ctx.stroke(f.P);ctx.strokeStyle='#cfc4ad';ctx.lineWidth=w;ctx.stroke(f.P);
+  ctx.strokeStyle='rgba(70,55,40,.55)';ctx.setLineDash([3,6]);ctx.stroke(f.P);ctx.setLineDash([]);ctx.lineCap='round';}
 // arredi a terra (lo) e sopra le persone (hi): fontane, statue, verande, aiuole, panchine, stalli
 const DECOR=[];
 // impalcato del ponte: si disegna dopo chi sta sotto e prima di chi sta sopra; trasparente se il giocatore è sotto
@@ -712,8 +740,7 @@ function render(){
   RO.sort((a,b)=>a.pr-b.pr);
   ctx.strokeStyle='#aaa69c';for(const f of RO){if(f.urb&&f.pr>=2&&f.cls!=='pedestrian'){ctx.lineWidth=f.w+22;ctx.stroke(f.P);}}
   ctx.strokeStyle='#8d897f';for(const f of RO){if(f.urb&&f.pr>=2&&f.cls!=='pedestrian'){ctx.lineWidth=f.w+6;ctx.stroke(f.P);}}
-  for(const f of RO){if(f.cls==='steps'){ctx.lineCap='butt';ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=f.w+14;ctx.stroke(f.P);ctx.strokeStyle='#cfc4ad';ctx.lineWidth=f.w+10;ctx.stroke(f.P);
-      ctx.strokeStyle='rgba(70,55,40,.55)';ctx.setLineDash([3,6]);ctx.stroke(f.P);ctx.setLineDash([]);ctx.lineCap='round';continue;}
+  for(const f of RO){if(f.cls==='steps'){drawSteps(f);continue;}
     ctx.strokeStyle=ROADCOL[f.pr];ctx.lineWidth=f.w;ctx.stroke(f.P);}
   ctx.strokeStyle='rgba(240,232,200,.75)';ctx.lineWidth=2.5;ctx.setLineDash([28,36]);ctx.lineCap='butt';
   for(const f of RO)if(f.pr>=4&&!f.ow&&f.w>=60)ctx.stroke(f.P);
@@ -747,7 +774,9 @@ function render(){
       const rl=Math.max(0,f.hl-f.hw);ctx.strokeStyle='rgba(70,30,18,.75)';ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(-rl,0);ctx.lineTo(rl,0);
       ctx.moveTo(-rl,0);ctx.lineTo(-f.hl,-f.hw);ctx.moveTo(-rl,0);ctx.lineTo(-f.hl,f.hw);ctx.moveTo(rl,0);ctx.lineTo(f.hl,-f.hw);ctx.moveTo(rl,0);ctx.lineTo(f.hl,f.hw);ctx.stroke();ctx.restore();}
     ctx.lineWidth=3;ctx.strokeStyle='rgba(50,22,12,.6)';ctx.stroke(f.P);}
-  ctx.globalAlpha=1;for(const P of PORTICI)if(P.open>.02&&visR(P,P.r))drawPorticoTop(P);
+  ctx.globalAlpha=1;for(const P of PORTICI){if(visR(P,P.r))drawPorticoSlab(P);if(P.open>.02&&visR(P,P.r))drawPorticoTop(P);}
+  // passaggi pedonali che tagliano le case: sopra i tetti
+  for(const f of RO)if(f.cut){if(f.cls==='steps')drawSteps(f);else{ctx.lineCap='round';ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=2*f.pw+4;ctx.stroke(f.P);ctx.strokeStyle='#cdbf9f';ctx.lineWidth=2*f.pw;ctx.stroke(f.P);}}
 
   for(const t of TE)drawTettoia(t);
   drawAnimals(vis);

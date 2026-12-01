@@ -26,7 +26,7 @@ function drawPerson(c,look,o){
   c.fillStyle=pants;c.fillRect(-2+sw,-5*w,5,3.2);c.fillRect(-2-sw,2*w,5,3.2);
   // braccio che colpisce
   if(atk>0){const ext=Math.sin(Math.min(1,atk)*Math.PI)*9;c.fillStyle=skin;c.beginPath();c.arc(3+ext,5.5*w,2.4,0,6.283);c.fill();
-    if(o.weapon===1||o.weapon===3){c.save();c.translate(3+ext,5.5*w);c.rotate(-0.9+atk*1.6);c.translate(2.2,0);paintKnife(c,o.weapon===3?'resolza':'leppa');c.restore();}
+    if(o.weapon===1||o.weapon===3){c.save();c.translate(3+ext,5.5*w);c.rotate(-0.9+atk*1.6);c.translate(2.8,0);c.scale(.48,.48);paintKnife(c,o.weapon===3?'resolza':'leppa');c.restore();}
     if(o.weapon===2){c.save();c.translate(3+ext,5.5*w);c.fillStyle='#c9ccd2';c.fillRect(0,-0.8,9,1.6);c.restore();}}
   c.fillStyle=shirt;c.beginPath();c.ellipse(0,0,5,8.5*w,0,0,6.283);c.fill();
   if(o.outline){c.strokeStyle='#111';c.lineWidth=1.4;c.stroke();}
@@ -82,7 +82,7 @@ function makeFoe(x,y){return{x,y,a:0,walk:0,hp:60,max:60,state:'idle',cd:1+Math.
 /* ---------- coltelli sardi: leppa (lama fissa) e resolza (pattadese a serramanico) ----------
    Lama a foglia lungo +x dalla ghiera (origine): dorso quasi dritto che scende dolce alla punta, filo con la pancia curva.
    Ghiera di metallo lucido, manico in corno chiaro e scuro, un po' curvo, che si allarga in fondo con un ricciolo. */
-function paintKnife(c,kind){const L=kind==='resolza'?8.6:11,H=kind==='resolza'?7.6:7,O='rgba(25,18,12,.9)';c.lineJoin='round';
+function paintKnife(c,kind){const L=kind==='resolza'?7.4:11,H=kind==='resolza'?6.8:7,O='rgba(25,18,12,.9)';c.lineJoin='round';
   // manico in corno
   c.beginPath();c.moveTo(-1.6,-1.3);c.quadraticCurveTo(-H*.6,-1.55,-H-1,-.75);c.quadraticCurveTo(-H-2.5,.1,-H-1.9,1.5);c.quadraticCurveTo(-H-1.1,2.1,-H-.4,1.35);
   c.quadraticCurveTo(-H*.55,1.7,-1.6,1.3);c.closePath();

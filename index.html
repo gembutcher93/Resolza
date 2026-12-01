@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Resolza – bozza 0.15</title>
+<title>Resolza – bozza 0.16</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
@@ -241,7 +241,7 @@ body.inside #btnPause{top:calc(env(safe-area-inset-top,0px) + 10px);}
 <div id="banner"></div>
 <button id="btnPause" aria-label="Pausa">II</button>
 <div id="zoomctl"><button id="zin" aria-label="Avvicina">+</button><button id="zout" aria-label="Allontana">−</button></div>
-<div class="overlay" id="pause"><div class="card pz"><h3>Pausa</h3><p style="margin:-6px 0 8px;opacity:.6;font-size:12px">Resolza 0.15</p>
+<div class="overlay" id="pause"><div class="card pz"><h3>Pausa</h3><p style="margin:-6px 0 8px;opacity:.6;font-size:12px">Resolza 0.16</p>
 <button id="presume">Riprendi</button><button id="psave">Salva partita</button><button id="phelp">Comandi</button><button id="paudio">Audio: sì</button><button id="pquit">Salva ed esci al menu</button>
 <p id="psaved"></p></div></div>
 <div class="overlay" id="msg"><span id="msgtext"></span></div>
@@ -315,7 +315,7 @@ function bgAdd(f){const b=f.bb;for(let y=Math.max(0,Math.floor(b[1]/BCS));y<=Mat
   for(let x=Math.max(0,Math.floor(b[0]/BCS));x<=Math.min(BGW-1,Math.floor(b[2]/BCS));x++)bgrid[y*BGW+x].push(f);return f;}
 for(const f of BLDS)bgAdd(f);
 // ostacoli invisibili (ringhiere, sedute, pilastri, panchine): poligoni nella griglia delle collisioni, non disegnati da qui
-function addSolid(p){return bgAdd({p,bb:bbOf(p)});}
+function addSolid(p){return bgAdd({p,bb:bbOf(p),hard:1});}
 function boxPoly(cx,cy,a,hl,hw){const c=Math.cos(a),s=Math.sin(a),p=new Float32Array(8);[[-hl,-hw],[hl,-hw],[hl,hw],[-hl,hw]].forEach(([u,v],k)=>{p[2*k]=cx+u*c-v*s;p[2*k+1]=cy+u*s+v*c;});return p;}
 /* ---------- portici (generici): striscia dentro un palazzo dove si cammina sotto il piano di sopra ----------
    PORTICO(x1,y1,x2,y2,profondità,passo) in metri: facciata da (x1,y1) a (x2,y2). Le auto non entrano, i pilastri stanno sul bordo strada,
@@ -324,9 +324,27 @@ const PORTICI=[];let PU=0,PV=0;
 function porticoAt(x,y){for(const P of PORTICI){if(Math.abs(x-P.cx)>P.r||Math.abs(y-P.cy)>P.r)continue;const dx=x-P.cx,dy=y-P.cy;PU=dx*P.c+dy*P.s;PV=dx*P.ox+dy*P.oy;
   if(Math.abs(PU)<P.hl&&Math.abs(PV)<P.hw)return P;}return null;}
 const pillarHit=P=>PV>P.hw-7&&Math.abs(((PU+P.hl)%P.sp)-P.sp/2)<3.5;
-function solidAt(x,y){if(!(x>20&&y>20&&x<WX-20&&y<WY-20))return true;{const P=PORTICI.length?porticoAt(x,y):null;if(P)return pillarHit(P);}
-  const c=bgrid[Math.floor(y/BCS)*BGW+Math.floor(x/BCS)];
-  for(const f of c){const b=f.bb;if(x<b[0]||x>b[2]||y<b[1]||y>b[3])continue;if(pip(f.p,x,y))return true;}return false;}
+// car=1: per le auto i corridoi pedonali non valgono (tra le case e sulle scale non passano)
+function solidAt(x,y,car){if(!(x>20&&y>20&&x<WX-20&&y<WY-20))return true;{const P=PORTICI.length?porticoAt(x,y):null;if(P)return car?true:pillarHit(P);}
+  const c=bgrid[Math.floor(y/BCS)*BGW+Math.floor(x/BCS)];let hit=0;
+  for(const f of c){const b=f.bb;if(x<b[0]||x>b[2]||y<b[1]||y>b[3])continue;if(pip(f.p,x,y)){if(f.hard)return true;hit=1;}}
+  return hit?(car||!pedAt(x,y)):false;}
+/* ---------- passaggi pedonali: scalinate, vicoli e sentieri ----------
+   OSM li disegna sottili o rasenti alle case: lungo ognuno si scava un corridoio percorribile (pw = mezza larghezza in px).
+   Scalinate almeno 3 m, vicoli e sentieri almeno 2,4 m. Le auto non passano né nei corridoi tra le case né sulle scale. */
+const PEDW={steps:15,footway:12,path:12,pedestrian:12,cycleway:12};
+const PEDFIX=[[30506,25430,23]];// scalinata del vicolo sotto lo studio: dal vivo larga 4-5 m (primo punto in metri, mezza larghezza in px)
+const pgrid=Array.from({length:BGW*BGH},()=>[]);
+for(const f of ROADS){const w0=PEDW[f.cls];if(!w0)continue;f.pw=Math.max(w0,f.cls==='pedestrian'?f.w/2:0);
+  for(const [x,y,w] of PEDFIX)if(Math.hypot(f.p[0]-x*PXM,f.p[1]-y*PXM)<15)f.pw=w;
+  const b=f.bb;for(let y=Math.max(0,Math.floor((b[1]-f.pw)/BCS));y<=Math.min(BGH-1,Math.floor((b[3]+f.pw)/BCS));y++)
+    for(let x=Math.max(0,Math.floor((b[0]-f.pw)/BCS));x<=Math.min(BGW-1,Math.floor((b[2]+f.pw)/BCS));x++)pgrid[y*BGW+x].push(f);}
+function pedAt(x,y){for(const f of pgrid[Math.floor(y/BCS)*BGW+Math.floor(x/BCS)]){const p=f.p,lim=f.pw*f.pw;for(let i=2;i<p.length;i+=2)if(segD2(x,y,p[i-2],p[i-1],p[i],p[i+1])<lim)return f;}return null;}
+// i passaggi che tagliano le case si ridisegnano sopra i tetti, così si vede dove si passa
+for(const f of ROADS){if(!f.pw)continue;const p=f.p;f.cut=false;
+  for(let i=2;i<p.length&&!f.cut;i+=2){const l=Math.hypot(p[i]-p[i-2],p[i+1]-p[i-1])||1,nx=-(p[i+1]-p[i-1])/l,ny=(p[i]-p[i-2])/l;
+    for(let d=0;d<=l&&!f.cut;d+=8)for(const s of[-1,0,1]){const x=p[i-2]+(p[i]-p[i-2])*d/l+nx*s*f.pw*.8,y=p[i-1]+(p[i+1]-p[i-1])*d/l+ny*s*f.pw*.8;
+      for(const q of bgrid[Math.floor(y/BCS)*BGW+Math.floor(x/BCS)]){const b=q.bb;if(!q.hard&&x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3]&&pip(q.p,x,y)){f.cut=true;break;}}}}}
 const agrid=Array.from({length:BGW*BGH},()=>[]);
 {const seen=new Set();for(const c of grid)for(const f of c){if(f.L!==0||!(f.t===0||f.t===8||f.t===2)||seen.has(f.id))continue;seen.add(f.id);const b=f.bb;
   for(let y=Math.max(0,Math.floor(b[1]/BCS));y<=Math.min(BGH-1,Math.floor(b[3]/BCS));y++)for(let x=Math.max(0,Math.floor(b[0]/BCS));x<=Math.min(BGW-1,Math.floor(b[2]/BCS));x++)agrid[y*BGW+x].push(f);}}
@@ -365,10 +383,10 @@ function brBlk(o,x,y,r){const B=o.br;if(!B||o.lv<0)return false;const rx=x-B.cx,
   return o.lv===1?(u<B.lh&&v>B.wh-r&&v<B.zh+40):(v<B.wh+r&&u>B.lh-4-r&&u<B.lh+60);}
 const lvClash=(a,b)=>a.br&&a.br===b.br&&a.lv>=0&&b.lv>=0&&a.lv!==b.lv;
 let curO=null;// chi si sta muovendo adesso (lo usano carBlocked e freeCircle)
-let strictCar=false;
-function carBlocked(x,y){if(PORTICI.length&&porticoAt(x,y))return true;if(solidAt(x,y))return true;if(curO&&curO.br&&brBlk(curO,x,y,0))return true;const a=areaAt(x,y);if(a===0)return !onDriveRoadAt(x,y);
-  if(forestAt(x,y))return !onDriveRoadAt(x,y);
-  if(strictCar){const cl=vegC(x,y),s=slopeAt(x,y);if((cl===3||(cl===5&&s>0.1)||s>0.24)&&!onDriveRoadAt(x,y))return true;}
+// le auto vanno ovunque (marciapiedi, piazze, erba) come nei vecchi GTA: le fermano solo muri, acqua, bosco fitto, pilastri, fioriere, scale e ponti
+function carBlocked(x,y){if(solidAt(x,y,1))return true;if(curO&&curO.br&&brBlk(curO,x,y,0))return true;{const s=pedAt(x,y);if(s&&s.cls==='steps')return true;}
+  const a=areaAt(x,y);if(a===0)return !onDriveRoadAt(x,y);
+  if(vegC(x,y)!==3&&forestAt(x,y))return !onDriveRoadAt(x,y);
   return false;}
 function freeCircle(x,y,r){if(INT)return intFree(x,y,r);if(curO&&curO.br&&brBlk(curO,x,y,r))return false;return!solidAt(x-r,y-r)&&!solidAt(x+r,y-r)&&!solidAt(x-r,y+r)&&!solidAt(x+r,y+r)&&!solidAt(x,y)&&!waterAt(x,y);}
 /* ---------- vegetazione: boschi, macchia, campi, pascoli ---------- */
@@ -578,14 +596,15 @@ function carHits(x,y,a){const ca=Math.cos(a),sa=Math.sin(a);for(const p of CARPT
   player.x=SPAWN.x;player.y=SPAWN.y;})();
 
 /* ---------- fisica auto ---------- */
-function stepCar(c,inp,dt){strictCar=(c===player.inCar||c.ai==='police');curO=c;stepCar2(c,inp,dt);curO=null;updLv(c);}
+function stepCar(c,inp,dt){curO=c;stepCar2(c,inp,dt);curO=null;updLv(c);}
 function stepCar2(c,inp,dt){
   let fx=Math.cos(c.a),fy=Math.sin(c.a),fs=c.vx*fx+c.vy*fy,lx=c.vx-fx*fs,ly=c.vy-fy*fs;const th=inp.throttle;
   if(th>0)fs+=(fs<-5?900:c.acc)*th*dt;else if(th<0)fs+=(fs>5?-900:-260)*(-th)*dt;else fs-=fs*1.2*dt;
   fs-=fs*0.25*dt;if(inp.hand)fs-=fs*1.5*dt;
-  const sl=(hAt(c.x+fx*30,c.y+fy*30)-hAt(c.x-fx*30,c.y-fy*30))/6;fs-=98*sl*3.4*dt;
+  const parked=c!==player.inCar&&!c.ai;// auto lasciata o parcheggiata: freno a mano tirato
+  const sl=(hAt(c.x+fx*30,c.y+fy*30)-hAt(c.x-fx*30,c.y-fy*30))/6;if(parked){fs*=Math.exp(-8*dt);lx*=Math.exp(-8*dt);ly*=Math.exp(-8*dt);}else fs-=98*sl*3.4*dt;
   if(sl>0.02&&fs>0)fs=Math.min(fs,c.max*(1-clamp((sl-0.02)*2.6,0,0.55)));
-  if((c===player.inCar||c.ai==='police')&&!onRoadAt(c.x,c.y)){const k=vegC(c.x,c.y);fs-=fs*(k===2?2.6:k===1?1.0:0.6)*dt;if(k===2)fs=Math.min(fs,150);}
+  if((c===player.inCar||c.ai==='police')&&!onRoadAt(c.x,c.y)){const k=vegC(c.x,c.y);fs-=fs*(k===2?2.6:k===1?1.0:k===3?0:0.6)*dt;if(k===2)fs=Math.min(fs,150);}
   fs=clamp(fs,-130,c.max+90);
   const sf=Math.min(1,Math.abs(fs)/110)*Math.sign(fs),na=c.a+inp.steer*(inp.hand?3.6:2.7)*sf*dt;
   if(!carHits(c.x,c.y,na))c.a=na;
@@ -911,14 +930,21 @@ function drawTettoia(t){const o=player.inCar||player,under=!INT&&Math.abs(o.x-t.
   if(t.fuel||t.col){ctx.save();ctx.clip(t.P);ctx.translate(t.cx,t.cy);ctx.rotate(t.ang);ctx.fillStyle=t.fuel?'rgba(192,57,43,.85)':'rgba(255,255,255,.35)';
     if(t.fuel)ctx.fillRect(-t.hl,-t.hw,2*t.hl,8);else for(let u=-t.hl;u<t.hl;u+=14)ctx.fillRect(u,-t.hw,7,2*t.hw);ctx.restore();}
   ctx.globalAlpha=1;}
-function PORTICO(x1,y1,x2,y2,dep,step){x1*=PXM;y1*=PXM;x2*=PXM;y2*=PXM;dep*=PXM;
+// PORTICO(x1,y1,x2,y2,dentro,fuori,passo) in metri: facciata OSM da (x1,y1) a (x2,y2); il camminamento va da "dentro" m sotto il palazzo
+// a "fuori" m oltre la facciata, dove stanno i pilastri. Il piano di sopra copre tutto (soletta disegnata sopra la parte esterna).
+function PORTICO(x1,y1,x2,y2,din,dout,step){x1*=PXM;y1*=PXM;x2*=PXM;y2*=PXM;din*=PXM;dout*=PXM;
   const L=Math.hypot(x2-x1,y2-y1),c=(x2-x1)/L,s=(y2-y1)/L,mx=(x1+x2)/2,my=(y1+y2)/2;let ox=s,oy=-c;// normale verso la strada
-  if(solidAt(mx+ox*dep/2,my+oy*dep/2)){ox=-ox;oy=-oy;}
-  const P={cx:mx-ox*dep/2,cy:my-oy*dep/2,x:mx,y:my,c,s,ox,oy,hl:L/2,hw:dep/2,r:L/2+dep,sp:(step||4)*PXM,open:0,ang:Math.atan2(s,c),k:ox*-s+oy*c>0?1:-1,blds:[]};
-  for(let k=0;k<=8;k++){const t=-P.hl+2*P.hl*k/8,x=P.cx+t*c,y=P.cy+t*s;
+  if(solidAt(mx+ox*din/2,my+oy*din/2)){ox=-ox;oy=-oy;}
+  const P={cx:mx+ox*(dout-din)/2,cy:my+oy*(dout-din)/2,x:mx,y:my,c,s,ox,oy,hl:L/2,hw:(din+dout)/2,dout,r:L/2+din+dout,sp:(step||4)*PXM,open:0,ang:Math.atan2(s,c),k:ox*-s+oy*c>0?1:-1,blds:[]};
+  for(let k=0;k<=8;k++){const t=-P.hl+2*P.hl*k/8,x=mx-ox*din/2+t*c,y=my-oy*din/2+t*s;
     for(const f of bgrid[Math.floor(y/BCS)*BGW+Math.floor(x/BCS)])if(f.L===4&&!P.blds.includes(f)&&pip(f.p,x,y)){P.blds.push(f);f.por=P;}}
+  // soletta: la parte del piano di sopra che sporge sulla strada fino ai pilastri
+  P.slab=new Float32Array([x1,y1,x2,y2,x2+ox*dout,y2+oy*dout,x1+ox*dout,y1+oy*dout]);P.slabP=mkPath(P.slab,true);
   PORTICI.push(P);return P;}
-// pavimento del camminamento (sotto il palazzo: si vede solo quando il palazzo diventa trasparente)
+function drawPorticoSlab(P){const f=P.blds[0];if(!f)return;const a=1-.86*P.open;
+  ctx.globalAlpha=a*.9;ctx.fillStyle='rgba(0,0,0,.28)';ctx.save();ctx.translate(12,16);ctx.fill(P.slabP);ctx.restore();
+  ctx.globalAlpha=a;const pat=ROOFPAT[f.ri];if(pat.setTransform)pat.setTransform(new DOMMatrix().translateSelf(f.cx,f.cy).rotateSelf(f.ang*57.2958));ctx.fillStyle=pat;ctx.fill(P.slabP);
+  ctx.fillStyle='rgba(0,0,0,.12)';ctx.fill(P.slabP);ctx.lineWidth=3;ctx.strokeStyle='rgba(50,22,12,.6)';ctx.stroke(P.slabP);ctx.globalAlpha=1;}// pavimento del camminamento (sotto il palazzo: si vede solo quando il palazzo diventa trasparente)
 function drawPorticoFloor(P){const hl=P.hl,hw=P.hw,k=P.k;ctx.save();ctx.translate(P.cx,P.cy);ctx.rotate(P.ang);
   ctx.fillStyle='#d8ccb0';ctx.fillRect(-hl,-hw,2*hl,2*hw);ctx.strokeStyle='rgba(90,70,45,.18)';ctx.lineWidth=1;ctx.beginPath();
   for(let u=-hl;u<hl;u+=9){ctx.moveTo(u,-hw);ctx.lineTo(u,hw);}for(let v=-hw;v<hw;v+=9){ctx.moveTo(-hl,v);ctx.lineTo(hl,v);}ctx.stroke();
@@ -934,6 +960,8 @@ function drawPorticoTop(P){const hl=P.hl,hw=P.hw,k=P.k,vo=k*(hw-3.5),vb=k*hw;ctx
   for(let u=-hl+P.sp/2;u<=hl;u+=P.sp){ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(u-2.5,vo-1.5,7,7);ctx.fillStyle='#ece1c8';ctx.fillRect(u-3.5,vo-3.5,7,7);
     ctx.strokeStyle='rgba(70,50,30,.7)';ctx.lineWidth=.8;ctx.strokeRect(u-3.5,vo-3.5,7,7);}
   ctx.restore();ctx.globalAlpha=1;}
+function drawSteps(f){const w=2*f.pw;ctx.lineCap='butt';ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=w+4;ctx.stroke(f.P);ctx.strokeStyle='#cfc4ad';ctx.lineWidth=w;ctx.stroke(f.P);
+  ctx.strokeStyle='rgba(70,55,40,.55)';ctx.setLineDash([3,6]);ctx.stroke(f.P);ctx.setLineDash([]);ctx.lineCap='round';}
 // arredi a terra (lo) e sopra le persone (hi): fontane, statue, verande, aiuole, panchine, stalli
 const DECOR=[];
 // impalcato del ponte: si disegna dopo chi sta sotto e prima di chi sta sopra; trasparente se il giocatore è sotto
@@ -967,8 +995,7 @@ function render(){
   RO.sort((a,b)=>a.pr-b.pr);
   ctx.strokeStyle='#aaa69c';for(const f of RO){if(f.urb&&f.pr>=2&&f.cls!=='pedestrian'){ctx.lineWidth=f.w+22;ctx.stroke(f.P);}}
   ctx.strokeStyle='#8d897f';for(const f of RO){if(f.urb&&f.pr>=2&&f.cls!=='pedestrian'){ctx.lineWidth=f.w+6;ctx.stroke(f.P);}}
-  for(const f of RO){if(f.cls==='steps'){ctx.lineCap='butt';ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=f.w+14;ctx.stroke(f.P);ctx.strokeStyle='#cfc4ad';ctx.lineWidth=f.w+10;ctx.stroke(f.P);
-      ctx.strokeStyle='rgba(70,55,40,.55)';ctx.setLineDash([3,6]);ctx.stroke(f.P);ctx.setLineDash([]);ctx.lineCap='round';continue;}
+  for(const f of RO){if(f.cls==='steps'){drawSteps(f);continue;}
     ctx.strokeStyle=ROADCOL[f.pr];ctx.lineWidth=f.w;ctx.stroke(f.P);}
   ctx.strokeStyle='rgba(240,232,200,.75)';ctx.lineWidth=2.5;ctx.setLineDash([28,36]);ctx.lineCap='butt';
   for(const f of RO)if(f.pr>=4&&!f.ow&&f.w>=60)ctx.stroke(f.P);
@@ -1002,7 +1029,9 @@ function render(){
       const rl=Math.max(0,f.hl-f.hw);ctx.strokeStyle='rgba(70,30,18,.75)';ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(-rl,0);ctx.lineTo(rl,0);
       ctx.moveTo(-rl,0);ctx.lineTo(-f.hl,-f.hw);ctx.moveTo(-rl,0);ctx.lineTo(-f.hl,f.hw);ctx.moveTo(rl,0);ctx.lineTo(f.hl,-f.hw);ctx.moveTo(rl,0);ctx.lineTo(f.hl,f.hw);ctx.stroke();ctx.restore();}
     ctx.lineWidth=3;ctx.strokeStyle='rgba(50,22,12,.6)';ctx.stroke(f.P);}
-  ctx.globalAlpha=1;for(const P of PORTICI)if(P.open>.02&&visR(P,P.r))drawPorticoTop(P);
+  ctx.globalAlpha=1;for(const P of PORTICI){if(visR(P,P.r))drawPorticoSlab(P);if(P.open>.02&&visR(P,P.r))drawPorticoTop(P);}
+  // passaggi pedonali che tagliano le case: sopra i tetti
+  for(const f of RO)if(f.cut){if(f.cls==='steps')drawSteps(f);else{ctx.lineCap='round';ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=2*f.pw+4;ctx.stroke(f.P);ctx.strokeStyle='#cdbf9f';ctx.lineWidth=2*f.pw;ctx.stroke(f.P);}}
 
   for(const t of TE)drawTettoia(t);
   drawAnimals(vis);
@@ -1431,7 +1460,7 @@ placePOI({n:'Bar Nazionale',c:0,t:'ice_cream',custom:'nazionale',x:30487.5,y:253
 const CENTRALE=placePOI({n:'La Centrale',c:0,t:'bar',custom:'centrale',x:30310,y:25371,dx:30310,dy:25366.4,a:-1.795});
 // piazza Garibaldi (schizzo di Gem): Caffè Torino con la veranda, Cardinale con il gazebo d'angolo, Armeria prima di Manunta.
 // Porte attaccate al muro del palazzo; TOR_A = normale del muro verso la piazza.
-const TOR_D=[30330.2,25268],TOR_A=-0.549;
+const TOR_D=[30330.8,25269],TOR_A=-0.549;
 fixPOI(/^Torino$/,{n:'Caffè Torino',dx:TOR_D[0]+.6*Math.cos(TOR_A),dy:TOR_D[1]+.6*Math.sin(TOR_A),a:TOR_A});
 const CARDINALE=placePOI({n:'Cardinale caffè',c:0,t:'cafe',custom:'cardinale',x:30357,y:25302,dx:30356.1,dy:25298.7,a:-1.338});
 {const m=POIS.find(p=>p.n==='Manunta'&&/shoes/.test(p.t));if(m){m.n='Manunta Sport Calzature';const d=doorOf(m),t=roadTangent(d.x,d.y);
@@ -1459,16 +1488,16 @@ function piazzaUpdate(dt){if((parkT-=dt)>0||INT)return;parkT=1;const q0=PARK_SLO
 function placePiazzaGaribaldi(){const M=PXM;
   // il parcheggio OSM in mezzo all'anello in realtà è piazza pedonale
   for(const f of grid[gi(Math.floor(30320*M/CS),Math.floor(25210*M/CS))])if(f.L===0&&f.t===6&&Math.abs(f.bb[0]/M-30288)<3&&Math.abs(f.bb[3]/M-25250)<3){f.t=13;f.o=AREA_ORDER[13];}
-  // portico lungo il palazzo a ovest: il piano di sopra (ristorante e teatro) copre il marciapiede
-  PORTICO(30280,25177.5,30321,25253,3.5,4);
-  // parcheggi lungo il bordo, sul lato del portico (braccio ovest dell'anello)
-  {const x0=30289.5,y0=25169,dx=.483,dy=.875,ex=.875,ey=-.483,a=Math.atan2(dy,dx),c=Math.cos(a),s=Math.sin(a);
-    for(let t=9;t<=80;t+=5.6)PARK_SLOTS.push({x:(x0+dx*t-ex*3.8)*M,y:(y0+dy*t-ey*3.8)*M,a,full:Math.random()<.75,car:null});
-    const L=PARK_SLOTS,A=L[0],B=L[L.length-1];
-    DECOR.push({x:(A.x+B.x)/2,y:(A.y+B.y)/2,r:460,lo(){ctx.strokeStyle='rgba(245,240,225,.7)';ctx.lineWidth=1.2;ctx.beginPath();
-      for(const q of L)for(const k of[-28,28]){ctx.moveTo(q.x+k*c-12*s,q.y+k*s+12*c);ctx.lineTo(q.x+k*c+12*s,q.y+k*s-12*c);}
-      ctx.moveTo(A.x-28*c-12*s,A.y-28*s+12*c);ctx.lineTo(B.x+28*c-12*s,B.y+28*s+12*c);ctx.stroke();}});}
-  // alberi e panchine nella parte pedonale, in fila lungo i due bracci dell'anello
+  // portico lungo il palazzo a ovest (segni di Gem): largo 7 m, dal muro dei negozi (3 m dentro la facciata OSM) ai pilastri (4 m fuori).
+  // Il piano di sopra (ristorante e teatro) copre tutto il camminamento.
+  PORTICO(30280,25177.5,30321,25253,3,4,4);
+  // fascia tra i pilastri e l'anello: è strada. Parcheggi solo in fila lungo i pilastri, il resto si percorre.
+  {const F0=[30280,25177.5],d=[.4773,.8788],o=[.8788,-.4773],at=(t,v)=>[(F0[0]+d[0]*t+o[0]*v)*M,(F0[1]+d[1]*t+o[1]*v)*M],a=Math.atan2(d[1],d[0]);
+    for(let t=6.8;t<=83;t+=5.6){const [x,y]=at(t,5.3);PARK_SLOTS.push({x,y,a,full:Math.random()<.7,car:null});}
+    const band=[at(-2,4),at(90,4),at(90,10.8),at(-2,10.8)],A=at(4,6.4),B=at(85.8,6.4),cx=(band[0][0]+band[2][0])/2,cy=(band[0][1]+band[2][1])/2;
+    DECOR.push({x:cx,y:cy,r:520,lo(){ctx.fillStyle=ROADCOL[4];ctx.beginPath();for(const q of band)ctx.lineTo(q[0],q[1]);ctx.closePath();ctx.fill();
+      ctx.strokeStyle='rgba(245,240,225,.75)';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);
+      for(let t=4;t<=86;t+=5.6){const p=at(t,4.2),q=at(t,6.4);ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);}ctx.stroke();}});}  // alberi e panchine nella parte pedonale, in fila lungo i due bracci dell'anello
   const addTree=(x,y,r)=>{const k=gi(Math.floor(x/CS),Math.floor(y/CS));if(!REALT.has(k))REALT.set(k,[]);REALT.get(k).push([x,y,r]);};
   const BEN=[];
   for(const [x0,y0,dx,dy,nx,ny,s1] of [[30289.5,25169,.483,.875,.875,-.483,58],[30308.5,25165,.468,.884,-.884,.468,50]])
@@ -1482,39 +1511,47 @@ function placePiazzaGaribaldi(){const M=PXM;
     DECOR.push({x:cx,y:cy,r:L+30,lo(){ctx.save();ctx.translate(cx,cy);ctx.rotate(a);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(-L+2,-7,2*L,20);
       ctx.fillStyle='#b7ad99';ctx.fillRect(-L,-10,2*L,20);ctx.fillStyle='#5b4330';ctx.fillRect(-L+2.5,-7.5,2*L-5,15);
       ctx.fillStyle='#4f7a3a';for(let u=-L+8;u<L-6;u+=9){ctx.beginPath();ctx.arc(u,(Math.abs(u*7)%5)-2,3.2,0,6.283);ctx.fill();}ctx.restore();}});}
-  // veranda del Caffè Torino: pedana rialzata con 3 scalini, tavolini ai due lati e corridoio fino alla porta sul muro
+  // Caffè Torino (segni di Gem): veranda fissa attaccata al muro (tetto scuro) e, davanti, il gazebo aperto (tetto bianco).
   {const n=[Math.cos(TOR_A),Math.sin(TOR_A)],w=[-n[1],n[0]],at=(u,v)=>[(TOR_D[0]+n[0]*u+w[0]*v)*M,(TOR_D[1]+n[1]*u+w[1]*v)*M];
-    const [cx,cy]=at(5.3,0),H=50,TB=[[-35,-30],[-13,-30],[9,-30],[31,-30],[-27,30],[0,30],[27,30]];
-    addTettoia(boxPoly(cx,cy,TOR_A,H,H),false,'#f1efe8');
-    for(const [u,v,hl,hw] of [[5.3,-5,H,1.5],[5.3,5,H,1.5],[10.3,-3.1,1.5,19],[10.3,3.1,1.5,19]]){const [x,y]=at(u,v);addSolid(boxPoly(x,y,TOR_A,hl,hw));}
-    DECOR.push({x:cx,y:cy,r:90,lo(){ctx.save();ctx.translate(cx,cy);ctx.rotate(TOR_A);ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(-H+3,-H+4,2*H+11,2*H);
-      for(let k=0;k<3;k++){ctx.fillStyle=['#a99e89','#bcb29d','#cfc5b0'][k];ctx.fillRect(H+7.4-k*3.7,-12,3.7,24);ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(H+7.4-k*3.7,-12,.8,24);}
-      ctx.fillStyle='#8f6c48';ctx.fillRect(-H,-H,2*H,2*H);ctx.fillStyle='rgba(0,0,0,.12)';for(let v=-H;v<H;v+=5)ctx.fillRect(-H,v,2*H,1);
-      ctx.fillStyle='#a3805a';ctx.fillRect(-H,-8,2*H,16);
-      ctx.strokeStyle='rgba(205,232,240,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-H,-H);ctx.lineTo(H,-H);ctx.lineTo(H,-12);ctx.moveTo(H,12);ctx.lineTo(H,H);ctx.lineTo(-H,H);ctx.stroke();
-      for(const [x,y] of TB){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.arc(x+2,y+3,6,0,6.283);ctx.fill();ctx.fillStyle='#d6d1c4';
-        for(const o of[-8,8]){ctx.beginPath();ctx.arc(x+o,y,2.6,0,6.283);ctx.fill();}ctx.fillStyle='#f4f1ea';ctx.beginPath();ctx.arc(x,y,5.5,0,6.283);ctx.fill();}
-      ctx.restore();}});}
-  // gazebo del Cardinale: copre tutto l'angolo a gradino, pieno di tavolini
-  {const p=Float32Array.from([30343.3,25288.5,30346,25292.5,30350.5,25298,30361,25300.5,30360.5,25291.5,30366.5,25290.5,30364.5,25284.5,30352,25285],v=>v*M);
+    const tbl=(x,y)=>{ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.arc(x+2,y+3,5.5,0,6.283);ctx.fill();ctx.fillStyle='#d6d1c4';
+      for(const o of[-7.5,7.5]){ctx.beginPath();ctx.arc(x+o,y,2.5,0,6.283);ctx.fill();}ctx.fillStyle='#f4f1ea';ctx.beginPath();ctx.arc(x,y,5,0,6.283);ctx.fill();};
+    // veranda: pedana rialzata da 0,2 a 4,6 m dal muro, 11,4 m lungo il muro; 3 scalini al centro, corridoio fino alla porta, tavolini ai lati
+    {const [cx,cy]=at(2.4,0),HU=22,HV=57,TB=[[-9,-28],[9,-28],[0,-47],[-9,28],[9,28],[0,47]];
+      addTettoia(boxPoly(cx,cy,TOR_A,HU,HV),false,'#2e2c31');
+      for(const [u,v,hl,hw] of [[2.4,-5.7,HU,1.5],[2.4,5.7,HU,1.5],[4.6,-3.4,1.5,23],[4.6,3.4,1.5,23]]){const [x,y]=at(u,v);addSolid(boxPoly(x,y,TOR_A,hl,hw));}
+      DECOR.push({x:cx,y:cy,r:70,lo(){ctx.save();ctx.translate(cx,cy);ctx.rotate(TOR_A);ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(-HU+3,-HV+4,2*HU+9,2*HV);
+        for(let k=0;k<3;k++){ctx.fillStyle=['#a99e89','#bcb29d','#cfc5b0'][k];ctx.fillRect(HU+5.4-k*2.7,-11,2.7,22);ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(HU+5.4-k*2.7,-11,.7,22);}
+        ctx.fillStyle='#8f6c48';ctx.fillRect(-HU,-HV,2*HU,2*HV);ctx.fillStyle='rgba(0,0,0,.12)';for(let v=-HV;v<HV;v+=5)ctx.fillRect(-HU,v,2*HU,1);
+        ctx.fillStyle='#a3805a';ctx.fillRect(-HU,-9,2*HU,18);
+        ctx.strokeStyle='rgba(205,232,240,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-HU,-HV);ctx.lineTo(HU,-HV);ctx.lineTo(HU,-11);ctx.moveTo(HU,11);ctx.lineTo(HU,HV);ctx.lineTo(-HU,HV);ctx.stroke();
+        for(const [x,y] of TB)tbl(x,y);ctx.restore();}});}
+    // gazebo aperto davanti: si attraversa da nord a sud, lato est chiuso da una vetrata
+    {const [cx,cy]=at(9.6,0),HU=42,HV=50,g=addTettoia(boxPoly(cx,cy,TOR_A,HU,HV),false,'#f3f1ea'),c=Math.cos(TOR_A),s=Math.sin(TOR_A);
+      g.tables=[];for(const x of[-24,24])for(const y of[-30,0,30])g.tables.push([cx+x*c-y*s,cy+x*s+y*c]);
+      {const [x,y]=at(13.8,0);addSolid(boxPoly(x,y,TOR_A,1.5,HV));}
+      DECOR.push({x:cx,y:cy,r:70,lo(){ctx.save();ctx.translate(cx,cy);ctx.rotate(TOR_A);ctx.fillStyle='rgba(0,0,0,.08)';ctx.fillRect(-HU,-HV,2*HU,2*HV);
+        ctx.fillStyle='rgba(160,205,225,.55)';ctx.fillRect(HU-2,-HV,3,2*HV);ctx.strokeStyle='rgba(230,245,250,.9)';ctx.lineWidth=1;ctx.strokeRect(HU-2,-HV,3,2*HV);
+        ctx.fillStyle='#5d5a55';for(const [x,y] of [[-HU,-HV],[HU,-HV],[-HU,HV],[HU,HV]])ctx.fillRect(x-2,y-2,4,4);ctx.restore();}});}}
+  // gazebo del Cardinale: solo la rientranza davanti alla porta (segnata in blu), con i tavolini
+  {const p=Float32Array.from([30346,25292.5,30350.5,25298,30361,25300.5,30360.5,25291.5],v=>v*M);
     const g=addTettoia(p,false,'#f3f1ea'),D=CARDINALE.door;g.tables=[];
-    for(let x=30343;x<30367;x+=3)for(let y=25284;y<25301;y+=3){const X=x*M,Y=y*M;if(!pip(p,X,Y)||Math.hypot(X-D.x,Y-D.y)<22)continue;let ok=true;
-      for(let i=0;i<p.length;i+=2){const j=(i+2)%p.length;if(segD2(X,Y,p[i],p[i+1],p[j],p[j+1])<196){ok=false;break;}}if(ok)g.tables.push([X,Y]);}}
-  // statua di Garibaldi in mezzo a una seduta quadrata di pietra, tra i due gazebo
-  {const cx=30342*M,cy=25278.5*M,a=1.022,c=Math.cos(a),s=Math.sin(a);
-    for(const [u,v,hl,hw] of [[0,-20,24,4],[0,20,24,4],[-20,0,4,16],[20,0,4,16]])addSolid(boxPoly(cx+u*c-v*s,cy+u*s+v*c,a,hl,hw));
-    DECOR.push({x:cx,y:cy,r:40,lo(){ctx.save();ctx.translate(cx,cy);ctx.rotate(a);ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(-21,-20,48,48);
-      ctx.fillStyle='#a8a296';ctx.fillRect(-24,-24,48,48);ctx.fillStyle='#cbc5b8';ctx.fillRect(-22.5,-22.5,45,45);ctx.fillStyle='#6f8a4e';ctx.fillRect(-16,-16,32,32);
-      ctx.strokeStyle='rgba(60,50,40,.5)';ctx.lineWidth=1;ctx.strokeRect(-24,-24,48,48);ctx.strokeRect(-16,-16,32,32);
-      ctx.fillStyle='#8f897c';ctx.fillRect(-7,-7,14,14);ctx.fillStyle='#b4ada0';ctx.fillRect(-6,-6,12,12);ctx.restore();},
-      hi(){ctx.save();ctx.translate(cx,cy);ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(5,7,6,9,a,0,6.283);ctx.fill();ctx.rotate(a+Math.PI/2);
+    for(let x=30347;x<30362;x+=2.6)for(let y=25291.5;y<25301;y+=2.6){const X=x*M,Y=y*M;if(!pip(p,X,Y)||Math.hypot(X-D.x,Y-D.y)<20)continue;let ok=true;
+      for(let i=0;i<p.length;i+=2){const j=(i+2)%p.length;if(segD2(X,Y,p[i],p[i+1],p[j],p[j+1])<110){ok=false;break;}}if(ok)g.tables.push([X,Y]);}}
+  // statua di Garibaldi su una grande seduta quadrata di pietra (7 m di lato)
+  {const cx=30343.7*M,cy=25275.7*M,a=1.022,c=Math.cos(a),s=Math.sin(a),R=36,I=27;
+    for(const [u,v,hl,hw] of [[0,-31.5,R,4.5],[0,31.5,R,4.5],[-31.5,0,4.5,I],[31.5,0,4.5,I]])addSolid(boxPoly(cx+u*c-v*s,cy+u*s+v*c,a,hl,hw));
+    DECOR.push({x:cx,y:cy,r:56,lo(){ctx.save();ctx.translate(cx,cy);ctx.rotate(a);ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(-R+3,-R+4,2*R,2*R);
+      ctx.fillStyle='#a8a296';ctx.fillRect(-R,-R,2*R,2*R);ctx.fillStyle='#cbc5b8';ctx.fillRect(-R+1.5,-R+1.5,2*R-3,2*R-3);ctx.fillStyle='#6f8a4e';ctx.fillRect(-I,-I,2*I,2*I);
+      ctx.fillStyle='rgba(255,255,255,.15)';for(let k=-R+9;k<R;k+=9){ctx.fillRect(k,-R,.8,R-I);ctx.fillRect(k,I,.8,R-I);}
+      ctx.strokeStyle='rgba(60,50,40,.5)';ctx.lineWidth=1;ctx.strokeRect(-R,-R,2*R,2*R);ctx.strokeRect(-I,-I,2*I,2*I);
+      ctx.fillStyle='#8f897c';ctx.fillRect(-10,-10,20,20);ctx.fillStyle='#b4ada0';ctx.fillRect(-8.5,-8.5,17,17);ctx.restore();},
+      hi(){ctx.save();ctx.translate(cx,cy);ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(7,10,8,12,a,0,6.283);ctx.fill();ctx.rotate(a+Math.PI/2);ctx.scale(1.4,1.4);
         const B='#55664a',Bl='#7d9068',Bd='#34402c';ctx.fillStyle=Bd;ctx.beginPath();ctx.ellipse(-2,0,4.5,7.5,0,0,6.283);ctx.fill();
         ctx.fillStyle=B;ctx.beginPath();ctx.ellipse(0,0,3.4,6.4,0,0,6.283);ctx.fill();ctx.strokeStyle=Bd;ctx.lineWidth=.7;ctx.stroke();
         ctx.strokeStyle=B;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(1,4.5);ctx.lineTo(6,7.5);ctx.stroke();
         ctx.strokeStyle='#9aa48c';ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(-1,5.6);ctx.lineTo(7.5,5.2);ctx.stroke();
         ctx.fillStyle=Bl;ctx.beginPath();ctx.arc(.6,0,2.6,0,6.283);ctx.fill();ctx.strokeStyle=Bd;ctx.lineWidth=.6;ctx.stroke();
-        ctx.fillStyle=Bd;ctx.beginPath();ctx.arc(.3,0,1.6,0,6.283);ctx.fill();ctx.fillRect(1.4,-1.2,1.6,2.4);ctx.restore();}});}
-  // fontana a raso: getti che escono dalle griglie in cerchio, fanno un arco e ricadono nella griglia più avanti, pavimento bagnato
+        ctx.fillStyle=Bd;ctx.beginPath();ctx.arc(.3,0,1.6,0,6.283);ctx.fill();ctx.fillRect(1.4,-1.2,1.6,2.4);ctx.restore();}});}  // fontana a raso: getti che escono dalle griglie in cerchio, fanno un arco e ricadono nella griglia più avanti, pavimento bagnato
   {const cx=30332*M,cy=25226*M,R=32,N=12,wet=ctx.createRadialGradient(cx,cy,4,cx,cy,46),J=[];
     wet.addColorStop(0,'rgba(40,55,70,.55)');wet.addColorStop(.75,'rgba(40,55,70,.35)');wet.addColorStop(1,'rgba(40,55,70,0)');
     for(let j=0;j<N;j++){const a0=j/N*6.2832,a1=a0+Math.PI/2;J.push([cx+Math.cos(a0)*R,cy+Math.sin(a0)*R,cx+Math.cos(a1)*R,cy+Math.sin(a1)*R,j*.9,a0]);}
@@ -1747,7 +1784,7 @@ function drawPerson(c,look,o){
   c.fillStyle=pants;c.fillRect(-2+sw,-5*w,5,3.2);c.fillRect(-2-sw,2*w,5,3.2);
   // braccio che colpisce
   if(atk>0){const ext=Math.sin(Math.min(1,atk)*Math.PI)*9;c.fillStyle=skin;c.beginPath();c.arc(3+ext,5.5*w,2.4,0,6.283);c.fill();
-    if(o.weapon===1||o.weapon===3){c.save();c.translate(3+ext,5.5*w);c.rotate(-0.9+atk*1.6);c.translate(2.2,0);paintKnife(c,o.weapon===3?'resolza':'leppa');c.restore();}
+    if(o.weapon===1||o.weapon===3){c.save();c.translate(3+ext,5.5*w);c.rotate(-0.9+atk*1.6);c.translate(2.8,0);c.scale(.48,.48);paintKnife(c,o.weapon===3?'resolza':'leppa');c.restore();}
     if(o.weapon===2){c.save();c.translate(3+ext,5.5*w);c.fillStyle='#c9ccd2';c.fillRect(0,-0.8,9,1.6);c.restore();}}
   c.fillStyle=shirt;c.beginPath();c.ellipse(0,0,5,8.5*w,0,0,6.283);c.fill();
   if(o.outline){c.strokeStyle='#111';c.lineWidth=1.4;c.stroke();}
@@ -1803,7 +1840,7 @@ function makeFoe(x,y){return{x,y,a:0,walk:0,hp:60,max:60,state:'idle',cd:1+Math.
 /* ---------- coltelli sardi: leppa (lama fissa) e resolza (pattadese a serramanico) ----------
    Lama a foglia lungo +x dalla ghiera (origine): dorso quasi dritto che scende dolce alla punta, filo con la pancia curva.
    Ghiera di metallo lucido, manico in corno chiaro e scuro, un po' curvo, che si allarga in fondo con un ricciolo. */
-function paintKnife(c,kind){const L=kind==='resolza'?8.6:11,H=kind==='resolza'?7.6:7,O='rgba(25,18,12,.9)';c.lineJoin='round';
+function paintKnife(c,kind){const L=kind==='resolza'?7.4:11,H=kind==='resolza'?6.8:7,O='rgba(25,18,12,.9)';c.lineJoin='round';
   // manico in corno
   c.beginPath();c.moveTo(-1.6,-1.3);c.quadraticCurveTo(-H*.6,-1.55,-H-1,-.75);c.quadraticCurveTo(-H-2.5,.1,-H-1.9,1.5);c.quadraticCurveTo(-H-1.1,2.1,-H-.4,1.35);
   c.quadraticCurveTo(-H*.55,1.7,-1.6,1.3);c.closePath();

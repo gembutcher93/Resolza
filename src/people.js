@@ -28,7 +28,7 @@ function drawPerson(c,L,o){o=o||{};const f=pFrame(o),a=o.a||0,w=(L.width||1)*(L.
   if(s)c.drawImage(s,-PBOX/2,-PBOX/2,PBOX,PBOX);else paintPerson(c,L,f,o.bandana);
   if(o.atk>0&&o.weapon){const e=Math.sin(Math.min(1,o.atk)*Math.PI),sh=(L.sex==='f'?6.3:7.8)*w,hx=2.5+e*7.5,hy=sh*.75-e*2;
     c.save();c.translate(hx,hy);
-    if(o.weapon===1||o.weapon===3){c.rotate(-0.9+o.atk*1.6);c.translate(2.2,0);paintKnife(c,o.weapon===3?'resolza':'leppa');}
+    if(o.weapon===1||o.weapon===3){c.rotate(-0.9+o.atk*1.6);c.translate(2.8,0);c.scale(.48,.48);paintKnife(c,o.weapon===3?'resolza':'leppa');}
     if(o.weapon===2){c.fillStyle='#c9ccd2';c.fillRect(0,-.8,9,1.6);c.strokeStyle=OUTL;c.lineWidth=.4;c.strokeRect(0,-.8,9,1.6);}
     c.restore();}}
 

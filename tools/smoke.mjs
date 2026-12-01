@@ -53,6 +53,21 @@ await pg.evaluate(() => exitInterior());
 // portico: si cammina sotto, le auto no, i pilastri bloccano
 console.log('portico:', await pg.evaluate(() => { const P = PORTICI[0], at = (u, v) => [P.cx + u * P.c + v * P.ox, P.cy + u * P.s + v * P.oy], m = at(3, 0), pl = at(-P.hl + P.sp / 2, P.hw - 3.5);
   return [!solidAt(...m) ? 'ok si cammina' : 'FAIL camminamento', carBlocked(...m) ? 'ok auto fuori' : 'FAIL auto', solidAt(...pl) ? 'ok pilastro' : 'FAIL pilastro', P.blds.length ? 'ok palazzo sopra' : 'FAIL palazzo'].join(', '); }));
+// auto: dalla strada attraversa la fascia davanti al portico, entra nello stallo lungo il bordo, ma sotto il portico no
+console.log('parcheggio:', await pg.evaluate(() => { const F0 = [30280, 25177.5], d = [.4773, .8788], o = [.8788, -.4773], a = Math.atan2(d[1], d[0]);
+  const at = (t, v) => [(F0[0] + d[0] * t + o[0] * v) * 10, (F0[1] + d[1] * t + o[1] * v) * 10];
+  let free = true; for (let v = 12.5; v >= 5.3; v -= .25) for (const t of [40, 63]) if (carHits(...at(t, v), a)) free = false;
+  return [free ? 'ok dalla strada allo stallo' : 'FAIL fascia o stallo bloccati', carHits(...at(40, 2.5), a) ? 'ok non entra sotto il portico' : 'FAIL entra nel portico'].join(', '); }));
+// a piedi con l'input (joystick) lungo la scalinata del vicolo sotto lo studio
+console.log('scalinata del vicolo:', await pg.evaluate(() => new Promise(res => { if (INT) exitInterior();
+  const W = [[30499, 25395], [30499, 25400], [30500, 25421], [30506, 25430], [30502, 25436]].map(([x, y]) => [x * 10, y * 10]);
+  player.x = W[0][0]; player.y = W[0][1]; updLv(player); let k = 1; const t0 = performance.now();
+  const go = () => { const [x, y] = W[k], dx = x - player.x, dy = y - player.y, L = Math.hypot(dx, dy);
+    if (L < 8) { k++; if (k >= W.length) { joy.mag = 0; return res('ok percorsa tutta in ' + ((performance.now() - t0) / 1000).toFixed(1) + ' s'); } }
+    else { joy.x = dx / L; joy.y = dy / L; joy.mag = 1; }
+    if (performance.now() - t0 > 20000) { joy.mag = 0; return res('FAIL bloccato a ' + (player.x / 10).toFixed(1) + ',' + (player.y / 10).toFixed(1) + ' (tappa ' + k + ')'); }
+    requestAnimationFrame(go); }; go(); })));
+await pg.screenshot({ path: join(OUT, 'map-scalinata-vicolo.png') });
 // viste della mappa: ponte, piazza, campo da calcio, parcheggio, La Centrale
 for (const [n, x, y, z] of [['ponte', 30273, 25371, 2], ['piazza-intera', 30325, 25238, .48], ['portico', 30298, 25212, 1.6], ['fontana', 30332, 25226, 2.4], ['veranda-torino', 30335, 25265.5, 1.6], ['gazebo-cardinale', 30352, 25290, 1.6], ['calcio', 30517, 25068, .5], ['parcheggio', 30532, 25807, .7], ['centrale', 30305, 25368, 1.4], ['studio', 30487, 25375, 2.2]]) {
   await pg.evaluate(([x, y, z]) => { if (INT) exitInterior(); player.x = x * 10; player.y = y * 10; updLv(player); cam.x = player.x; cam.y = player.y; cam.z = z; userZoom = z / (baseZ * 1.75); }, [x, y, z]);
