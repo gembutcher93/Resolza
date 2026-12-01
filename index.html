@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Resolza – bozza 0.14</title>
+<title>Resolza – bozza 0.15</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
@@ -241,7 +241,7 @@ body.inside #btnPause{top:calc(env(safe-area-inset-top,0px) + 10px);}
 <div id="banner"></div>
 <button id="btnPause" aria-label="Pausa">II</button>
 <div id="zoomctl"><button id="zin" aria-label="Avvicina">+</button><button id="zout" aria-label="Allontana">−</button></div>
-<div class="overlay" id="pause"><div class="card pz"><h3>Pausa</h3>
+<div class="overlay" id="pause"><div class="card pz"><h3>Pausa</h3><p style="margin:-6px 0 8px;opacity:.6;font-size:12px">Resolza 0.15</p>
 <button id="presume">Riprendi</button><button id="psave">Salva partita</button><button id="phelp">Comandi</button><button id="paudio">Audio: sì</button><button id="pquit">Salva ed esci al menu</button>
 <p id="psaved"></p></div></div>
 <div class="overlay" id="msg"><span id="msgtext"></span></div>
@@ -2034,6 +2034,11 @@ bagBadge();wpnRefresh();
 
 </script>
 <p style="position:fixed;bottom:2px;right:6px;margin:0;font-size:9px;color:rgba(255,255,255,.55);z-index:3;pointer-events:none">Mappa © OpenStreetMap contributors</p>
-<script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+<div id="upd" style="display:none;position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:99;background:#f2b632;color:#1b1206;font:700 14px Rubik,sans-serif;padding:10px 16px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.5)">Nuova versione disponibile – tocca per aggiornare</div>
+<script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").then(r=>{
+  const u=document.getElementById("upd"),show=()=>{u.style.display="block";};u.onclick=()=>{try{writeSave();}catch(e){}location.reload();};
+  r.addEventListener("updatefound",()=>{if(navigator.serviceWorker.controller)show();});
+  const chk=()=>r.update().catch(()=>{});setInterval(chk,300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk();});
+}).catch(()=>{}));</script>
 </body>
 </html>

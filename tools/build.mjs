@@ -21,10 +21,17 @@ writeFileSync(tmp, js);
 try { execFileSync(process.execPath, ['--check', tmp], { stdio: 'pipe' }); }
 catch (e) { console.error('ERRORE DI SINTASSI:\n' + e.stderr.toString()); process.exit(1); }
 
-let html = src('head.html').replace(/bozza [\d.]+/, 'bozza ' + VERSION) + '<script>\n' + js + '\n</script>' + src('tail.html');
+let html = src('head.html').replace(/bozza [\d.]+/, 'bozza ' + VERSION).replace('<h3>Pausa</h3>', '<h3>Pausa</h3><p style="margin:-6px 0 8px;opacity:.6;font-size:12px">Resolza ' + VERSION + '</p>') + '<script>\n' + js + '\n</script>' + src('tail.html');
 html = html.replace('<meta name="theme-color" content="#14181d">',
   '<meta name="theme-color" content="#14181d">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icons/icon-192.png">\n<meta name="apple-mobile-web-app-capable" content="yes">');
-html = html.replace('</body>', '<script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>\n</body>');
+// service worker + avviso "nuova versione": controlla gli aggiornamenti all'avvio, ogni 5 minuti e quando si torna sul gioco
+html = html.replace('</body>', `<div id="upd" style="display:none;position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:99;background:#f2b632;color:#1b1206;font:700 14px Rubik,sans-serif;padding:10px 16px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.5)">Nuova versione disponibile – tocca per aggiornare</div>
+<script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").then(r=>{
+  const u=document.getElementById("upd"),show=()=>{u.style.display="block";};u.onclick=()=>{try{writeSave();}catch(e){}location.reload();};
+  r.addEventListener("updatefound",()=>{if(navigator.serviceWorker.controller)show();});
+  const chk=()=>r.update().catch(()=>{});setInterval(chk,300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk();});
+}).catch(()=>{}));</script>
+</body>`);
 writeFileSync(join(ROOT, 'index.html'), html);
 
 const man = { name: 'Resolza – La rinascita di Amsicora', short_name: 'Resolza', start_url: './', scope: './', display: 'fullscreen', orientation: 'portrait',
@@ -39,7 +46,11 @@ writeFileSync(join(ROOT, 'sw.js'), `const C='resolza-v${VERSION}';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png'])));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim();});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
-  e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{if(res.ok&&(e.request.url.startsWith(self.location.origin)||e.request.url.includes('fonts.g'))){const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp));}return res;}).catch(()=>caches.match('index.html'))));});
+  const keep=res=>{if(res.ok&&(e.request.url.startsWith(self.location.origin)||e.request.url.includes('fonts.g'))){const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp));}return res;};
+  // la pagina sempre prima dalla rete (cache solo offline); icone e font prima dalla cache
+  const p=new URL(e.request.url).pathname;
+  if(e.request.mode==='navigate'||p.endsWith('/')||p.endsWith('index.html')){e.respondWith(fetch(e.request,{cache:'no-store'}).then(keep).catch(()=>caches.match(e.request).then(r=>r||caches.match('index.html'))));return;}
+  e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(keep)));});
 `);
 writeFileSync(join(ROOT, '_headers'), '/sw.js\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n');
 console.log(`Resolza ${VERSION}: index.html ${(html.length / 1e6).toFixed(2)} MB, cache resolza-v${VERSION}`);
