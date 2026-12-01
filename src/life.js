@@ -21,7 +21,7 @@ function removeItem(k,n){if(!player.inv[k])return;player.inv[k]-=(n||1);if(playe
 function useItem(k){
   if(k==='gratta'){removeItem('gratta');const r=Math.random();const w=r<.55?0:r<.85?2:r<.96?5:r<.995?20:100;sfx(w?'win':'hurt');
     if(w){giveMoney(w,'Gratta e vinci');banner('HAI VINTO!','+'+w+' €',2000);}else banner('Niente…','Ritenta, sarai più fortunato',1600);}
-  else if(k==='maschera'){player.look.mask=!player.look.mask;banner(player.look.mask?'Maschera su':'Maschera giù',player.look.mask?'Nessuno sa chi sei':'',1200);sfx('pick');}
+  else if(k==='maschera'){player.look.mask=!player.look.mask;lookChanged(player.look);banner(player.look.mask?'Maschera su':'Maschera giù',player.look.mask?'Nessuno sa chi sei':'',1200);sfx('pick');}
   else if(k==='panino'||k==='acqua'){if(player.hp>=100){banner('Sei già in forma','',1200);return;}removeItem(k);player.hp=Math.min(100,player.hp+(k==='panino'?30:5));sfx('pick');}
   bagRender();writeSave();}
 /* ---------- zaino ---------- */

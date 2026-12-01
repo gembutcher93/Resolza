@@ -6,10 +6,12 @@
 const IK=0.388,IP=(x,y)=>[(x-178)*IK,(y-275)*IK],IR=(x0,y0,x1,y1)=>{const a=IP(x0,y0),b=IP(x1,y1);return[a[0],a[1],b[0]-a[0],b[1]-a[1]];};
 // le quattro persone dello studio (persone vere: solo ruoli positivi). Gem in alto a sinistra, Vicky a destra, Luca in basso a sinistra, Aldo alla reception.
 const STAFF_LOOK={
-  gem:{sex:'m',hs:'tirati',style:3,skin:1,hairHex:'#141212',beard:'corta',glasses:1,septum:1,plugs:1,tattoo:'mani',shirtHex:'#141414',top:'maglietta',pantsHex:'#4b5a3a',width:1.1},
-  luca:{sex:'m',hs:'sfumati',style:1,skin:1,hairHex:'#2a1d14',beard:'curata',tattoo:'blackwork',shirtHex:'#161616',print:'#c0392b',top:'maglietta',pantsHex:'#24262b',workGloves:'#141418',width:1.08},
-  vicky:{sex:'f',hs:'lunghiLisci',style:2,skin:0,hairHex:'#0e0c0c',lip:1,nose:1,rings:1,forehead:1,shirtHex:'#121212',top:'maglietta',pantsHex:'#141414',width:.86},
-  aldo:{sex:'m',hs:'pelato',style:0,skin:1,hairHex:'#d9b99a',shirtHex:'#2b2b30',top:'maglietta',pantsHex:'#2f3d5c',width:1.1}};
+  // Gem nello studio: jersey bianca a manica corta col 666 bordeaux sulla schiena (si vedono i tatuaggi), pantaloni neri. Fisico da pallavolista: il più alto, snello.
+  gem:{sex:'m',hs:'tirati',style:7,skin:1,hairHex:'#0b0909',beard:'corta',glasses:1,septum:1,plugs:1,tattoo:'mani',shirtHex:'#f3f1ec',top:'maglietta',jersey:'666',trim:'#6d1a24',pantsHex:'#141414',width:.97,h:1.07},
+  // Luca e Aldo: fisico da calciatore, un po' più robusti di Gem, braccia più grosse
+  luca:{sex:'m',hs:'sfumati',style:8,skin:1,hairHex:'#2a1d14',beard:'curata',tattoo:'blackwork',shirtHex:'#161616',print:'#c0392b',top:'maglietta',pantsHex:'#24262b',workGloves:'#141418',width:1.06,arm:1.2},
+  vicky:{sex:'f',hs:'lunghiLisci',style:2,skin:0,hairHex:'#0e0c0c',lip:1,nose:1,rings:1,forehead:1,shirtHex:'#121212',top:'maglietta',pantsHex:'#141414',width:.86,h:.93},
+  aldo:{sex:'m',hs:'pelato',style:5,skin:1,hairHex:'#d9b99a',shirtHex:'#2b2b30',top:'maglietta',pantsHex:'#2f3d5c',width:1.08,arm:1.15}};
 const GEM={x:0,y:0,a:0,walk:0,look:STAFF_LOOK.gem,name:'Gem',id:'gem',home:'G'};
 const VICKY={x:0,y:0,a:0,walk:0,look:STAFF_LOOK.vicky,name:'Vicky',id:'vicky',home:'V'};
 const LUCA={x:0,y:0,a:0,walk:0,look:STAFF_LOOK.luca,name:'Luca',id:'luca',home:'L'};
@@ -139,30 +141,38 @@ function useService(s){if(s.job){startJob(s);return;}const it=s.items[s.k=(s.k==
   if((player.money||0)<it.p){banner('Non bastano i soldi',it.n+' costa '+it.p.toFixed(2).replace('.',',')+' €',1800);sfx('hurt');return;}
   if(it.item){giveMoney(-it.p,it.n);addItem(it.item);sfx('pick');banner(it.n,'Messo nello zaino',1400);return;}
   if(it.look){giveMoney(-it.p,it.n);const L=player.look;if(it.look==='shirt')L.shirt=(L.shirt+1+((Math.random()*(CLOTHES.length-1))|0))%CLOTHES.length;
-    if(it.look==='pants')L.pants=(L.pants+1+((Math.random()*(PANTS.length-1))|0))%PANTS.length;if(it.look==='hair')L.style=(L.style+1+((Math.random()*(HAIRSTYLES.length-1))|0))%HAIRSTYLES.length;
+    if(it.look==='pants')L.pants=(L.pants+1+((Math.random()*(PANTS.length-1))|0))%PANTS.length;if(it.look==='hair'){delete L.hs;L.style=(L.style+1+((Math.random()*(HAIRSTYLES.length-1))|0))%HAIRSTYLES.length;}lookChanged(L);
     sfx('pick');banner('Look nuovo',it.n,1400);writeSave();return;}
   if(player.hp>=100&&it.hp<100){banner('Sei già in forma','Torna quando ti serve',1500);return;}
   giveMoney(-it.p,it.n);player.hp=Math.min(100,player.hp+it.hp);sfx('pick');}
 
 /* ---------- entrata, uscita, aggiornamento ---------- */
-function intFree(x,y,r){const I=INT;if(x-r<0||x+r>I.w||y-r<0)return false;
+// dentro il rettangolo di un'auto (pad = margine)
+function inCarRect(c,x,y,pad){const m=MODELS[c.model]||MODELS.panda,dx=x-c.x,dy=y-c.y,ca=Math.cos(c.a),sa=Math.sin(c.a);return Math.abs(dx*ca+dy*sa)<m[0]/2+pad&&Math.abs(-dx*sa+dy*ca)<m[1]/2+pad;}
+function intFree(x,y,r,forCar){const I=INT;if(x-r<0||x+r>I.w||y-r<0)return false;
+  if(I.cars)for(const c of I.cars)if(c!==player.inCar&&inCarRect(c,x,y,forCar?1:r))return false;
   if(y+r>I.h){const d=I.door;if(!(x-r>d.x-d.w/2&&x+r<d.x+d.w/2))return false;}
   for(const s of I.solids){const q=s.r;if(x+r>q[0]&&x-r<q[0]+q[2]&&y+r>q[1]&&y-r<q[1]+q[3])return false;}
   for(const w of I.walls){if(x+r>w[0]&&x-r<w[0]+w[2]&&y+r>w[1]&&y-r<w[1]+w[3])return false;}
-  for(const n of I.npcs)if(!n.seated&&Math.hypot(x-n.x,y-n.y)<r+6)return false;
+  if(!forCar)for(const n of I.npcs)if(!n.seated&&Math.hypot(x-n.x,y-n.y)<r+6)return false;
   return true;}
 function enterInterior(I,outPos){if(player.inCar)return;intReturn=outPos;INT=I;player.x=I.spawn[0];player.y=I.spawn[1];player.a=-Math.PI/2;
   cam.x=player.x;cam.y=player.y;document.body.classList.add('inside');sfx('door');showDistrict(I.name);
   if(I.talk&&!I.talked){I.talked=true;setTimeout(()=>say(I.talk),500);}}
-function exitInterior(){INT=null;document.body.classList.remove('inside','svc');const p=freeSpotNear(intReturn.x,intReturn.y);player.x=p.x;player.y=p.y;player.a=Math.PI/2;cam.x=player.x;cam.y=player.y;sfx('door');
+function exitInterior(){const wasG=INT&&INT.garage;INT=null;document.body.classList.remove('inside','svc','garage');
+  if(wasG&&player.inCar){const c=player.inCar;c.x=intReturn.x;c.y=intReturn.y;c.a=intReturn.a;c.vx=Math.cos(c.a)*60;c.vy=Math.sin(c.a)*60;c.lv=-1;c.br=null;cars.push(c);
+    player.x=c.x;player.y=c.y;player.a=c.a;cam.x=c.x;cam.y=c.y;showDistrict(curDistrict=districtAt(player.x,player.y));return;}
+  const p=freeSpotNear(intReturn.x,intReturn.y);player.x=p.x;player.y=p.y;player.a=wasG?intReturn.a:Math.PI/2;cam.x=player.x;cam.y=player.y;sfx('door');
   showDistrict(curDistrict=districtAt(player.x,player.y));}
 function updateInterior(dt){
-  time+=dt;stepFoot(dt);storyUpdate(dt);
+  time+=dt;if(player.inCar){const c=player.inCar;stepCar(c,playerCarInput(c),dt);player.x=c.x;player.y=c.y;player.a=c.a;}else stepFoot(dt);storyUpdate(dt);if(!INT)return;
   if(INT===STUDIO_INT)studioUpdate(dt);
   else for(const n of INT.npcs)if(!n.seated&&Math.hypot(player.x-n.x,player.y-n.y)<90)n.a=Math.atan2(player.y-n.y,player.x-n.x);
   document.body.classList.toggle('svc',!!nearService());
   checkStairs();
   if(INT.door.w>0&&player.y>INT.h+4)return exitInterior();
+  if(INT.garage){const tg=player.inCar||player,k=Math.min(1,dt*4.5),zt=baseZ*userZoom*(player.inCar?1.1:1.6);
+    cam.x+=(tg.x-cam.x)*k;cam.y+=(tg.y-cam.y)*k;cam.z+=(zt-cam.z)*Math.min(1,dt*2);return;}
   const fitZ=Math.min(W/(INT.w+60),H/170)*userZoom;cam.z+=(fitZ-cam.z)*Math.min(1,dt*4);
   cam.x+=(INT.w/2-cam.x)*Math.min(1,dt*5);cam.y+=(clamp(player.y,H/(2*cam.z)-30,INT.h-H/(2*cam.z)+40)-cam.y)*Math.min(1,dt*5);}
 
@@ -204,7 +214,7 @@ function renderInterior(){const I=INT,z=cam.z,s=DPR*z;
       ctx.fillStyle='#d9d2c4';if(o.sq){rrc(x,y,w,h,2);ctx.fillStyle='#b03a2e';ctx.fillRect(x+3,y+3,w-6,h-6);ctx.fillStyle='#f2efe6';ctx.fillRect(x+6,y+6,w-12,h-12);}
       else{ctx.beginPath();ctx.arc(x+w/2,y+h/2,w/2,0,6.283);ctx.fill();ctx.fillStyle='#5a4a3c';ctx.beginPath();ctx.arc(x+w/2,y+h/2,2.5,0,6.283);ctx.fill();}}
     else if(!drawFurniture(o)){ctx.fillStyle=o.c||'#777';rrc(x,y,w,h,2);ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(x+1,y+1,w-2,2);}}
-  drawInteriorExtras(I);
+  drawInteriorExtras(I);if(I.garage)drawGarage(I);
   for(const c of I.chairs){ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.arc(c[0]+1.5,c[1]+2,5,0,6.283);ctx.fill();ctx.fillStyle='#d6d1c4';ctx.beginPath();ctx.arc(c[0],c[1],5,0,6.283);ctx.fill();}
   ctx.fillStyle='#e7e2d6';for(const w of I.walls)ctx.fillRect(w[0],w[1],w[2],w[3]);
   ctx.strokeStyle='#e7e2d6';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,I.h);ctx.lineTo(0,0);ctx.lineTo(I.w,0);ctx.lineTo(I.w,I.h);ctx.stroke();
@@ -213,9 +223,12 @@ function renderInterior(){const I=INT,z=cam.z,s=DPR*z;
   if(I.studio){const [ax]=IP(360,0),[bx]=IP(410,0);ctx.strokeStyle='#9fd3e6';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(ax,0);ctx.lineTo(bx,0);ctx.stroke();}
   ctx.strokeStyle='#9fd3e6';ctx.beginPath();ctx.moveTo(d.x-d.w/2,I.h);ctx.lineTo(d.x+d.w/2,I.h);ctx.lineWidth=2;ctx.stroke();
   if(I.decor)for(const o of I.decor){if(o.k==='porta'){ctx.fillStyle='#6b4a33';ctx.fillRect(o.x,o.y,4,16);ctx.font='600 5px Rubik, sans-serif';ctx.fillStyle='rgba(255,255,255,.7)';ctx.textAlign='left';ctx.fillText(o.l,o.x+6,o.y+9);}}
-  for(const n of I.npcs){ctx.save();ctx.translate(n.x,n.y);ctx.rotate(n.a||0);drawPerson(ctx,n.look,{walk:n.walk,lying:n.lying});ctx.restore();
+  pBudget=5;
+  for(const n of I.npcs){ctx.save();ctx.translate(n.x,n.y);ctx.rotate(n.a||0);const L=n.act==='lavoro'&&n.look.workGloves?(n.wl||(n.wl=Object.assign({},n.look,{gloves:n.look.workGloves}))):n.look;
+    drawPerson(ctx,L,{walk:n.path&&n.path.length?n.walk:0,lying:n.lying,sit:n.seated&&!n.lying&&n!==ALDO,a:n.a||0});ctx.restore();
     if(n.name){ctx.font='700 7px Rubik, sans-serif';ctx.textAlign='center';ctx.lineWidth=2;ctx.strokeStyle='rgba(0,0,0,.8)';ctx.strokeText(n.name,n.x,n.y-13);ctx.fillStyle='#f2b632';ctx.fillText(n.name,n.x,n.y-13);}}
-  ctx.save();ctx.translate(player.x,player.y);ctx.rotate(player.a);drawPerson(ctx,player.look,{walk:player.walk,atk:player.atk,weapon:player.weapon,outline:true});ctx.restore();
+  if(I.cars)for(const c of I.cars)drawCar(c);
+  if(player.inCar)drawCar(player.inCar);else{ctx.save();ctx.translate(player.x,player.y);ctx.rotate(player.a);drawPerson(ctx,player.look,{walk:player.walk,atk:player.atk,weapon:player.weapon,a:player.a});ctx.restore();}
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='700 5px Rubik, sans-serif';ctx.lineJoin='round';
   for(const o of I.solids){if(!o.l)continue;const [x,y,w,h]=o.r;ctx.lineWidth=1.6;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.strokeText(o.l,x+w/2,y+h/2);ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillText(o.l,x+w/2,y+h/2);}
   for(const sv of I.svc){const near=Math.hypot(player.x-sv.x,player.y-sv.y)<26;ctx.strokeStyle=near?'rgba(123,227,143,.9)':'rgba(123,227,143,.35)';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(sv.x,sv.y,9,0,6.283);ctx.stroke();
@@ -228,3 +241,31 @@ function renderInterior(){const I=INT,z=cam.z,s=DPR*z;
 }
 function rrc(x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);ctx.fill();}
 
+
+/* ---------- parcheggio sotterraneo di piazza Cantareddu (scala del mondo: 10 unità = 1 m) ----------
+   Si entra dalla rampa in fondo alla strada che finisce sotto la piazza (angolo in alto a sinistra, accanto a Canalis Sport),
+   a piedi o in macchina. Dentro: anello di corsie, stalli lungo i muri e due file al centro con i pilastri. */
+const GARAGE={name:'Parcheggio Cantareddu',garage:true,w:520,h:380,floors:[{r:[0,0,520,380],c:'#56575c'}],walls:[],solids:[],chairs:[],npcs:[],svc:[],cars:[],
+  door:{x:60,w:64},spawn:[60,350],stalls:[]};
+{const G=GARAGE,S=(x,y,a)=>G.stalls.push({x,y,a});
+  for(let x=143;x<505;x+=26)S(x,26,-Math.PI/2);// lungo il muro in alto
+  for(let x=143;x<430;x+=26){S(x,176,Math.PI/2);S(x,228,-Math.PI/2);}// doppia fila al centro
+  for(let x=183;x<505;x+=26)S(x,354,Math.PI/2);// lungo il muro in basso
+  for(let x=130;x<=430;x+=78)G.solids.push({r:[x-4,198,8,8],k:'pilastro',c:'#8d8a84'});
+  for(const [x,y] of [[130,56],[300,56],[470,56],[514,200],[300,324],[470,324]])G.solids.push({r:[x-4,y-4,8,8],k:'pilastro',c:'#8d8a84'});
+  const R=rnd(173);for(const s of G.stalls)if(R()<.55){const c=makeCar(s.x,s.y,s.a,null);c.model=pick(['panda','berlina','panda','pickup','berlina']);G.cars.push(c);}}
+function drawGarage(I){ctx.strokeStyle='rgba(240,240,235,.55)';ctx.lineWidth=1.2;ctx.beginPath();
+  for(const s of I.stalls){const up=s.a<0,y0=s.y-26,y1=s.y+26;ctx.moveTo(s.x-13,y0);ctx.lineTo(s.x-13,y1);ctx.moveTo(s.x+13,y0);ctx.lineTo(s.x+13,y1);}ctx.stroke();
+  ctx.fillStyle='rgba(240,200,60,.5)';for(const [x,y,a] of [[300,100,0],[300,292,Math.PI],[64,200,-Math.PI/2],[478,200,Math.PI/2]]){ctx.save();ctx.translate(x,y);ctx.rotate(a);
+    ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(-2,-6);ctx.lineTo(-2,-2.5);ctx.lineTo(-12,-2.5);ctx.lineTo(-12,2.5);ctx.lineTo(-2,2.5);ctx.lineTo(-2,6);ctx.closePath();ctx.fill();ctx.restore();}
+  // rampa d'uscita verso la luce
+  const d=I.door,lg=ctx.createLinearGradient(0,I.h,0,I.h-70);lg.addColorStop(0,'rgba(255,240,200,.35)');lg.addColorStop(1,'rgba(255,240,200,0)');ctx.fillStyle=lg;ctx.fillRect(d.x-d.w/2,I.h-70,d.w,70);
+  ctx.fillStyle='#e8c13a';for(let x=d.x-d.w/2;x<d.x+d.w/2;x+=12)ctx.fillRect(x,I.h-6,6,4);
+  // luci al soffitto
+  for(let x=60;x<520;x+=120)for(const y of[100,290]){const g=ctx.createRadialGradient(x,y,2,x,y,60);g.addColorStop(0,'rgba(255,250,220,.16)');g.addColorStop(1,'rgba(255,250,220,0)');ctx.fillStyle=g;ctx.fillRect(x-60,y-60,120,120);}
+  ctx.font='900 30px Rubik, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='rgba(60,120,220,.35)';ctx.fillText('P',64,120);
+  ctx.font='700 9px Rubik, sans-serif';ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillText('↓ USCITA',d.x,I.h-18);}
+function enterGarage(E){const G=GARAGE,c=player.inCar;intReturn={x:E.ox,y:E.oy,a:E.oa};INT=G;
+  if(c){const i=cars.indexOf(c);if(i>=0)cars.splice(i,1);c.x=G.door.x;c.y=G.h-34;c.a=-Math.PI/2;c.vx=0;c.vy=-60;c.lv=-1;c.br=null;player.x=c.x;player.y=c.y;}
+  else{player.x=G.spawn[0];player.y=G.spawn[1];player.a=-Math.PI/2;}
+  cam.x=player.x;cam.y=player.y;document.body.classList.add('inside','garage');sfx('door');showDistrict(G.name);}

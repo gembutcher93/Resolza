@@ -10,7 +10,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = f => readFileSync(join(ROOT, 'src', f), 'utf8');
 const VERSION = src('version.txt').trim();
 // ordine di caricamento: conta, perché i moduli usano const/let globali dei precedenti
-const MODULES = ['core.js', 'interior.js', 'shops.js', 'story.js', 'life.js'];
+const MODULES = ['core.js', 'interior.js', 'shops.js', 'story.js', 'people.js', 'life.js'];
 
 const js = "'use strict';\nlet INT=null,intReturn=null;\nconst D=" + src('data.json').trim() + ";\n" +
   MODULES.map(m => `/* ===== ${m} ===== */\n` + src(m)).join('\n');

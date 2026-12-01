@@ -68,8 +68,24 @@ console.log('scalinata del vicolo:', await pg.evaluate(() => new Promise(res => 
     if (performance.now() - t0 > 20000) { joy.mag = 0; return res('FAIL bloccato a ' + (player.x / 10).toFixed(1) + ',' + (player.y / 10).toFixed(1) + ' (tappa ' + k + ')'); }
     requestAnimationFrame(go); }; go(); })));
 await pg.screenshot({ path: join(OUT, 'map-scalinata-vicolo.png') });
+// parcheggio sotterraneo di piazza Cantareddu: una macchina entra dalla rampa, fa il giro delle corsie ed esce
+console.log('parcheggio Cantareddu:', await pg.evaluate(() => new Promise(res => { if (INT) exitInterior();
+  const E = CANT, c = makeCar((E.x - E.ux * 9) * 10, (E.y - E.uy * 9) * 10, Math.atan2(E.uy, E.ux), null, '#c0392b'); cars.push(c); player.inCar = c; document.body.classList.add('incar');
+  const steps = []; let ph = 0, k = 0, t0 = performance.now(); const W = [[60, 220], [85, 120], [200, 100], [420, 102], [470, 160], [462, 270], [380, 292], [150, 292], [75, 330], [60, 420]]; let stuckT = 0, revT = 0;
+  const steer = (tx, ty, m) => { const dx = tx - c.x, dy = ty - c.y, L = Math.hypot(dx, dy); joy.x = dx / L; joy.y = dy / L; joy.mag = m; return L; };
+  const go = () => { const el = performance.now() - t0;
+    if (el > 40000) { joy.mag = 0; return res('FAIL fermo in fase ' + ph + ' tappa ' + k + ' a ' + Math.round(c.x) + ',' + Math.round(c.y) + (INT ? ' (dentro)' : ' (fuori)')); }
+    if (ph === 0) { if (INT === GARAGE) { ph = 1; steps.push('entrata'); } else steer((E.x + E.ux * 3) * 10, (E.y + E.uy * 3) * 10, .6); }
+    else if (ph === 1) { if (!INT) { ph = 2; joy.mag = 0; steps.push('uscita'); return res((cars.includes(c) && k >= 8 ? 'ok ' : 'FAIL ') + steps.join(' → ') + ' in ' + (el / 1000).toFixed(1) + ' s'); }
+      if (revT > 0) { revT -= 1 / 60; joy.x = -Math.cos(c.a); joy.y = -Math.sin(c.a); joy.mag = .5; }
+      else if (k < W.length && steer(W[k][0], W[k][1], .32) < 36) { steps.push('giro ' + (k + 1)); k++; }
+      stuckT = Math.hypot(c.vx, c.vy) < 6 ? stuckT + 1 / 60 : 0; if (stuckT > 1) { revT = .7; stuckT = 0; } }
+    requestAnimationFrame(go); }; go(); })));
+await pg.evaluate(() => { joy.mag = 0; if (player.inCar) { player.inCar = null; document.body.classList.remove('incar'); } player.x = (CANT.x - CANT.ux * 6) * 10; player.y = (CANT.y - CANT.uy * 6) * 10; enterGarage(CANT); player.x = 300; player.y = 300; });
+await pg.waitForTimeout(1500); await pg.screenshot({ path: join(OUT, 'int-parcheggio-cantareddu.png') });
+await pg.evaluate(() => exitInterior());
 // viste della mappa: ponte, piazza, campo da calcio, parcheggio, La Centrale
-for (const [n, x, y, z] of [['ponte', 30273, 25371, 2], ['piazza-intera', 30325, 25238, .48], ['portico', 30298, 25212, 1.6], ['fontana', 30332, 25226, 2.4], ['veranda-torino', 30335, 25265.5, 1.6], ['gazebo-cardinale', 30352, 25290, 1.6], ['calcio', 30517, 25068, .5], ['parcheggio', 30532, 25807, .7], ['centrale', 30305, 25368, 1.4], ['studio', 30487, 25375, 2.2]]) {
+for (const [n, x, y, z] of [['ponte', 30273, 25371, 2], ['piazza-intera', 30325, 25238, .48], ['portico', 30298, 25212, 1.6], ['fontana', 30332, 25226, 2.4], ['veranda-torino', 30335, 25265.5, 1.6], ['gazebo-cardinale', 30352, 25290, 1.6], ['cantareddu-ingresso', 30394, 25349, 1.5], ['calcio', 30517, 25068, .5], ['parcheggio', 30532, 25807, .7], ['centrale', 30305, 25368, 1.4], ['studio', 30487, 25375, 2.2]]) {
   await pg.evaluate(([x, y, z]) => { if (INT) exitInterior(); player.x = x * 10; player.y = y * 10; updLv(player); cam.x = player.x; cam.y = player.y; cam.z = z; userZoom = z / (baseZ * 1.75); }, [x, y, z]);
   await pg.waitForTimeout(1500); await pg.screenshot({ path: join(OUT, 'map-' + n + '.png') });
 }

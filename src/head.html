@@ -224,12 +224,18 @@ body.inside #btnPause{top:calc(env(safe-area-inset-top,0px) + 10px);}
 <h3>Crea il personaggio</h3><p style="margin:-6px 0 8px;font-size:12px">Nel gioco lo vedi dall'alto, come qui sotto.</p>
 <canvas id="preview" width="300" height="300"></canvas>
 <label>Nome<input id="cname" maxlength="18" placeholder="Il tuo nome" autocomplete="off"></label>
+<div class="row"><span>Sesso</span><div class="chips" id="csex"></div></div>
 <div class="row"><span>Pelle</span><div class="sw" id="cskin"></div></div>
-<div class="row"><span>Corporatura</span><input type="range" id="cwidth" min="85" max="125"></div>
+<div class="row"><span>Corporatura</span><input type="range" id="cwidth" min="88" max="114"></div>
 <div class="row"><span>Capelli</span><div class="sw" id="chair"></div></div>
 <div class="row"><span>Taglio</span><div class="chips" id="cstyle"></div></div>
-<div class="row"><span>Maglia</span><div class="sw" id="cshirt"></div></div>
-<div class="row"><span>Pantaloni</span><div class="sw" id="cpants"></div></div>
+<div class="row"><span>Barba</span><div class="chips" id="cbeard"></div></div>
+<div class="row"><span>Occhiali</span><div class="chips" id="cglass"></div></div>
+<div class="row"><span>Piercing</span><div class="chips" id="cpierc"></div></div>
+<div class="row"><span>Sopra</span><div class="chips" id="ctop"></div></div>
+<div class="row"><span>Colore</span><div class="sw" id="cshirt"></div></div>
+<div class="row"><span>Sotto</span><div class="chips" id="cbottom"></div></div>
+<div class="row"><span>Colore</span><div class="sw" id="cpants"></div></div>
 <div class="crbtn"><button id="crandom" class="ghost">Casuale</button><button id="cstart">Inizia</button></div>
 </div></div>
 <div id="obj"></div>
@@ -245,3 +251,4 @@ body.inside #btnPause{top:calc(env(safe-area-inset-top,0px) + 10px);}
 <div id="bigwrap"><canvas id="big"></canvas><div class="bigbar"><button id="bigmis">Missione</button><button id="bigme">Dove sono</button><button id="bigclose">Chiudi</button></div><div id="biginfo"></div><div id="biglegend"></div></div>
 
 <style>img.kn{width:1.6em;height:1.6em;vertical-align:middle;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}</style>
+<style>body.inside.garage #btnCar{display:flex !important}body.inside.garage.incar #btnHand{display:flex !important}</style>

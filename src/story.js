@@ -13,33 +13,13 @@ const SKINS=['#f3d2b3','#e6b893','#cf9a6c','#b07a4f','#8a5a36','#5e3b22'];
 const HAIRCOLS=['#121010','#3b2414','#6b4325','#a8753e','#d8c08a','#8c8c8c','#7a1f1f'];
 const CLOTHES=['#1d1d1f','#f2f0ea','#b8312f','#2c5aa0','#2f7d4f','#e0a526','#6e4aa8','#5a5048'];
 const PANTS=['#24262b','#2f3d5c','#4a3f33','#6b6b6b','#1f3a2c'];
-const HAIRSTYLES=['rasato','corti','lunghi','cresta','coda'];
-const DEFAULT_LOOK={skin:1,hair:1,style:1,shirt:0,pants:0,width:1};
+// i primi cinque restano in quest'ordine per i salvataggi vecchi
+const HAIRSTYLES=['rasato','corti','lunghiLisci','cresta','coda','pelato','undercut','tirati','sfumati','ricci','afro','chignon','raccolti','lunghiMossi','caschetto','dreadlock'];
+const HS_NOME={rasato:'rasato',corti:'corti',lunghiLisci:'lunghi lisci',cresta:'cresta',coda:'coda',pelato:'pelato',undercut:'undercut',tirati:'tirati indietro',sfumati:'sfumati',ricci:'ricci',afro:'afro',chignon:'chignon',raccolti:'raccolti',lunghiMossi:'lunghi mossi',caschetto:'caschetto',dreadlock:'dreadlock'};
+const DEFAULT_LOOK={sex:'m',skin:1,hair:1,style:1,shirt:0,pants:0,top:'maglietta',width:1};
 player.look={...DEFAULT_LOOK};player.name='Amsicora';player.weapon=0;player.money=0;player.atk=0;player.atkCd=0;
 
-// disegna una persona vista dall'alto, rivolta verso +x
-function drawPerson(c,look,o){
-  o=o||{};const w=look.width||1,sw=Math.sin(o.walk||0)*3.5,atk=o.atk||0;
-  const skin=SKINS[look.skin]||look.skinHex||SKINS[1],hair=HAIRCOLS[look.hair]||look.hairHex||HAIRCOLS[0];
-  const shirt=look.shirtHex||CLOTHES[look.shirt],pants=look.pantsHex||PANTS[look.pants];
-  c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(2,3,6,9*w,0,0,6.283);c.fill();
-  c.fillStyle=pants;c.fillRect(-2+sw,-5*w,5,3.2);c.fillRect(-2-sw,2*w,5,3.2);
-  // braccio che colpisce
-  if(atk>0){const ext=Math.sin(Math.min(1,atk)*Math.PI)*9;c.fillStyle=skin;c.beginPath();c.arc(3+ext,5.5*w,2.4,0,6.283);c.fill();
-    if(o.weapon===1||o.weapon===3){c.save();c.translate(3+ext,5.5*w);c.rotate(-0.9+atk*1.6);c.translate(2.8,0);c.scale(.48,.48);paintKnife(c,o.weapon===3?'resolza':'leppa');c.restore();}
-    if(o.weapon===2){c.save();c.translate(3+ext,5.5*w);c.fillStyle='#c9ccd2';c.fillRect(0,-0.8,9,1.6);c.restore();}}
-  c.fillStyle=shirt;c.beginPath();c.ellipse(0,0,5,8.5*w,0,0,6.283);c.fill();
-  if(o.outline){c.strokeStyle='#111';c.lineWidth=1.4;c.stroke();}
-  const st=HAIRSTYLES[look.style]||'corti';
-  c.fillStyle=skin;c.beginPath();c.arc(0,0,4.3,0,6.283);c.fill();
-  c.fillStyle=hair;
-  if(st==='rasato'){c.globalAlpha=.35;c.beginPath();c.arc(-0.5,0,3.9,0,6.283);c.fill();c.globalAlpha=1;}
-  else if(st==='corti'){c.beginPath();c.arc(-0.6,0,4.2,0,6.283);c.fill();}
-  else if(st==='lunghi'){c.beginPath();c.ellipse(-2,0,5.2,4.7,0,0,6.283);c.fill();}
-  else if(st==='cresta'){c.globalAlpha=.3;c.beginPath();c.arc(-0.5,0,3.9,0,6.283);c.fill();c.globalAlpha=1;c.fillRect(-4.6,-1.3,8.2,2.6);}
-  else if(st==='coda'){c.beginPath();c.arc(-0.6,0,4.2,0,6.283);c.fill();c.beginPath();c.arc(-5.6,0,2.2,0,6.283);c.fill();}
-  if(o.bandana){c.fillStyle=o.bandana;c.fillRect(-1.5,-4.3,3,8.6);}
-}
+// drawPerson è in people.js (sprite in cache)
 
 /* ---------- UI di gioco ---------- */
 const $=id=>document.getElementById(id);
@@ -200,7 +180,7 @@ function storyDraw(vis){
     if(f.state==='dead'){ctx.fillStyle='rgba(120,10,10,.7)';for(let k=0;k<4;k++){const s=h2(f.seed|0,k);ctx.beginPath();ctx.arc((s-.5)*14,(h2(k,f.seed|0)-.5)*14,4+s*5,0,6.283);ctx.fill();}
       ctx.fillStyle=f.look.shirtHex;ctx.fillRect(-8,-5,14,10);ctx.fillStyle='#9b1c1c';ctx.beginPath();ctx.arc(9,0,4,0,6.283);ctx.fill();ctx.restore();continue;}
     if(f.hurt>0)ctx.globalAlpha=.6;
-    drawPerson(ctx,f.look,{walk:f.walk,atk:f.wind>0?0.15:f.atk,weapon:2,bandana:f.bandana});ctx.globalAlpha=1;ctx.restore();}
+    drawPerson(ctx,f.look,{walk:f.walk,atk:f.wind>0?0.15:f.atk,weapon:2,bandana:f.bandana,a:f.a});ctx.globalAlpha=1;ctx.restore();}
 }
 function storyDrawTop(){
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='700 11px Rubik, sans-serif';
@@ -313,20 +293,29 @@ $('helpclose').addEventListener('click',()=>{$('help').style.display='none';});
 $('btnMute').addEventListener('click',()=>{muted=!muted;$('btnMute').textContent=muted?'Audio: no':'Audio: sì';if(muted)droneStop();else droneStart();});
 const pv=$('preview'),pvx=pv.getContext('2d');let pvA=0;
 function swatches(id,cols,key){const el=$(id);el.innerHTML='';cols.forEach((c,i)=>{const b=document.createElement('button');b.style.background=c;b.setAttribute('aria-label',key+' '+(i+1));
-  b.className=player.look[key]===i?'on':'';b.onclick=()=>{player.look[key]=i;sfx('tick');[...el.children].forEach((x,j)=>x.className=j===i?'on':'');};el.appendChild(b);});}
-function openCreator(keepName){$('creator').style.display='flex';if(!keepName)$('cname').value=player.name==='Amsicora'?'':player.name;
+  b.className=player.look[key]===i?'on':'';b.onclick=()=>{player.look[key]=i;lookChanged(player.look);sfx('tick');[...el.children].forEach((x,j)=>x.className=j===i?'on':'');};el.appendChild(b);});}
+// gruppo di scelte: opts = [[etichetta, valore]], get/set leggono e scrivono l'aspetto
+function chips(id,opts,get,set){const el=$(id);el.innerHTML='';const mark=()=>[...el.children].forEach((x,j)=>x.className=opts[j][1]===get()?'on':'');
+  for(const [lab,v] of opts){const b=document.createElement('button');b.textContent=lab;b.onclick=()=>{set(v);lookChanged(player.look);sfx('tick');mark();};el.appendChild(b);}mark();}
+function openCreator(keepName){$('creator').style.display='flex';if(!keepName)$('cname').value=player.name==='Amsicora'?'':player.name;const L=player.look;
+  chips('csex',[['Uomo','m'],['Donna','f']],()=>L.sex||'m',v=>{L.sex=v;if(v==='f')L.beard=0;openCreator(true);});
   swatches('cskin',SKINS,'skin');swatches('chair',HAIRCOLS,'hair');swatches('cshirt',CLOTHES,'shirt');swatches('cpants',PANTS,'pants');
-  const st=$('cstyle');st.innerHTML='';HAIRSTYLES.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s;b.className=player.look.style===i?'on':'';
-    b.onclick=()=>{player.look.style=i;sfx('tick');[...st.children].forEach((x,j)=>x.className=j===i?'on':'');};st.appendChild(b);});
-  $('cwidth').value=Math.round(player.look.width*100);}
-$('cwidth').addEventListener('input',e=>{player.look.width=e.target.value/100;});
-$('crandom').addEventListener('click',()=>{const L=player.look;L.skin=(Math.random()*SKINS.length)|0;L.hair=(Math.random()*HAIRCOLS.length)|0;L.style=(Math.random()*HAIRSTYLES.length)|0;
-  L.shirt=(Math.random()*CLOTHES.length)|0;L.pants=(Math.random()*PANTS.length)|0;L.width=(88+Math.random()*34)/100;openCreator(true);});
-$('cstart').addEventListener('click',()=>{const n=$('cname').value.trim();player.name=n||'Amsicora';$('creator').style.display='none';droneStop();
+  chips('cstyle',HAIRSTYLES.map((s,i)=>[HS_NOME[s],i]),()=>L.hs?HAIRSTYLES.indexOf(L.hs):L.style,v=>{L.style=v;delete L.hs;});
+  chips('cbeard',[['No',0],['Corta','corta'],['Curata','curata']],()=>L.beard||0,v=>L.beard=v);
+  chips('cglass',[['No',0],['Sì',1]],()=>L.glasses||0,v=>L.glasses=v);
+  chips('cpierc',[['No',0],['Naso','naso'],['Setto','setto'],['Labbro','labbro']],()=>L.septum?'setto':L.lip?'labbro':L.nose?'naso':0,v=>{L.nose=v==='naso'?1:0;L.septum=v==='setto'?1:0;L.lip=v==='labbro'?1:0;});
+  chips('ctop',[['Maglietta','maglietta'],['Canotta','canotta'],['Felpa','felpa'],['Giubbotto','giubbotto'],['Cappotto','cappotto']],()=>L.top||'maglietta',v=>L.top=v);
+  chips('cbottom',[['Pantaloni',0],['Gonna','gonna']],()=>L.bottom||0,v=>L.bottom=v);
+  $('cwidth').value=Math.round((L.width||1)*100);}
+$('cwidth').addEventListener('input',e=>{player.look.width=e.target.value/100;lookChanged(player.look);});
+$('crandom').addEventListener('click',()=>{const L=player.look,r=Math.random,fem=r()<.5,ri=n=>(r()*n)|0;L.sex=fem?'f':'m';L.skin=ri(SKINS.length);L.hair=ri(HAIRCOLS.length);delete L.hs;
+  L.style=HAIRSTYLES.indexOf(pick(fem?['lunghiLisci','lunghiMossi','coda','chignon','raccolti','caschetto','ricci','afro','undercut']:['rasato','corti','cresta','pelato','undercut','tirati','sfumati','ricci','afro','dreadlock']));
+  L.beard=!fem&&r()<.4?pick(['corta','curata']):0;L.glasses=r()<.25?1:0;const pc=r();L.nose=pc<.15?1:0;L.septum=pc>.85?1:0;L.lip=0;
+  L.top=pick(['maglietta','canotta','felpa','giubbotto','cappotto']);L.bottom=fem&&r()<.4?'gonna':0;L.shirt=ri(CLOTHES.length);L.pants=ri(PANTS.length);L.width=(90+r()*22)/100;lookChanged(L);openCreator(true);});$('cstart').addEventListener('click',()=>{const n=$('cname').value.trim();player.name=n||'Amsicora';$('creator').style.display='none';droneStop();
   player.weapon=0;player.inv={};beginGame(0);});
 function drawPreview(dt){if($('creator').style.display!=='flex')return;pvA+=dt*0.8;const w=pv.width,h=pv.height;pvx.setTransform(1,0,0,1,0,0);
   const g=pvx.createRadialGradient(w/2,h/2,10,w/2,h/2,w*.6);g.addColorStop(0,'#3a3d33');g.addColorStop(1,'#1b1d17');pvx.fillStyle=g;pvx.fillRect(0,0,w,h);
-  pvx.setTransform(w/40,0,0,w/40,w/2,h/2);pvx.rotate(-Math.PI/2+Math.sin(pvA)*0.5);drawPerson(pvx,player.look,{walk:pvA*5,outline:true});}
+  const pa=-Math.PI/2+Math.sin(pvA)*0.5;pvx.setTransform(w/34,0,0,w/34,w/2,h/2);pvx.rotate(pa);drawPerson(pvx,player.look,{walk:pvA*5,a:pa});}
 
 /* ---------- avvio partita ---------- */
 function beginGame(step,pos){
