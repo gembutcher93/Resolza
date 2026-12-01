@@ -312,12 +312,7 @@ D.B.forEach((b,bi)=>{const p=dec(b,1);if(D.RF&&bi in D.RF){addTettoia(p,D.RF[bi]
 const BCS=500,BGW=Math.ceil(WX/BCS)+1,BGH=Math.ceil(WY/BCS)+1,bgrid=Array.from({length:BGW*BGH},()=>[]);
 for(const f of BLDS){const b=f.bb;for(let y=Math.max(0,Math.floor(b[1]/BCS));y<=Math.min(BGH-1,Math.floor(b[3]/BCS));y++)
   for(let x=Math.max(0,Math.floor(b[0]/BCS));x<=Math.min(BGW-1,Math.floor(b[2]/BCS));x++)bgrid[y*BGW+x].push(f);}
-// varchi: pezzi di vicolo che OSM disegna dentro un palazzo (in metri: centro, mezza lunghezza e mezza larghezza, angolo)
-const OPENINGS=[{cx:30483.2*PXM,cy:25373*PXM,hl:2.6*PXM,hw:2*PXM,ang:0}];// fondo del vicolo dello studio Podere 173
-function inOpening(x,y){for(const o of OPENINGS){const rx=x-o.cx,ry=y-o.cy,c=Math.cos(o.ang),s=Math.sin(o.ang);if(Math.abs(rx*c+ry*s)<o.hl&&Math.abs(ry*c-rx*s)<o.hw)return true;}return false;}
-function drawOpenings(){for(const o of OPENINGS){ctx.save();ctx.translate(o.cx,o.cy);ctx.rotate(o.ang);ctx.fillStyle='#c4b9a4';ctx.fillRect(-o.hl,-o.hw,2*o.hl,2*o.hw);
-  ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(-o.hl,-o.hw,2*o.hl,5);ctx.fillRect(-o.hl,-o.hw,4,2*o.hw);ctx.restore();}}
-function solidAt(x,y){if(!(x>20&&y>20&&x<WX-20&&y<WY-20))return true;if(inOpening(x,y))return false;
+function solidAt(x,y){if(!(x>20&&y>20&&x<WX-20&&y<WY-20))return true;
   const c=bgrid[Math.floor(y/BCS)*BGW+Math.floor(x/BCS)];
   for(const f of c){const b=f.bb;if(x<b[0]||x>b[2]||y<b[1]||y>b[3])continue;if(pip(f.p,x,y))return true;}return false;}
 const agrid=Array.from({length:BGW*BGH},()=>[]);
@@ -966,7 +961,7 @@ function render(){
       const rl=Math.max(0,f.hl-f.hw);ctx.strokeStyle='rgba(70,30,18,.75)';ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(-rl,0);ctx.lineTo(rl,0);
       ctx.moveTo(-rl,0);ctx.lineTo(-f.hl,-f.hw);ctx.moveTo(-rl,0);ctx.lineTo(-f.hl,f.hw);ctx.moveTo(rl,0);ctx.lineTo(f.hl,-f.hw);ctx.moveTo(rl,0);ctx.lineTo(f.hl,f.hw);ctx.stroke();ctx.restore();}
     ctx.lineWidth=3;ctx.strokeStyle='rgba(50,22,12,.6)';ctx.stroke(f.P);}
-  drawOpenings();
+
   for(const t of TE)drawTettoia(t);
   drawAnimals(vis);
   drawCanopy(cells,vis);
@@ -1671,8 +1666,8 @@ function phoneCall(who,onAnswer){callOpen=true;callEl.style.display='flex';$('ca
 /* ---------- luoghi della missione ---------- */
 function freeSpotNear(x,y,r0){if(freeCircle(x,y,10))return{x,y};
   for(let r=20;r<600;r+=15)for(let a=0;a<6.283;a+=0.35){const px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;if(freeCircle(px,py,10))return{x:px,y:py};}return{x,y};}
-const STUDIO_DOOR={x:30480.6*PXM,y:25373*PXM};// porta: muro ovest in fondo al braccio sinistro del vicolo
-const STUDIO=freeSpotNear(STUDIO_DOOR.x+12,STUDIO_DOOR.y);
+const STUDIO_DOOR={x:30483*PXM,y:25373*PXM,a:0.217};// portone doppio sulla parete del palazzo dove finisce il vicolo (a = normale verso il vicolo)
+const STUDIO=freeSpotNear(STUDIO_DOOR.x+14,STUDIO_DOOR.y+3);
 const STATION={x:49289*U,y:45237*U};
 const STATION_YARD=freeSpotNear(49340*U,45300*U);
 LBL.push({t:'Stazione di Ozieri-Chilivani',x:STATION.x,y:STATION.y-40});
@@ -1786,9 +1781,12 @@ function storyDraw(vis){
 }
 function storyDrawTop(){
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='700 11px Rubik, sans-serif';
-  if(Math.hypot(STUDIO.x-player.x,STUDIO.y-player.y)<1400){// porta sul muro ovest in fondo al vicolo
-    const p=0.6+0.4*Math.sin(time*3),dx=STUDIO_DOOR.x,dy=STUDIO_DOOR.y;ctx.fillStyle=`rgba(242,182,50,${0.18*p})`;ctx.beginPath();ctx.arc(dx+8,dy,20,0,6.283);ctx.fill();
-    ctx.fillStyle='#3a2a20';ctx.fillRect(dx-3,dy-9,7,18);ctx.strokeStyle=`rgba(242,182,50,${0.5+0.5*p})`;ctx.lineWidth=1.5;ctx.strokeRect(dx-3,dy-9,7,18);}
+  if(Math.hypot(STUDIO.x-player.x,STUDIO.y-player.y)<1400){// portone doppio a due ante, attaccato alla parete in fondo al vicolo
+    const p=0.6+0.4*Math.sin(time*3);ctx.save();ctx.translate(STUDIO_DOOR.x,STUDIO_DOOR.y);ctx.rotate(STUDIO_DOOR.a);
+    ctx.fillStyle=`rgba(242,182,50,${0.16*p})`;ctx.beginPath();ctx.arc(8,0,22,-1.4,1.4);ctx.fill();
+    ctx.fillStyle='#d8cdb8';ctx.fillRect(-1,-15,4,30);ctx.fillStyle='#2e1f16';ctx.fillRect(-1,-13,4,26);
+    for(const s of[-1,1]){ctx.fillStyle='#5a3a24';ctx.fillRect(0,s>0?.5:-12.5,3,12);ctx.fillStyle='rgba(255,230,190,.18)';ctx.fillRect(0,s>0?.5:-12.5,1,12);ctx.fillStyle='#e8c46a';ctx.fillRect(2.6,s*2-.6,1.4,1.2);}
+    ctx.strokeStyle=`rgba(242,182,50,${0.5+0.5*p})`;ctx.lineWidth=1.2;ctx.strokeRect(-1,-13,4,26);ctx.restore();}
   if(Math.hypot(STUDIO.x-player.x,STUDIO.y-player.y)<700){ctx.font='800 9px Rubik, sans-serif';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText('PODERE 173 TATTOO',STUDIO.x,STUDIO.y-14);
     ctx.fillStyle='#ff5ea8';ctx.fillText('PODERE 173 TATTOO',STUDIO.x,STUDIO.y-14);ctx.font='700 11px Rubik, sans-serif';}
   for(const f of foes){if(f.state==='dead')continue;const w=22;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(f.x-w/2-1,f.y-19,w+2,5);ctx.fillStyle='#ff4a3d';ctx.fillRect(f.x-w/2,f.y-18,w*Math.max(0,f.hp/f.max),3);}

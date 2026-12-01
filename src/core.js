@@ -58,12 +58,7 @@ D.B.forEach((b,bi)=>{const p=dec(b,1);if(D.RF&&bi in D.RF){addTettoia(p,D.RF[bi]
 const BCS=500,BGW=Math.ceil(WX/BCS)+1,BGH=Math.ceil(WY/BCS)+1,bgrid=Array.from({length:BGW*BGH},()=>[]);
 for(const f of BLDS){const b=f.bb;for(let y=Math.max(0,Math.floor(b[1]/BCS));y<=Math.min(BGH-1,Math.floor(b[3]/BCS));y++)
   for(let x=Math.max(0,Math.floor(b[0]/BCS));x<=Math.min(BGW-1,Math.floor(b[2]/BCS));x++)bgrid[y*BGW+x].push(f);}
-// varchi: pezzi di vicolo che OSM disegna dentro un palazzo (in metri: centro, mezza lunghezza e mezza larghezza, angolo)
-const OPENINGS=[{cx:30483.2*PXM,cy:25373*PXM,hl:2.6*PXM,hw:2*PXM,ang:0}];// fondo del vicolo dello studio Podere 173
-function inOpening(x,y){for(const o of OPENINGS){const rx=x-o.cx,ry=y-o.cy,c=Math.cos(o.ang),s=Math.sin(o.ang);if(Math.abs(rx*c+ry*s)<o.hl&&Math.abs(ry*c-rx*s)<o.hw)return true;}return false;}
-function drawOpenings(){for(const o of OPENINGS){ctx.save();ctx.translate(o.cx,o.cy);ctx.rotate(o.ang);ctx.fillStyle='#c4b9a4';ctx.fillRect(-o.hl,-o.hw,2*o.hl,2*o.hw);
-  ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(-o.hl,-o.hw,2*o.hl,5);ctx.fillRect(-o.hl,-o.hw,4,2*o.hw);ctx.restore();}}
-function solidAt(x,y){if(!(x>20&&y>20&&x<WX-20&&y<WY-20))return true;if(inOpening(x,y))return false;
+function solidAt(x,y){if(!(x>20&&y>20&&x<WX-20&&y<WY-20))return true;
   const c=bgrid[Math.floor(y/BCS)*BGW+Math.floor(x/BCS)];
   for(const f of c){const b=f.bb;if(x<b[0]||x>b[2]||y<b[1]||y>b[3])continue;if(pip(f.p,x,y))return true;}return false;}
 const agrid=Array.from({length:BGW*BGH},()=>[]);
@@ -712,7 +707,7 @@ function render(){
       const rl=Math.max(0,f.hl-f.hw);ctx.strokeStyle='rgba(70,30,18,.75)';ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(-rl,0);ctx.lineTo(rl,0);
       ctx.moveTo(-rl,0);ctx.lineTo(-f.hl,-f.hw);ctx.moveTo(-rl,0);ctx.lineTo(-f.hl,f.hw);ctx.moveTo(rl,0);ctx.lineTo(f.hl,-f.hw);ctx.moveTo(rl,0);ctx.lineTo(f.hl,f.hw);ctx.stroke();ctx.restore();}
     ctx.lineWidth=3;ctx.strokeStyle='rgba(50,22,12,.6)';ctx.stroke(f.P);}
-  drawOpenings();
+
   for(const t of TE)drawTettoia(t);
   drawAnimals(vis);
   drawCanopy(cells,vis);
