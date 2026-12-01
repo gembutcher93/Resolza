@@ -2,7 +2,8 @@
    RESOLZA – zaino, ruota delle armi, HUD compatto, gente che reagisce
    ===================================================================== */
 const ITEMS={
-  leppa:{n:'Leppa',ic:'🔪',d:'Il coltello sardo di Gem. Equipaggiala dalla ruota delle armi.'},
+  leppa:{n:'Leppa',ic:KNIFE_IC.leppa,d:'Il coltello sardo di Gem, a lama fissa. Equipaggiala dalla ruota delle armi.'},
+  resolza:{n:'Resolza',ic:KNIFE_IC.resolza,d:'Pattadese a serramanico, manico in corno. Equipaggiala dalla ruota delle armi.'},
   revolver:{n:'Revolver Broccu',ic:'🔫',d:'Vecchio revolver di famiglia.'},
   pacco:{n:'Pacco',ic:'📦',d:'Da consegnare. Non aprirlo.'},
   pizze:{n:'Pizze calde',ic:'🍕',d:'Per una consegna. Sbrigati.'},
@@ -37,11 +38,11 @@ bagBtn.addEventListener('click',e=>{e.preventDefault();bagOpen();});$('bagclose'
 bagEl.addEventListener('click',e=>{if(e.target===bagEl)bagClose();});
 /* ---------- ruota delle armi ---------- */
 const wheelEl=$('wheel'),wpnBtn=$('btnWpn');
-function owned(i){return i===0||(i===1&&hasItem('leppa'))||(i===2&&hasItem('revolver'));}
+function owned(i){return i===0||(i===1&&hasItem('leppa'))||(i===2&&hasItem('revolver'))||(i===3&&hasItem('resolza'));}
 function setWeapon(i){if(!owned(i)){banner(WEAPONS[i].n,i===2?'Non ce l\'hai ancora':'Non ce l\'hai',1300);sfx('hurt');return false;}player.weapon=i;sfx('tick');wpnRefresh();return true;}
-function wpnRefresh(){if(!owned(player.weapon))player.weapon=0;const ic=WEAPONS[player.weapon].ic,t=(carrying?'📦 Pacco · ':'')+WEAPONS[player.weapon].n;if(wpnBtn.textContent!==ic)wpnBtn.textContent=ic;if(wpnEl.textContent!==t)wpnEl.textContent=t;}
+let wpnIc='';function wpnRefresh(){if(!owned(player.weapon))player.weapon=0;const ic=WEAPONS[player.weapon].ic,t=(carrying?'📦 Pacco · ':'')+WEAPONS[player.weapon].n;if(wpnIc!==ic){wpnIc=ic;wpnBtn.innerHTML=ic;}if(wpnEl.textContent!==t)wpnEl.textContent=t;}
 function wheelOpen(){if(!started||dlgOpen||player.inCar)return;const r=wpnBtn.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,R=92;
-  wheelEl.innerHTML=WEAPONS.map((w,i)=>{const a=Math.PI+(i-1)*0.72-0.35,x=Math.min(innerWidth-44,cx+Math.cos(a)*R),y=cy+Math.sin(a)*R;
+  wheelEl.innerHTML=WEAPONS.map((w,i)=>{const a=Math.PI+(i-1)*0.62-0.5,x=Math.min(innerWidth-44,cx+Math.cos(a)*R),y=cy+Math.sin(a)*R;
     return`<div class="opt${i===player.weapon?' on':''}${owned(i)?'':' lock'}" data-i="${i}" style="left:${x}px;top:${y}px"><b>${owned(i)?w.ic:'🔒'}</b>${w.n.split(' ')[0]}</div>`;}).join('');
   wheelEl.classList.add('show');paused=true;
   wheelEl.querySelectorAll('.opt').forEach(o=>o.addEventListener('pointerup',e=>{e.stopPropagation();if(setWeapon(+o.dataset.i))wheelClose();}));}
@@ -49,9 +50,9 @@ function wheelClose(){wheelEl.classList.remove('show');paused=false;}
 wpnBtn.addEventListener('pointerdown',e=>{e.preventDefault();wheelEl.classList.contains('show')?wheelClose():wheelOpen();});
 wheelEl.addEventListener('pointerdown',e=>{if(e.target===wheelEl)wheelClose();});
 addEventListener('keydown',e=>{if(!started||dlgOpen)return;
-  if(e.code==='KeyQ'){let i=player.weapon;for(let k=0;k<3;k++){i=(i+1)%3;if(owned(i))break;}setWeapon(i);}
+  if(e.code==='KeyQ'){let i=player.weapon;for(let k=0;k<WEAPONS.length;k++){i=(i+1)%WEAPONS.length;if(owned(i))break;}setWeapon(i);}
   if(e.code==='KeyB'){bagEl.classList.contains('show')?bagClose():bagOpen();}
-  if(e.code==='Digit1')setWeapon(0);if(e.code==='Digit2')setWeapon(1);if(e.code==='Digit3')setWeapon(2);});
+  if(e.code==='Digit1')setWeapon(0);if(e.code==='Digit2')setWeapon(1);if(e.code==='Digit3')setWeapon(2);if(e.code==='Digit4')setWeapon(3);});
 /* ---------- HUD: info e obiettivo comprimibile ---------- */
 const tlEl=$('topleft');tlEl.addEventListener('click',()=>{tlEl.classList.toggle('open');sfx('tick');});
 let mainObj='',objMin=false,objTimer=null,lastObjKey='';

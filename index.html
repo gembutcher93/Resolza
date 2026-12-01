@@ -247,6 +247,7 @@ body.inside #btnPause{top:calc(env(safe-area-inset-top,0px) + 10px);}
 <div class="overlay" id="msg"><span id="msgtext"></span></div>
 <div id="bigwrap"><canvas id="big"></canvas><div class="bigbar"><button id="bigmis">Missione</button><button id="bigme">Dove sono</button><button id="bigclose">Chiudi</button></div><div id="biginfo"></div><div id="biglegend"></div></div>
 
+<style>img.kn{width:1.6em;height:1.6em;vertical-align:middle;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}</style>
 <script>
 'use strict';
 let INT=null,intReturn=null;
@@ -1182,7 +1183,7 @@ const IK=0.388,IP=(x,y)=>[(x-178)*IK,(y-275)*IK],IR=(x0,y0,x1,y1)=>{const a=IP(x
 // le quattro persone dello studio (persone vere: solo ruoli positivi). Gem in alto a sinistra, Vicky a destra, Luca in basso a sinistra, Aldo alla reception.
 const STAFF_LOOK={
   gem:{sex:'m',hs:'tirati',style:3,skin:1,hairHex:'#141212',beard:'corta',glasses:1,septum:1,plugs:1,tattoo:'mani',shirtHex:'#141414',top:'maglietta',pantsHex:'#4b5a3a',width:1.1},
-  luca:{sex:'m',hs:'sfumati',style:1,skin:1,hairHex:'#2a1d14',beard:'curata',tattoo:'blackwork',shirtHex:'#161616',print:'#c0392b',top:'maglietta',pantsHex:'#24262b',gloves:'#141418',width:1.08},
+  luca:{sex:'m',hs:'sfumati',style:1,skin:1,hairHex:'#2a1d14',beard:'curata',tattoo:'blackwork',shirtHex:'#161616',print:'#c0392b',top:'maglietta',pantsHex:'#24262b',workGloves:'#141418',width:1.08},
   vicky:{sex:'f',hs:'lunghiLisci',style:2,skin:0,hairHex:'#0e0c0c',lip:1,nose:1,rings:1,forehead:1,shirtHex:'#121212',top:'maglietta',pantsHex:'#141414',width:.86},
   aldo:{sex:'m',hs:'pelato',style:0,skin:1,hairHex:'#d9b99a',shirtHex:'#2b2b30',top:'maglietta',pantsHex:'#2f3d5c',width:1.1}};
 const GEM={x:0,y:0,a:0,walk:0,look:STAFF_LOOK.gem,name:'Gem',id:'gem',home:'G'};
@@ -1746,8 +1747,7 @@ function drawPerson(c,look,o){
   c.fillStyle=pants;c.fillRect(-2+sw,-5*w,5,3.2);c.fillRect(-2-sw,2*w,5,3.2);
   // braccio che colpisce
   if(atk>0){const ext=Math.sin(Math.min(1,atk)*Math.PI)*9;c.fillStyle=skin;c.beginPath();c.arc(3+ext,5.5*w,2.4,0,6.283);c.fill();
-    if(o.weapon===1){c.save();c.translate(3+ext,5.5*w);c.rotate(-0.9+atk*1.6);c.fillStyle='#5b3a1e';c.fillRect(-1,-1.5,5,3);c.fillStyle='#d9dde3';
-      c.beginPath();c.moveTo(4,-1.6);c.lineTo(15,-0.6);c.lineTo(4,1.6);c.closePath();c.fill();c.restore();}
+    if(o.weapon===1||o.weapon===3){c.save();c.translate(3+ext,5.5*w);c.rotate(-0.9+atk*1.6);c.translate(2.2,0);paintKnife(c,o.weapon===3?'resolza':'leppa');c.restore();}
     if(o.weapon===2){c.save();c.translate(3+ext,5.5*w);c.fillStyle='#c9ccd2';c.fillRect(0,-0.8,9,1.6);c.restore();}}
   c.fillStyle=shirt;c.beginPath();c.ellipse(0,0,5,8.5*w,0,0,6.283);c.fill();
   if(o.outline){c.strokeStyle='#111';c.lineWidth=1.4;c.stroke();}
@@ -1800,7 +1800,29 @@ function makeFoe(x,y){return{x,y,a:0,walk:0,hp:60,max:60,state:'idle',cd:1+Math.
   look:{skin:(Math.random()*4)|0,hair:0,style:Math.random()<.5?0:1,width:1.1+Math.random()*.15,shirtHex:pick(['#2a2a2a','#3a2f2a','#20283a']),pants:0},bandana:'#9b1c1c'};}
 
 /* ---------- combattimento ---------- */
-const WEAPONS=[{n:'Pugni',ic:'✊',dmg:12,range:24,cd:0.38},{n:'Leppa',ic:'🔪',dmg:30,range:30,cd:0.5},{n:'Revolver Broccu',ic:'🔫',dmg:60,range:260,cd:0.7}];
+/* ---------- coltelli sardi: leppa (lama fissa) e resolza (pattadese a serramanico) ----------
+   Lama a foglia lungo +x dalla ghiera (origine): dorso quasi dritto che scende dolce alla punta, filo con la pancia curva.
+   Ghiera di metallo lucido, manico in corno chiaro e scuro, un po' curvo, che si allarga in fondo con un ricciolo. */
+function paintKnife(c,kind){const L=kind==='resolza'?8.6:11,H=kind==='resolza'?7.6:7,O='rgba(25,18,12,.9)';c.lineJoin='round';
+  // manico in corno
+  c.beginPath();c.moveTo(-1.6,-1.3);c.quadraticCurveTo(-H*.6,-1.55,-H-1,-.75);c.quadraticCurveTo(-H-2.5,.1,-H-1.9,1.5);c.quadraticCurveTo(-H-1.1,2.1,-H-.4,1.35);
+  c.quadraticCurveTo(-H*.55,1.7,-1.6,1.3);c.closePath();
+  const hg=c.createLinearGradient(-H-2,0,-1.6,0);hg.addColorStop(0,'#3a2d22');hg.addColorStop(.25,'#cdb88c');hg.addColorStop(.45,'#5b4634');hg.addColorStop(.7,'#dcc89c');hg.addColorStop(1,'#6e5640');
+  c.fillStyle=hg;c.fill();c.strokeStyle=O;c.lineWidth=.35;c.stroke();
+  c.strokeStyle='rgba(40,28,18,.35)';c.lineWidth=.22;c.beginPath();c.moveTo(-2.4,-.5);c.quadraticCurveTo(-H*.6,-.2,-H,.4);c.moveTo(-3,.6);c.quadraticCurveTo(-H*.6,.9,-H-.6,1);c.stroke();
+  if(kind==='resolza'){c.fillStyle='#e9edf0';for(const x of[-3.4,-H+.2]){c.beginPath();c.arc(x,0,.38,0,6.283);c.fill();}}
+  // ghiera
+  const gg=c.createLinearGradient(0,-1.6,0,1.6);gg.addColorStop(0,'#f7f9fb');gg.addColorStop(.5,'#9aa3ad');gg.addColorStop(1,'#e2e7ec');
+  c.fillStyle=gg;c.beginPath();c.moveTo(-1.8,-1.45);c.lineTo(0,-1.3);c.lineTo(0,1.3);c.lineTo(-1.8,1.45);c.closePath();c.fill();c.strokeStyle=O;c.lineWidth=.3;c.stroke();
+  c.strokeStyle='rgba(60,60,70,.45)';c.lineWidth=.15;c.beginPath();c.moveTo(-1.2,-1.2);c.lineTo(-1.2,1.2);c.moveTo(-.6,-1.2);c.lineTo(-.6,1.2);c.stroke();
+  if(kind==='resolza'){c.fillStyle='#5d646c';c.beginPath();c.arc(-.9,.15,.4,0,6.283);c.fill();}
+  // lama a foglia
+  c.beginPath();c.moveTo(0,-1.05);c.lineTo(L*.55,-1.12);c.quadraticCurveTo(L*.9,-1,L,-.05);c.quadraticCurveTo(L*.78,1.95,L*.35,1.55);c.quadraticCurveTo(L*.12,1.3,0,1.05);c.closePath();
+  const bg=c.createLinearGradient(0,-1.2,0,1.7);bg.addColorStop(0,'#f4f6f8');bg.addColorStop(.55,'#c4cad1');bg.addColorStop(1,'#8f98a2');c.fillStyle=bg;c.fill();c.strokeStyle=O;c.lineWidth=.3;c.stroke();
+  c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=.22;c.beginPath();c.moveTo(.4,.75);c.quadraticCurveTo(L*.35,1.2,L*.8,.45);c.stroke();}
+// fine paintKnife
+const KNIFE_IC={};for(const k of['leppa','resolza']){const cv=document.createElement('canvas');cv.width=cv.height=96;const g=cv.getContext('2d');
+  g.translate(48,50);g.rotate(-Math.PI/4);g.scale(4.2,4.2);g.translate(k==='leppa'?-1.6:-.4,0);paintKnife(g,k);KNIFE_IC[k]='<img class="kn" alt="" src="'+cv.toDataURL()+'">';}const WEAPONS=[{n:'Pugni',ic:'✊',dmg:12,range:24,cd:0.38},{n:'Leppa',ic:KNIFE_IC.leppa,dmg:30,range:30,cd:0.5},{n:'Revolver Broccu',ic:'🔫',dmg:60,range:260,cd:0.7},{n:'Resolza',ic:KNIFE_IC.resolza,dmg:26,range:28,cd:0.42}];
 function attack(){
   if(paused||dlgOpen||callOpen||player.inCar||player.atkCd>0||!started)return;
   const W_=WEAPONS[player.weapon];player.atkCd=W_.cd;player.atk=0.001;sfx(player.weapon?'slash':'swing');
@@ -2060,7 +2082,8 @@ cv.addEventListener('wheel',e=>{e.preventDefault();setZoom(userZoom*Math.exp(-e.
    RESOLZA – zaino, ruota delle armi, HUD compatto, gente che reagisce
    ===================================================================== */
 const ITEMS={
-  leppa:{n:'Leppa',ic:'🔪',d:'Il coltello sardo di Gem. Equipaggiala dalla ruota delle armi.'},
+  leppa:{n:'Leppa',ic:KNIFE_IC.leppa,d:'Il coltello sardo di Gem, a lama fissa. Equipaggiala dalla ruota delle armi.'},
+  resolza:{n:'Resolza',ic:KNIFE_IC.resolza,d:'Pattadese a serramanico, manico in corno. Equipaggiala dalla ruota delle armi.'},
   revolver:{n:'Revolver Broccu',ic:'🔫',d:'Vecchio revolver di famiglia.'},
   pacco:{n:'Pacco',ic:'📦',d:'Da consegnare. Non aprirlo.'},
   pizze:{n:'Pizze calde',ic:'🍕',d:'Per una consegna. Sbrigati.'},
@@ -2095,11 +2118,11 @@ bagBtn.addEventListener('click',e=>{e.preventDefault();bagOpen();});$('bagclose'
 bagEl.addEventListener('click',e=>{if(e.target===bagEl)bagClose();});
 /* ---------- ruota delle armi ---------- */
 const wheelEl=$('wheel'),wpnBtn=$('btnWpn');
-function owned(i){return i===0||(i===1&&hasItem('leppa'))||(i===2&&hasItem('revolver'));}
+function owned(i){return i===0||(i===1&&hasItem('leppa'))||(i===2&&hasItem('revolver'))||(i===3&&hasItem('resolza'));}
 function setWeapon(i){if(!owned(i)){banner(WEAPONS[i].n,i===2?'Non ce l\'hai ancora':'Non ce l\'hai',1300);sfx('hurt');return false;}player.weapon=i;sfx('tick');wpnRefresh();return true;}
-function wpnRefresh(){if(!owned(player.weapon))player.weapon=0;const ic=WEAPONS[player.weapon].ic,t=(carrying?'📦 Pacco · ':'')+WEAPONS[player.weapon].n;if(wpnBtn.textContent!==ic)wpnBtn.textContent=ic;if(wpnEl.textContent!==t)wpnEl.textContent=t;}
+let wpnIc='';function wpnRefresh(){if(!owned(player.weapon))player.weapon=0;const ic=WEAPONS[player.weapon].ic,t=(carrying?'📦 Pacco · ':'')+WEAPONS[player.weapon].n;if(wpnIc!==ic){wpnIc=ic;wpnBtn.innerHTML=ic;}if(wpnEl.textContent!==t)wpnEl.textContent=t;}
 function wheelOpen(){if(!started||dlgOpen||player.inCar)return;const r=wpnBtn.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,R=92;
-  wheelEl.innerHTML=WEAPONS.map((w,i)=>{const a=Math.PI+(i-1)*0.72-0.35,x=Math.min(innerWidth-44,cx+Math.cos(a)*R),y=cy+Math.sin(a)*R;
+  wheelEl.innerHTML=WEAPONS.map((w,i)=>{const a=Math.PI+(i-1)*0.62-0.5,x=Math.min(innerWidth-44,cx+Math.cos(a)*R),y=cy+Math.sin(a)*R;
     return`<div class="opt${i===player.weapon?' on':''}${owned(i)?'':' lock'}" data-i="${i}" style="left:${x}px;top:${y}px"><b>${owned(i)?w.ic:'🔒'}</b>${w.n.split(' ')[0]}</div>`;}).join('');
   wheelEl.classList.add('show');paused=true;
   wheelEl.querySelectorAll('.opt').forEach(o=>o.addEventListener('pointerup',e=>{e.stopPropagation();if(setWeapon(+o.dataset.i))wheelClose();}));}
@@ -2107,9 +2130,9 @@ function wheelClose(){wheelEl.classList.remove('show');paused=false;}
 wpnBtn.addEventListener('pointerdown',e=>{e.preventDefault();wheelEl.classList.contains('show')?wheelClose():wheelOpen();});
 wheelEl.addEventListener('pointerdown',e=>{if(e.target===wheelEl)wheelClose();});
 addEventListener('keydown',e=>{if(!started||dlgOpen)return;
-  if(e.code==='KeyQ'){let i=player.weapon;for(let k=0;k<3;k++){i=(i+1)%3;if(owned(i))break;}setWeapon(i);}
+  if(e.code==='KeyQ'){let i=player.weapon;for(let k=0;k<WEAPONS.length;k++){i=(i+1)%WEAPONS.length;if(owned(i))break;}setWeapon(i);}
   if(e.code==='KeyB'){bagEl.classList.contains('show')?bagClose():bagOpen();}
-  if(e.code==='Digit1')setWeapon(0);if(e.code==='Digit2')setWeapon(1);if(e.code==='Digit3')setWeapon(2);});
+  if(e.code==='Digit1')setWeapon(0);if(e.code==='Digit2')setWeapon(1);if(e.code==='Digit3')setWeapon(2);if(e.code==='Digit4')setWeapon(3);});
 /* ---------- HUD: info e obiettivo comprimibile ---------- */
 const tlEl=$('topleft');tlEl.addEventListener('click',()=>{tlEl.classList.toggle('open');sfx('tick');});
 let mainObj='',objMin=false,objTimer=null,lastObjKey='';

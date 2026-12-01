@@ -7,7 +7,7 @@ const IK=0.388,IP=(x,y)=>[(x-178)*IK,(y-275)*IK],IR=(x0,y0,x1,y1)=>{const a=IP(x
 // le quattro persone dello studio (persone vere: solo ruoli positivi). Gem in alto a sinistra, Vicky a destra, Luca in basso a sinistra, Aldo alla reception.
 const STAFF_LOOK={
   gem:{sex:'m',hs:'tirati',style:3,skin:1,hairHex:'#141212',beard:'corta',glasses:1,septum:1,plugs:1,tattoo:'mani',shirtHex:'#141414',top:'maglietta',pantsHex:'#4b5a3a',width:1.1},
-  luca:{sex:'m',hs:'sfumati',style:1,skin:1,hairHex:'#2a1d14',beard:'curata',tattoo:'blackwork',shirtHex:'#161616',print:'#c0392b',top:'maglietta',pantsHex:'#24262b',gloves:'#141418',width:1.08},
+  luca:{sex:'m',hs:'sfumati',style:1,skin:1,hairHex:'#2a1d14',beard:'curata',tattoo:'blackwork',shirtHex:'#161616',print:'#c0392b',top:'maglietta',pantsHex:'#24262b',workGloves:'#141418',width:1.08},
   vicky:{sex:'f',hs:'lunghiLisci',style:2,skin:0,hairHex:'#0e0c0c',lip:1,nose:1,rings:1,forehead:1,shirtHex:'#121212',top:'maglietta',pantsHex:'#141414',width:.86},
   aldo:{sex:'m',hs:'pelato',style:0,skin:1,hairHex:'#d9b99a',shirtHex:'#2b2b30',top:'maglietta',pantsHex:'#2f3d5c',width:1.1}};
 const GEM={x:0,y:0,a:0,walk:0,look:STAFF_LOOK.gem,name:'Gem',id:'gem',home:'G'};

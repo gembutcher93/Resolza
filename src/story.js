@@ -26,8 +26,7 @@ function drawPerson(c,look,o){
   c.fillStyle=pants;c.fillRect(-2+sw,-5*w,5,3.2);c.fillRect(-2-sw,2*w,5,3.2);
   // braccio che colpisce
   if(atk>0){const ext=Math.sin(Math.min(1,atk)*Math.PI)*9;c.fillStyle=skin;c.beginPath();c.arc(3+ext,5.5*w,2.4,0,6.283);c.fill();
-    if(o.weapon===1){c.save();c.translate(3+ext,5.5*w);c.rotate(-0.9+atk*1.6);c.fillStyle='#5b3a1e';c.fillRect(-1,-1.5,5,3);c.fillStyle='#d9dde3';
-      c.beginPath();c.moveTo(4,-1.6);c.lineTo(15,-0.6);c.lineTo(4,1.6);c.closePath();c.fill();c.restore();}
+    if(o.weapon===1||o.weapon===3){c.save();c.translate(3+ext,5.5*w);c.rotate(-0.9+atk*1.6);c.translate(2.2,0);paintKnife(c,o.weapon===3?'resolza':'leppa');c.restore();}
     if(o.weapon===2){c.save();c.translate(3+ext,5.5*w);c.fillStyle='#c9ccd2';c.fillRect(0,-0.8,9,1.6);c.restore();}}
   c.fillStyle=shirt;c.beginPath();c.ellipse(0,0,5,8.5*w,0,0,6.283);c.fill();
   if(o.outline){c.strokeStyle='#111';c.lineWidth=1.4;c.stroke();}
@@ -80,7 +79,29 @@ function makeFoe(x,y){return{x,y,a:0,walk:0,hp:60,max:60,state:'idle',cd:1+Math.
   look:{skin:(Math.random()*4)|0,hair:0,style:Math.random()<.5?0:1,width:1.1+Math.random()*.15,shirtHex:pick(['#2a2a2a','#3a2f2a','#20283a']),pants:0},bandana:'#9b1c1c'};}
 
 /* ---------- combattimento ---------- */
-const WEAPONS=[{n:'Pugni',ic:'✊',dmg:12,range:24,cd:0.38},{n:'Leppa',ic:'🔪',dmg:30,range:30,cd:0.5},{n:'Revolver Broccu',ic:'🔫',dmg:60,range:260,cd:0.7}];
+/* ---------- coltelli sardi: leppa (lama fissa) e resolza (pattadese a serramanico) ----------
+   Lama a foglia lungo +x dalla ghiera (origine): dorso quasi dritto che scende dolce alla punta, filo con la pancia curva.
+   Ghiera di metallo lucido, manico in corno chiaro e scuro, un po' curvo, che si allarga in fondo con un ricciolo. */
+function paintKnife(c,kind){const L=kind==='resolza'?8.6:11,H=kind==='resolza'?7.6:7,O='rgba(25,18,12,.9)';c.lineJoin='round';
+  // manico in corno
+  c.beginPath();c.moveTo(-1.6,-1.3);c.quadraticCurveTo(-H*.6,-1.55,-H-1,-.75);c.quadraticCurveTo(-H-2.5,.1,-H-1.9,1.5);c.quadraticCurveTo(-H-1.1,2.1,-H-.4,1.35);
+  c.quadraticCurveTo(-H*.55,1.7,-1.6,1.3);c.closePath();
+  const hg=c.createLinearGradient(-H-2,0,-1.6,0);hg.addColorStop(0,'#3a2d22');hg.addColorStop(.25,'#cdb88c');hg.addColorStop(.45,'#5b4634');hg.addColorStop(.7,'#dcc89c');hg.addColorStop(1,'#6e5640');
+  c.fillStyle=hg;c.fill();c.strokeStyle=O;c.lineWidth=.35;c.stroke();
+  c.strokeStyle='rgba(40,28,18,.35)';c.lineWidth=.22;c.beginPath();c.moveTo(-2.4,-.5);c.quadraticCurveTo(-H*.6,-.2,-H,.4);c.moveTo(-3,.6);c.quadraticCurveTo(-H*.6,.9,-H-.6,1);c.stroke();
+  if(kind==='resolza'){c.fillStyle='#e9edf0';for(const x of[-3.4,-H+.2]){c.beginPath();c.arc(x,0,.38,0,6.283);c.fill();}}
+  // ghiera
+  const gg=c.createLinearGradient(0,-1.6,0,1.6);gg.addColorStop(0,'#f7f9fb');gg.addColorStop(.5,'#9aa3ad');gg.addColorStop(1,'#e2e7ec');
+  c.fillStyle=gg;c.beginPath();c.moveTo(-1.8,-1.45);c.lineTo(0,-1.3);c.lineTo(0,1.3);c.lineTo(-1.8,1.45);c.closePath();c.fill();c.strokeStyle=O;c.lineWidth=.3;c.stroke();
+  c.strokeStyle='rgba(60,60,70,.45)';c.lineWidth=.15;c.beginPath();c.moveTo(-1.2,-1.2);c.lineTo(-1.2,1.2);c.moveTo(-.6,-1.2);c.lineTo(-.6,1.2);c.stroke();
+  if(kind==='resolza'){c.fillStyle='#5d646c';c.beginPath();c.arc(-.9,.15,.4,0,6.283);c.fill();}
+  // lama a foglia
+  c.beginPath();c.moveTo(0,-1.05);c.lineTo(L*.55,-1.12);c.quadraticCurveTo(L*.9,-1,L,-.05);c.quadraticCurveTo(L*.78,1.95,L*.35,1.55);c.quadraticCurveTo(L*.12,1.3,0,1.05);c.closePath();
+  const bg=c.createLinearGradient(0,-1.2,0,1.7);bg.addColorStop(0,'#f4f6f8');bg.addColorStop(.55,'#c4cad1');bg.addColorStop(1,'#8f98a2');c.fillStyle=bg;c.fill();c.strokeStyle=O;c.lineWidth=.3;c.stroke();
+  c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=.22;c.beginPath();c.moveTo(.4,.75);c.quadraticCurveTo(L*.35,1.2,L*.8,.45);c.stroke();}
+// fine paintKnife
+const KNIFE_IC={};for(const k of['leppa','resolza']){const cv=document.createElement('canvas');cv.width=cv.height=96;const g=cv.getContext('2d');
+  g.translate(48,50);g.rotate(-Math.PI/4);g.scale(4.2,4.2);g.translate(k==='leppa'?-1.6:-.4,0);paintKnife(g,k);KNIFE_IC[k]='<img class="kn" alt="" src="'+cv.toDataURL()+'">';}const WEAPONS=[{n:'Pugni',ic:'✊',dmg:12,range:24,cd:0.38},{n:'Leppa',ic:KNIFE_IC.leppa,dmg:30,range:30,cd:0.5},{n:'Revolver Broccu',ic:'🔫',dmg:60,range:260,cd:0.7},{n:'Resolza',ic:KNIFE_IC.resolza,dmg:26,range:28,cd:0.42}];
 function attack(){
   if(paused||dlgOpen||callOpen||player.inCar||player.atkCd>0||!started)return;
   const W_=WEAPONS[player.weapon];player.atkCd=W_.cd;player.atk=0.001;sfx(player.weapon?'slash':'swing');
