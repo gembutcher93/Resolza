@@ -177,5 +177,16 @@ await wait(500); await pg.screenshot({ path: join(OUT, 'osp-prontosoccorso.png')
 console.log('arresto:', await pg.evaluate(() => new Promise(r => { exitInterior(); gameOver('ARRESTATO'); setTimeout(() => r(!INT && Math.hypot(player.x - POL_DOOR.x, player.y - POL_DOOR.y) < 150 ? 'ok fuori dal commissariato' : 'FAIL a ' + Math.round(Math.hypot(player.x - POL_DOOR.x, player.y - POL_DOOR.y) / 10) + ' m'), 2800); })));
 await shot('osp-commissariato', 2.2);
 console.log('FPS (2 s vicino all\'ospedale):', await pg.evaluate(() => new Promise(r => { player.x = RAI.x; player.y = RAI.y + 60; let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 2000) requestAnimationFrame(f); else r(Math.round(n / 2)); }; requestAnimationFrame(f); })));
+// 0.22: ritratti nei dialoghi per ogni personaggio principale, foglio con tutti i ritratti, un dialogo a due
+console.log('ritratti:', await pg.evaluate(() => { const out = []; for (const k of ['gem', 'incognito', 'luca', 'vicky', 'aldo', 'rai', 'manunta', 'alessia', 'tu', 'corvo', 'suppio', 'marilena', 'bonaria', 'bachis']) {
+  say([[k, '[ride] Prova']]); const on = dlgEl.classList.contains('por'), px = porLG.getImageData(128, 128, 1, 1).data[3]; out.push(k + (on && px ? '' : ' FAIL')); while (dlgOpen) nextLine(); } return out.join(' · '); }));
+{ const save = async (name, fn) => { const d = await pg.evaluate(fn); (await import('node:fs')).writeFileSync(join(OUT, name), Buffer.from(d.split(',')[1], 'base64')); };
+  await save('ritratti-tutti.png', () => { const ids = Object.keys(RIT.personaggi), n = ids.length, cols = 6, s = 150, rows = Math.ceil(n / cols), c = document.createElement('canvas'); c.width = cols * s; c.height = rows * (s + 22);
+    const g = c.getContext('2d'); g.fillStyle = '#111'; g.fillRect(0, 0, c.width, c.height); ids.forEach((id, i) => { const x = (i % cols) * s, y = ((i / cols) | 0) * (s + 22); g.drawImage(ritCanvas(id, 'normale'), x + 5, y + 5, s - 10, s - 10);
+      g.fillStyle = '#eee'; g.font = '700 12px sans-serif'; g.textAlign = 'center'; g.fillText(id, x + s / 2, y + s + 10); }); return c.toDataURL(); });
+  await save('ritratti-espressioni.png', () => { const ids = ['gem', 'gem_maschera', 'luca', 'vicky', 'aldo', 'rai', 'manunta', 'alessia', 'corvo'], s = 110, c = document.createElement('canvas'); c.width = 4 * s + 80; c.height = ids.length * s;
+    const g = c.getContext('2d'); g.fillStyle = '#111'; g.fillRect(0, 0, c.width, c.height); ids.forEach((id, j) => { g.fillStyle = '#eee'; g.font = '700 11px sans-serif'; g.fillText(id, 4, j * s + s / 2); ESPR.forEach((e, i) => g.drawImage(ritCanvas(id, e), 80 + i * s + 4, j * s + 4, s - 8, s - 8)); }); return c.toDataURL(); }); }
+await pg.evaluate(() => { if (INT) exitInterior(); say([['gem', '[ride] Amico! Sei arrivato giusto in tempo.'], ['tu', '[sorpreso] In tempo per cosa?'], ['gem', 'Per il prossimo lavoro. E stavolta niente domande.']]); nextLine(); nextLine(); });
+await wait(600); await pg.screenshot({ path: join(OUT, 'dialogo-ritratti.png') }); await flush();
 console.log(errs.length ? 'ERRORI:\n' + errs.join('\n') : 'Nessun errore JS');
 await b.close(); srv.close();

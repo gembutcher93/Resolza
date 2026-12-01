@@ -43,65 +43,14 @@ function drawSbarra(){const s=SB,ang=s.a-s.open*1.35;ctx.save();ctx.translate(s.
   ctx.restore();}
 
 /* ---------- parlanti e ritratti ---------- */
-Object.assign(SPEAKERS,{rai:{n:'Rai · Vigilanza',c:'#f0913f',por:'rai'},manunta:{n:'Dott. Antonio Manunta',c:'#9fe0c0',por:'manunta'},alessia:{n:'Alessia',c:'#ff8fb0',por:'alessia'},
-  furbu:{n:'Il furbo della sbarra',c:'#c9a7ff'},agente:{n:'Agente allo sportello',c:'#7bc7e3'},infermiera:{n:'Infermiera',c:'#9fd3e6'},radio:{n:'Radio · Dott. Manunta',c:'#9fe0c0',por:'manunta'}});
+Object.assign(SPEAKERS,{rai:{n:'Rai',c:'#f0913f'},manunta:{n:'Dott. Antonio Manunta',c:'#9fe0c0'},alessia:{n:'Alessia',c:'#ff8fb0'},
+  furbu:{n:'Il furbo della sbarra',c:'#c9a7ff'},agente:{n:'Agente allo sportello',c:'#7bc7e3'},infermiera:{n:'Infermiera',c:'#9fd3e6'},radio:{n:'Radio · Dott. Manunta',c:'#9fe0c0'},
+  commendatore:{n:'Il Commendatore',c:'#ff4a3d'},sucorvu:{n:'Su Corvu',c:'#c9a7ff'},incognito:{n:'???',c:'#f2b632'}});
 Object.assign(ITEMS,{vassoio:{n:'Vassoio di copulette',ic:'🍪',d:'Per ordine superiore (di Rai). Niente curve brusche.'}});
 const RAI_LOOK={sex:'m',skin:1,hs:'pelato',hairHex:'#cf6a2a',beard:'corta',glasses:'oro',badge:1,shirtHex:'#1c2c4a',top:'maglietta',pantsHex:'#141a26',width:1,h:1};
 const MAN_LOOK={sex:'m',skin:1,hs:'pelato',sides:1,hairHex:'#c9c9c4',beard:'corta',glasses:'fronte',top:'cappotto',shirtHex:'#f1f1ec',scrub:'#3f9a73',pantsHex:'#3f9a73',width:1.05,h:1};
 const ALE_LOOK={sex:'f',skin:1,hs:'ricci',hairHex:'#1b1411',cap:'lana',capHex:'#26262c',glasses:'tondi',top:'felpa',shirtHex:'#121212',pantsHex:'#1e1e22',width:1,h:.97};
 const NURSE=()=>Object.assign(randomLook(pick(HAIR),'#86bfe0'),{top:'maglietta',pantsHex:'#86bfe0',glasses:0});
-const POR={};
-// ritratti per i dialoghi: busto disegnato a mano (vettoriale), riconoscibile dai dettagli
-function portrait(id){if(POR[id])return POR[id];const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
-  const bg={rai:['#2a3550','#141a2a'],manunta:['#21453a','#0f221c'],alessia:['#4a2a3a','#1d1018']}[id];
-  const gr=g.createLinearGradient(0,0,0,128);gr.addColorStop(0,bg[0]);gr.addColorStop(1,bg[1]);g.fillStyle=gr;g.fillRect(0,0,128,128);
-  const E=(x,y,rx,ry,col,r)=>{g.beginPath();g.ellipse(x,y,rx,ry,r||0,0,6.2832);g.fillStyle=col;g.fill();};
-  const skin='#e2b48f',skinD='#c4916c';
-  if(id==='rai'){// divisa blu scuro con lo scudetto VIGILANZA
-    g.fillStyle='#1c2c4a';g.beginPath();g.moveTo(10,128);g.quadraticCurveTo(14,92,64,88);g.quadraticCurveTo(114,92,118,128);g.fill();
-    g.fillStyle='#24375c';g.beginPath();g.moveTo(52,90);g.lineTo(64,112);g.lineTo(76,90);g.fill();E(64,92,12,6,skinD);
-    g.fillStyle='#e2c35a';g.fillRect(84,100,22,14);g.fillStyle='#1c2c4a';g.font='800 4.6px sans-serif';g.textAlign='center';g.fillText('VIGILANZA',95,109);
-    E(64,58,27,33,skin);E(37,60,5,8,skinD);E(91,60,5,8,skinD);
-    g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(54,34,10,6,-.4,0,6.2832);g.fill();// pelata lucida
-    g.fillStyle='#c8622a';g.beginPath();g.moveTo(40,62);g.quadraticCurveTo(44,86,56,88);g.quadraticCurveTo(58,108,64,114);g.quadraticCurveTo(70,108,72,88);g.quadraticCurveTo(84,86,88,62);g.quadraticCurveTo(84,80,74,78);g.quadraticCurveTo(64,74,54,78);g.quadraticCurveTo(44,80,40,62);g.fill();// barba corta e pizzetto lungo
-    g.fillStyle='#d97636';g.beginPath();g.moveTo(50,73);g.quadraticCurveTo(64,66,78,73);g.quadraticCurveTo(64,71,50,73);g.fill();g.fillRect(52,71,24,3);// baffi
-    E(64,78,6,2.2,'#a04a40');g.strokeStyle='#5a2a1a';g.lineWidth=1.2;g.beginPath();g.moveTo(58,78);g.quadraticCurveTo(64,82,70,78);g.stroke();
-    g.strokeStyle='#d4ad45';g.lineWidth=1.6;for(const s of[-1,1]){g.beginPath();g.moveTo(64+s*3,52);g.bezierCurveTo(64+s*22,46,64+s*24,56,64+s*20,64);g.bezierCurveTo(64+s*16,70,64+s*6,66,64+s*3,56);g.closePath();
-      g.fillStyle='rgba(210,190,130,.25)';g.fill();g.stroke();}g.beginPath();g.moveTo(61,52);g.lineTo(67,52);g.stroke();// occhiali a goccia dorati
-    for(const s of[-1,1]){E(64+s*12,57,2.6,2.2,'#2a1a10');g.fillStyle='#fff';g.fillRect(64+s*12+.6,55.6,1,1);}
-    g.strokeStyle='#8a5a3a';g.lineWidth=2;for(const s of[-1,1]){g.beginPath();g.moveTo(64+s*6,48);g.lineTo(64+s*18,47);g.stroke();}
-    g.strokeStyle=skinD;g.lineWidth=1.5;g.beginPath();g.moveTo(64,58);g.lineTo(62,68);g.lineTo(66,68);g.stroke();}
-  else if(id==='manunta'){// camice bianco sopra la divisa verde, barba grigio-bianca piena, occhiali senza montatura sulla fronte
-    g.fillStyle='#f1f1ec';g.beginPath();g.moveTo(6,128);g.quadraticCurveTo(12,90,64,86);g.quadraticCurveTo(116,90,122,128);g.fill();
-    g.fillStyle='#3f9a73';g.beginPath();g.moveTo(44,90);g.lineTo(64,124);g.lineTo(84,90);g.fill();g.fillStyle='#2f7d5c';g.beginPath();g.moveTo(54,90);g.lineTo(64,104);g.lineTo(74,90);g.fill();
-    g.strokeStyle='#c9c9c2';g.lineWidth=1.2;g.beginPath();g.moveTo(44,90);g.lineTo(58,128);g.moveTo(84,90);g.lineTo(70,128);g.stroke();
-    g.fillStyle='#2c5aa0';g.fillRect(86,104,3,12);g.fillStyle='#c0392b';g.fillRect(91,104,3,10);// penne nel taschino
-    E(64,56,26,32,skin);E(38,60,5,8,skinD);E(90,60,5,8,skinD);
-    g.fillStyle='#cfcfca';for(const s of[-1,1]){g.beginPath();g.ellipse(64+s*24,52,6,15,s*.15,0,6.2832);g.fill();}// capelli grigi ai lati
-    g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(56,32,9,5,-.4,0,6.2832);g.fill();
-    g.fillStyle='#e4e4df';g.beginPath();g.moveTo(38,58);g.quadraticCurveTo(38,98,64,100);g.quadraticCurveTo(90,98,90,58);g.quadraticCurveTo(86,72,76,74);g.quadraticCurveTo(64,70,52,74);g.quadraticCurveTo(42,72,38,58);g.fill();// barba piena
-    g.fillStyle='#d2d2cc';g.fillRect(50,70,28,4);E(64,80,6,2.4,'#9a4a40');
-    g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=1;g.fillStyle='rgba(200,230,245,.4)';for(const s of[-1,1]){g.beginPath();g.ellipse(64+s*11,36,9,6,0,0,6.2832);g.fill();g.stroke();}// occhiali sulla fronte
-    g.strokeStyle='#d0d3d8';g.lineWidth=1;g.beginPath();g.moveTo(60,36);g.lineTo(68,36);g.stroke();
-    for(const s of[-1,1]){E(64+s*11,55,2.6,2.3,'#2a1a10');g.fillStyle='#fff';g.fillRect(64+s*11+.6,53.6,1,1);}
-    g.strokeStyle='#9a9a94';g.lineWidth=2.4;for(const s of[-1,1]){g.beginPath();g.moveTo(64+s*5,47);g.lineTo(64+s*17,45);g.stroke();}
-    g.strokeStyle=skinD;g.lineWidth=1.5;g.beginPath();g.moveTo(64,56);g.lineTo(62,66);g.lineTo(66,66);g.stroke();}
-  else{// Alessia: ricci scuri corti, berretto di lana scuro, occhiali tondi scuri, maglione nero, sorriso enorme
-    g.fillStyle='#121214';g.beginPath();g.moveTo(12,128);g.quadraticCurveTo(16,94,64,90);g.quadraticCurveTo(112,94,116,128);g.fill();
-    g.strokeStyle='#262628';g.lineWidth=2;for(let k=0;k<5;k++){g.beginPath();g.moveTo(30+k*17,104);g.lineTo(28+k*17,128);g.stroke();}
-    E(64,92,10,5,skinD);
-    g.fillStyle='#1b1411';for(let k=0;k<16;k++){const a=Math.PI*.95+k/15*Math.PI*1.1;E(64+Math.cos(a)*27,58+Math.sin(a)*22+6,6,6);}// ricci ai lati
-    E(64,62,23,28,skin);
-    g.fillStyle='#1b1411';for(const [x,y] of [[42,50],[86,50],[40,62],[88,62],[44,72],[84,72]])E(x,y,5,5);
-    g.fillStyle='#26262c';g.beginPath();g.moveTo(36,46);g.quadraticCurveTo(38,10,64,10);g.quadraticCurveTo(90,10,92,46);g.closePath();g.fill();// berretto
-    g.fillStyle='#33333a';g.fillRect(34,40,60,9);g.strokeStyle='#1b1b20';g.lineWidth=1.4;for(let x=40;x<92;x+=6){g.beginPath();g.moveTo(x,41);g.lineTo(x,48);g.stroke();}
-    g.strokeStyle='#121212';g.lineWidth=3;g.fillStyle='rgba(120,140,160,.25)';for(const s of[-1,1]){g.beginPath();g.arc(64+s*11,60,9,0,6.2832);g.fill();g.stroke();}g.beginPath();g.moveTo(60,59);g.lineTo(68,59);g.stroke();
-    for(const s of[-1,1]){g.strokeStyle='#2a1a10';g.lineWidth=2;g.beginPath();g.arc(64+s*11,61,2.6,Math.PI*1.1,Math.PI*1.9);g.stroke();}// occhi che ridono
-    g.fillStyle='#7a1f2a';g.beginPath();g.moveTo(48,74);g.quadraticCurveTo(64,96,80,74);g.closePath();g.fill();g.fillStyle='#fff';g.beginPath();g.moveTo(50,75);g.quadraticCurveTo(64,82,78,75);g.closePath();g.fill();// sorriso enorme
-    E(46,74,4,2.5,'rgba(230,120,120,.35)');E(82,74,4,2.5,'rgba(230,120,120,.35)');}
-  g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=3;g.strokeRect(1.5,1.5,125,125);return POR[id]=c;}
-const dlgPor=$('dlgpor'),dlgPorG=dlgPor.getContext('2d');
-function showPortrait(sp){const on=!!(sp&&sp.por);dlgEl.classList.toggle('por',on);if(on){dlgPorG.clearRect(0,0,128,128);dlgPorG.drawImage(portrait(sp.por),0,0);}}
 
 /* ---------- interni dell'ospedale ---------- */
 const HW=240,HH=290,LIFT_F={x:212,y:44},STAIR_SP=[62,46];

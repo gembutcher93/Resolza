@@ -32,8 +32,8 @@ function nextLine(){
   const l=dlgQueue.shift();
   if(!l){dlgOpen=false;dlgEl.style.display='none';dlgFull='';const d=dlgDone;dlgDone=null;if(d)d();return;}
   const sp=SPEAKERS[l[0]];const nm=typeof sp.n==='function'?sp.n():sp.n;
-  dlgName.textContent=nm;dlgName.style.color=sp.c;dlgName.style.display=nm?'block':'none';showPortrait(sp);
-  dlgFull=l[1].replace(/\{nome\}/g,player.name);dlgTyping=0;dlgText.textContent='';}
+  const [tx,ex]=lineExpr(l);dlgName.textContent=nm;dlgName.style.color=sp.c;dlgName.style.display=nm?'block':'none';showPortrait(l[0],sp,ex);
+  dlgFull=tx.replace(/\{nome\}/g,player.name);dlgTyping=0;dlgText.textContent='';}
 dlgEl.addEventListener('pointerdown',e=>{e.preventDefault();sfx('tick');nextLine();});
 setInterval(()=>{if(dlgOpen&&dlgTyping<dlgFull.length){dlgTyping=Math.min(dlgFull.length,dlgTyping+2);dlgText.textContent=dlgFull.slice(0,dlgTyping);}},30);
 function setObjective(text,target){mainObj=text||'';objRender(true);
@@ -152,19 +152,19 @@ function storyUpdate(dt){
       ['narr','Hai ricevuto la LEPPA. Tocca COLPISCI per usarla.'],
       ['gem','Prendi una macchina, a piedi non arrivi più. Esci dalla porta in basso.']],()=>{player.weapon=1;addItem('leppa');goStep(2);});}
   if(M1.step===2&&near(STATION_YARD,420)){spawnFight();goStep(3);say([
-      ['corvo','Ehi tu! Quel pacco non è roba tua.'],
+      ['corvo','Ehi tu! Quel pacco non è roba tua.','arrabbiato'],
       ['tu','È di un amico. Me lo prendo e me ne vado.'],
-      ['corvo','Il tuo amico tatuatore ha già fatto abbastanza casino. Su Corvu manda i saluti.']]);}
+      ['corvo','Il tuo amico tatuatore ha già fatto abbastanza casino. Su Corvu manda i saluti.','arrabbiato']]);}
   if(M1.step===3&&foes.length&&foes.every(f=>f.state==='dead')){goStep(4);banner('Scagnozzi a terra','Ora prendi il pacco');}
   if(M1.step===4&&crate&&!player.inCar&&near(crate,24)){carrying=true;crate=null;sfx('pick');goStep(5);}
   if(M1.step===5&&INT===STUDIO_INT&&near(GEM,30)){carrying=false;say([
       ['tu','Eccolo il tuo pacco. Mi spieghi chi erano quelli alla stazione?'],
-      ['tu','Cazzo, Gem, perché non mi hai avvisato che hai gente contro?'],
+      ['tu','Cazzo, Gem, perché non mi hai avvisato che hai gente contro?','arrabbiato'],
       ['gem','Siediti. Non è solo un pacco, e io non faccio solo tatuaggi.'],
       ['gem','Guardati intorno. Il paese si sta svuotando, il lavoro non c\'è, e chi comanda ci mangia vivi.'],
       ['gem','Il Commendatore e i suoi hanno in mano tutto. E quando qualcuno alza la testa, mandano Su Corvu e le sue squadracce.'],
       ['gem','Nessuno ha mai avuto il coraggio di dire basta. Noi sì. Stiamo mettendo su una confraternita.'],
-      ['tu','Una rivolta? Da uno studio di tatuaggi?'],
+      ['tu','Una rivolta? Da uno studio di tatuaggi?','sorpreso'],
       ['gem','Né rossi né neri, {nome}. Solo gente del Logudoro stanca di abbassare la testa. Come Amsicora contro Roma.'],
       ['gem','Oggi ti sei guadagnato la mia fiducia. Se vuoi, c\'è posto per te.']],()=>{giveMoney(150,'Il pacco');banner('MISSIONE COMPIUTA','Il pacco · +150 € · +Rispetto',4200);sfx('win');goStep(6);});}
 }

@@ -205,8 +205,12 @@ body.ingame.act #btnAct{display:flex !important;}
 #buslist button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;font:600 14px Rubik,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#22252a;color:var(--fg);}
 #buslist small{color:var(--muted);white-space:nowrap;}
 #codes .card>button,#busov .card>button{width:100%;}
-#dlgpor{display:none;position:absolute;left:12px;top:12px;width:76px;height:76px;border-radius:12px;border:2px solid rgba(255,255,255,.2);}
-#dlg.por{padding-left:102px;min-height:106px;}#dlg.por #dlgpor{display:block;}
+#dlgpor{display:none;position:absolute;left:12px;top:12px;width:78px;height:78px;border-radius:12px;border:2px solid rgba(255,255,255,.2);}
+#dlgporn{display:none;position:absolute;left:6px;top:94px;width:90px;text-align:center;font:800 10px/1.2 Rubik,sans-serif;letter-spacing:.02em;}
+#dlgpor2{display:none;position:absolute;right:12px;top:-50px;width:56px;height:56px;border-radius:10px;border:2px solid rgba(255,255,255,.14);filter:brightness(.5) saturate(.7);}
+#dlg.por{padding-left:104px;min-height:122px;}#dlg.por #dlgpor,#dlg.por #dlgporn{display:block;}#dlg.por #dlgpor2.on{display:block;}
+body.dlgon #btnAtk,body.dlgon #btnCar,body.dlgon #btnAct,body.dlgon #btnWpn,body.dlgon #btnHand,body.dlgon #btnBag{display:none !important;}
+#dlgpor.in{animation:porIn .28s ease-out both;}@keyframes porIn{from{opacity:0;transform:translateX(-14px) scale(.9)}to{opacity:1;transform:none}}
 #radio{position:fixed;z-index:22;left:50%;top:calc(env(safe-area-inset-top,0px) + 58px);transform:translate(-50%,-30px);opacity:0;transition:all .35s;width:min(88vw,420px);background:rgba(10,24,18,.92);border:1px solid #9fe0c0;border-radius:12px;padding:8px 12px;font:500 13px/1.35 Rubik,sans-serif;color:#e8fff4;pointer-events:none;}
 #radio b{display:block;font-size:11px;color:#9fe0c0;letter-spacing:.06em;margin-bottom:2px;}#radio.show{opacity:1;transform:translate(-50%,0);}
 #liftov{display:none;z-index:27;background:rgba(8,8,8,.8);}#liftlist{display:flex;flex-direction:column;gap:7px;margin:8px 0 12px;}
@@ -300,7 +304,7 @@ body.inside #btnPause{top:calc(env(safe-area-inset-top,0px) + 10px);}
 <div class="crbtn"><button id="crandom" class="ghost">Casuale</button><button id="cstart">Inizia</button></div>
 </div></div>
 <div id="obj"></div>
-<div id="dlg"><canvas id="dlgpor" width="128" height="128"></canvas><div id="dlgname"></div><div id="dlgtext"></div><div id="dlgmore">▶</div></div>
+<div id="dlg"><canvas id="dlgpor" width="256" height="256"></canvas><div id="dlgporn"></div><canvas id="dlgpor2" width="256" height="256"></canvas><div id="dlgname"></div><div id="dlgtext"></div><div id="dlgmore">▶</div></div>
 <div id="call"><div class="av">GB</div><div class="who"><b id="callwho"></b><span>sta chiamando…</span></div><button id="callok">Rispondi</button></div>
 <div id="banner"></div>
 <button id="btnPause" aria-label="Pausa">II</button>
