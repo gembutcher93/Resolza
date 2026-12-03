@@ -240,6 +240,15 @@ console.log('treno Chilivani → Oschiri:', await pg.evaluate(() => new Promise(
 await wait(300); await shot('oschiri-stazione', 3);
 console.log('fps:', await pg.evaluate(async () => { $('pset').click(); $('sfps').click(); await new Promise(r => setTimeout(r, 700)); const a = !$('fpsbox').hidden && /fps · .* ms/.test($('fpsbox').textContent), s = lsGet(LS_FPS, false), t = $('fpsbox').textContent;
   $('sfps').click(); $('sclose').click(); return (a ? 'ok acceso: ' + t : 'FAIL ' + t) + (s ? ', ok salvato' : ', FAIL non salvato') + ($('fpsbox').hidden ? ', ok spento' : ', FAIL'); }));
+console.log('crediti:', await pg.evaluate(async () => { $('pset').click(); $('scred').click(); await new Promise(r => setTimeout(r, 600)); const t = $('crtext').textContent;
+  return (getComputedStyle($('credits')).display === 'flex' ? 'ok aperti' : 'FAIL chiusi') + (/OpenStreetMap contributors/.test(t) ? ', ok OSM' : ', FAIL OSM') + (t.includes('versione ' + VERSIONE) ? ', ok versione ' + VERSIONE : ', FAIL versione') + (/Podere 173/.test(t) ? ', ok ringraziamenti' : ', FAIL ringraziamenti'); }));
+await pg.screenshot({ path: join(OUT, 'crediti.png') });
+await pg.evaluate(() => { $('crscroll').scrollTop = 520; }); await wait(300); await pg.screenshot({ path: join(OUT, 'crediti-fonti.png') });
+await pg.evaluate(() => { $('crclose').click(); $('sclose').click(); });
+// mappa grande su Oschiri: fermate, stazione e attribuzione OpenStreetMap in basso
+await pg.evaluate(() => { toggleBig(); bv.cx = 38900 * PXM; bv.cy = 10700 * PXM; bv.s = bW / 25000; bigClamp(); }); await wait(700);
+console.log('mappa grande:', await pg.evaluate(() => getComputedStyle($('bigattr')).display !== 'none' && $('bigattr').offsetHeight > 0 ? 'ok attribuzione visibile' : 'FAIL attribuzione'));
+await pg.screenshot({ path: join(OUT, 'mappa-oschiri-fermate.png') }); await pg.evaluate(() => toggleBig());
 // 0.23: codici dal vero (i codici in chiaro stanno solo in build/qr/codici.txt, fuori da GitHub: senza quel file le due prove si saltano)
 { const fs = await import('node:fs'), f = join(ROOT, 'build', 'qr', 'codici.txt');
   const cods = fs.existsSync(f) ? [...fs.readFileSync(f, 'utf8').matchAll(/^\d+\s+([A-Z0-9]{4}-[A-Z0-9]{4})/gm)].map(m => m[1]) : [];

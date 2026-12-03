@@ -176,6 +176,14 @@ body:not(.ingame) #topleft,body:not(.ingame) #mini,body:not(.ingame) #hint,body:
 body:not(.ingame) #btnPause{display:none;}
 #pause{display:none;z-index:26;background:rgba(8,8,8,.8);}
 #settings{display:none;z-index:27;background:rgba(8,8,8,.86);}
+#credits{display:none;z-index:29;flex-direction:column;background:#080404 radial-gradient(ellipse 120% 60% at 50% 18%,rgba(168,80,28,.6),rgba(42,15,8,.94) 45%,rgba(8,4,4,.98) 80%);}
+.crs{flex:1;width:100%;overflow:auto;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 24px) 16px 40vh;box-sizing:border-box;}
+#crstemma{width:min(70vw,300px);height:auto;filter:drop-shadow(0 6px 18px rgba(0,0,0,.6));}
+#crtext{max-width:430px;margin:0 auto;color:#f1e6d2;font:400 15px/1.45 Rubik,sans-serif;}
+#crtext h2{font:400 34px Bungee,Rubik,sans-serif;color:var(--sun);margin:10px 0 0;}#crtext h4{font:800 13px Rubik,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--sun);margin:30px 0 8px;}
+#crtext p{margin:4px 0;}#crtext .sub{font-style:italic;opacity:.85;}#crtext small{display:block;opacity:.6;font-size:12px;margin-bottom:10px;}#crtext .ver{margin-top:34px;opacity:.55;font-size:12px;}
+#crclose{background:var(--sun);color:#111;border-color:#000;font-weight:800;padding:10px 18px;border-radius:12px;margin:10px auto calc(env(safe-area-inset-bottom,0px) + 14px);min-width:160px;}
+#bigattr{position:absolute;right:calc(env(safe-area-inset-right,0px) + 10px);top:calc(env(safe-area-inset-top,0px) + 56px);margin:0;z-index:21;font:400 10px Rubik,sans-serif;color:rgba(255,255,255,.75);background:rgba(0,0,0,.4);padding:1px 5px;border-radius:4px;pointer-events:none;}
 #fpsbox{position:fixed;top:calc(env(safe-area-inset-top,0px) + 2px);left:50%;transform:translateX(-50%);z-index:4;pointer-events:none;font:600 10px/1.2 Rubik,monospace;color:#cfe8b0;background:rgba(0,0,0,.45);padding:1px 6px;border-radius:6px;}
 /* versione di prova: pulsante azione, codici, fine della prova, bus */
 #btnAct{width:74px;height:74px;background:#7be38f;right:calc(env(safe-area-inset-right,0px) + 112px);bottom:calc(env(safe-area-inset-bottom,0px) + 132px);font-size:11px;display:none !important;}
@@ -290,7 +298,7 @@ body.inside #btnPause{top:calc(env(safe-area-inset-top,0px) + 10px);}
 <canvas id="introcv"></canvas>
 <button id="skip">Salta ›</button>
 <div class="overlay" id="boot"><div><canvas id="bootlogo" width="512" height="512" aria-label="FURO"></canvas><div class="bootsub">Othieri</div><p>Tocca per iniziare</p><small>Meglio con l'audio acceso · telefono in verticale</small></div></div>
-<div id="menu"><div class="mdemo">DEMO · __VER__</div><canvas id="stemma" width="1200" height="896" aria-label="FURO – Frades Unidos pro sa Rinàschida de Othieri"></canvas><div class="mbtn"><button id="btnNew">Nuova partita</button><button id="btnContinue">Continua</button><button id="btnIntro">Rivedi l'intro</button><button id="btnHelp">Comandi</button><button id="btnMute">Audio: sì</button></div><div class="mver">FURO · Othieri · versione __VER__</div></div>
+<div id="menu"><div class="mdemo">DEMO · __VER__</div><canvas id="stemma" width="1200" height="896" aria-label="FURO – Frades Unidos pro sa Rinàschida de Othieri"></canvas><div class="mbtn"><button id="btnNew">Nuova partita</button><button id="btnContinue">Continua</button><button id="btnIntro">Rivedi l'intro</button><button id="btnHelp">Comandi</button><button id="btnSet">Impostazioni</button><button id="btnMute">Audio: sì</button></div><div class="mver">FURO · Othieri · versione __VER__</div></div>
 <div class="overlay" id="help"><div class="card"><h3>Comandi</h3>
 <p><b>Telefono:</b> joystick con il pollice sinistro, a destra SALI/SCENDI, COLPISCI (a piedi) e FRENO (in auto). Tocca la minimappa per la mappa grande. Tocca il riquadro dei dialoghi per andare avanti.</p>
 <p><b>Tastiera:</b> WASD o frecce per muoverti, E per salire e scendere, F per colpire, Spazio per il freno a mano e i dialoghi, M per la mappa.</p>
@@ -326,8 +334,9 @@ body.inside #btnPause{top:calc(env(safe-area-inset-top,0px) + 10px);}
 <div class="debtn"><button id="deplay">Continua a esplorare</button><button id="deshare">Condividi</button><button id="demenu">Menu</button></div><p id="deshared"></p></div></div>
 <div class="overlay" id="codes"><div class="card"><h3>Codici</h3><div id="codetabs" role="tablist"><button id="ctgioco" role="tab" class="on">In gioco <span id="codetot"></span></button><button id="ctvero" role="tab">Dal vero <span id="codetotv"></span></button></div><div id="cpgioco"><div id="codegrid"></div></div><div id="cpvero" hidden><p class="cvhelp">Cerca i QR di FURO nei negozi e nei bar di Ozieri: scansionali con il telefono o scrivi qui il codice.</p><form id="cvform" autocomplete="off"><input id="cvin" type="text" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="12" placeholder="Inserisci codice" aria-label="Inserisci codice"><button id="cvgo" type="submit">Sblocca</button></form><p id="cvmsg" role="status"></p><div id="codegridv"></div></div><button id="codesclose">Chiudi</button></div></div>
 <div class="overlay" id="cvfound"><div class="card cvf"><h3 id="cvfh">Hai trovato un codice dal vero!</h3><div id="cvftxt"></div><button id="cvfok">Ajò!</button></div></div>
-<div class="overlay" id="settings"><div class="card pz"><h3>Impostazioni</h3><button id="sfps">Mostra fps: no</button><button id="sclose">Chiudi</button></div></div>
+<div class="overlay" id="settings"><div class="card pz"><h3>Impostazioni</h3><button id="sfps">Mostra fps: no</button><button id="scred">Crediti</button><button id="sclose">Chiudi</button></div></div>
 <div id="fpsbox" hidden></div>
+<div class="overlay" id="credits"><div class="crs" id="crscroll"><canvas id="crstemma" width="600" height="448" aria-label="FURO"></canvas><div id="crtext"></div></div><button id="crclose">Chiudi</button></div>
 <div class="overlay" id="busov"><div class="card"><h3 id="bustitle">Fermata</h3><p id="bussub" style="margin:-4px 0 8px;font-size:12px">Bus ARST: scegli dove scendere.</p><div id="buslist"></div><button id="busclose">Resto qui</button></div></div>
 <div id="radio"></div>
 <div class="overlay" id="liftov"><div class="card"><h3>Ascensore</h3><div id="liftlist"></div><button id="liftclose">Resto qui</button></div></div>
@@ -336,7 +345,7 @@ body.inside #btnPause{top:calc(env(safe-area-inset-top,0px) + 10px);}
 <div class="acts"><button id="og_bevi">🍺 Bevi</button><button id="og_balla">💃 Balla</button><button id="og_brinda">🥂 Brinda</button><button id="og_chiacchiera">💬 Parla</button></div></div>
 <div class="overlay" id="fade"><span id="fadetxt"></span></div>
 <div class="overlay" id="msg"><span id="msgtext"></span></div>
-<div id="bigwrap"><canvas id="big"></canvas><div class="bigbar"><button id="bigmis">Missione</button><button id="bigme">Dove sono</button><button id="bigclose">Chiudi</button></div><div id="biginfo"></div><div id="biglegend"></div></div>
+<div id="bigwrap"><canvas id="big"></canvas><p id="bigattr">© OpenStreetMap contributors</p><div class="bigbar"><button id="bigmis">Missione</button><button id="bigme">Dove sono</button><button id="bigclose">Chiudi</button></div><div id="biginfo"></div><div id="biglegend"></div></div>
 
 <style>img.kn{width:1.6em;height:1.6em;vertical-align:middle;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}</style>
 <style>body.inside.garage #btnCar{display:flex !important}body.inside.garage.incar #btnHand{display:flex !important}</style>

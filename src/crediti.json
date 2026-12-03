@@ -1,0 +1,15 @@
+{
+ "_nota": "Crediti del gioco (Impostazioni → Crediti). Ringraziamenti: la lista la sistema Gem, un nome per riga. Fonti: ogni dato che il gioco usa davvero, con licenza e dicitura come la chiede la licenza.",
+ "titolo": "FURO",
+ "sottotitolo": "Frades Unidos pro sa Rinàschida de Othieri",
+ "autore": "Un gioco di Giuseppe Manunta – GemButcher Tattoo",
+ "ringraziamenti": ["Luca", "Vicky", "Aldo", "Rai", "il dottor Antonio Manunta", "Alessia", "lo studio Podere 173", "tutta Othieri"],
+ "fonti": [
+  {"cosa": "Mappa, strade, edifici, nomi delle vie, luoghi, uso del suolo e vegetazione", "dicitura": "© OpenStreetMap contributors", "licenza": "Open Database License (ODbL) 1.0 – openstreetmap.org/copyright"},
+  {"cosa": "Fermate e linee del bus", "dicitura": "ARST S.p.A. – Trasporti Regionali della Sardegna, dati GTFS", "licenza": "Dati aperti ARST. Le fermate di Oschiri e la linea Ozieri – Oschiri sono aggiunte a mano"},
+  {"cosa": "Altitudine e rilievo", "dicitura": "Immagine del rilievo fornita da Giuseppe Manunta", "licenza": "Fonte originale da indicare"},
+  {"cosa": "Caratteri", "dicitura": "Rubik (Hubert & Fischer) e Bungee (David Jonathan Ross), da Google Fonts", "licenza": "SIL Open Font License 1.1"}
+ ],
+ "strumenti": ["Fatto con l'aiuto di Claude (Anthropic)"],
+ "link": "furo.gembutcher.com"
+}

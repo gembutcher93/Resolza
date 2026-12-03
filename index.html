@@ -179,6 +179,14 @@ body:not(.ingame) #topleft,body:not(.ingame) #mini,body:not(.ingame) #hint,body:
 body:not(.ingame) #btnPause{display:none;}
 #pause{display:none;z-index:26;background:rgba(8,8,8,.8);}
 #settings{display:none;z-index:27;background:rgba(8,8,8,.86);}
+#credits{display:none;z-index:29;flex-direction:column;background:#080404 radial-gradient(ellipse 120% 60% at 50% 18%,rgba(168,80,28,.6),rgba(42,15,8,.94) 45%,rgba(8,4,4,.98) 80%);}
+.crs{flex:1;width:100%;overflow:auto;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 24px) 16px 40vh;box-sizing:border-box;}
+#crstemma{width:min(70vw,300px);height:auto;filter:drop-shadow(0 6px 18px rgba(0,0,0,.6));}
+#crtext{max-width:430px;margin:0 auto;color:#f1e6d2;font:400 15px/1.45 Rubik,sans-serif;}
+#crtext h2{font:400 34px Bungee,Rubik,sans-serif;color:var(--sun);margin:10px 0 0;}#crtext h4{font:800 13px Rubik,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--sun);margin:30px 0 8px;}
+#crtext p{margin:4px 0;}#crtext .sub{font-style:italic;opacity:.85;}#crtext small{display:block;opacity:.6;font-size:12px;margin-bottom:10px;}#crtext .ver{margin-top:34px;opacity:.55;font-size:12px;}
+#crclose{background:var(--sun);color:#111;border-color:#000;font-weight:800;padding:10px 18px;border-radius:12px;margin:10px auto calc(env(safe-area-inset-bottom,0px) + 14px);min-width:160px;}
+#bigattr{position:absolute;right:calc(env(safe-area-inset-right,0px) + 10px);top:calc(env(safe-area-inset-top,0px) + 56px);margin:0;z-index:21;font:400 10px Rubik,sans-serif;color:rgba(255,255,255,.75);background:rgba(0,0,0,.4);padding:1px 5px;border-radius:4px;pointer-events:none;}
 #fpsbox{position:fixed;top:calc(env(safe-area-inset-top,0px) + 2px);left:50%;transform:translateX(-50%);z-index:4;pointer-events:none;font:600 10px/1.2 Rubik,monospace;color:#cfe8b0;background:rgba(0,0,0,.45);padding:1px 6px;border-radius:6px;}
 /* versione di prova: pulsante azione, codici, fine della prova, bus */
 #btnAct{width:74px;height:74px;background:#7be38f;right:calc(env(safe-area-inset-right,0px) + 112px);bottom:calc(env(safe-area-inset-bottom,0px) + 132px);font-size:11px;display:none !important;}
@@ -293,7 +301,7 @@ body.inside #btnPause{top:calc(env(safe-area-inset-top,0px) + 10px);}
 <canvas id="introcv"></canvas>
 <button id="skip">Salta ›</button>
 <div class="overlay" id="boot"><div><canvas id="bootlogo" width="512" height="512" aria-label="FURO"></canvas><div class="bootsub">Othieri</div><p>Tocca per iniziare</p><small>Meglio con l'audio acceso · telefono in verticale</small></div></div>
-<div id="menu"><div class="mdemo">DEMO · 0.24</div><canvas id="stemma" width="1200" height="896" aria-label="FURO – Frades Unidos pro sa Rinàschida de Othieri"></canvas><div class="mbtn"><button id="btnNew">Nuova partita</button><button id="btnContinue">Continua</button><button id="btnIntro">Rivedi l'intro</button><button id="btnHelp">Comandi</button><button id="btnMute">Audio: sì</button></div><div class="mver">FURO · Othieri · versione 0.24</div></div>
+<div id="menu"><div class="mdemo">DEMO · 0.24</div><canvas id="stemma" width="1200" height="896" aria-label="FURO – Frades Unidos pro sa Rinàschida de Othieri"></canvas><div class="mbtn"><button id="btnNew">Nuova partita</button><button id="btnContinue">Continua</button><button id="btnIntro">Rivedi l'intro</button><button id="btnHelp">Comandi</button><button id="btnSet">Impostazioni</button><button id="btnMute">Audio: sì</button></div><div class="mver">FURO · Othieri · versione 0.24</div></div>
 <div class="overlay" id="help"><div class="card"><h3>Comandi</h3>
 <p><b>Telefono:</b> joystick con il pollice sinistro, a destra SALI/SCENDI, COLPISCI (a piedi) e FRENO (in auto). Tocca la minimappa per la mappa grande. Tocca il riquadro dei dialoghi per andare avanti.</p>
 <p><b>Tastiera:</b> WASD o frecce per muoverti, E per salire e scendere, F per colpire, Spazio per il freno a mano e i dialoghi, M per la mappa.</p>
@@ -329,8 +337,9 @@ body.inside #btnPause{top:calc(env(safe-area-inset-top,0px) + 10px);}
 <div class="debtn"><button id="deplay">Continua a esplorare</button><button id="deshare">Condividi</button><button id="demenu">Menu</button></div><p id="deshared"></p></div></div>
 <div class="overlay" id="codes"><div class="card"><h3>Codici</h3><div id="codetabs" role="tablist"><button id="ctgioco" role="tab" class="on">In gioco <span id="codetot"></span></button><button id="ctvero" role="tab">Dal vero <span id="codetotv"></span></button></div><div id="cpgioco"><div id="codegrid"></div></div><div id="cpvero" hidden><p class="cvhelp">Cerca i QR di FURO nei negozi e nei bar di Ozieri: scansionali con il telefono o scrivi qui il codice.</p><form id="cvform" autocomplete="off"><input id="cvin" type="text" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="12" placeholder="Inserisci codice" aria-label="Inserisci codice"><button id="cvgo" type="submit">Sblocca</button></form><p id="cvmsg" role="status"></p><div id="codegridv"></div></div><button id="codesclose">Chiudi</button></div></div>
 <div class="overlay" id="cvfound"><div class="card cvf"><h3 id="cvfh">Hai trovato un codice dal vero!</h3><div id="cvftxt"></div><button id="cvfok">Ajò!</button></div></div>
-<div class="overlay" id="settings"><div class="card pz"><h3>Impostazioni</h3><button id="sfps">Mostra fps: no</button><button id="sclose">Chiudi</button></div></div>
+<div class="overlay" id="settings"><div class="card pz"><h3>Impostazioni</h3><button id="sfps">Mostra fps: no</button><button id="scred">Crediti</button><button id="sclose">Chiudi</button></div></div>
 <div id="fpsbox" hidden></div>
+<div class="overlay" id="credits"><div class="crs" id="crscroll"><canvas id="crstemma" width="600" height="448" aria-label="FURO"></canvas><div id="crtext"></div></div><button id="crclose">Chiudi</button></div>
 <div class="overlay" id="busov"><div class="card"><h3 id="bustitle">Fermata</h3><p id="bussub" style="margin:-4px 0 8px;font-size:12px">Bus ARST: scegli dove scendere.</p><div id="buslist"></div><button id="busclose">Resto qui</button></div></div>
 <div id="radio"></div>
 <div class="overlay" id="liftov"><div class="card"><h3>Ascensore</h3><div id="liftlist"></div><button id="liftclose">Resto qui</button></div></div>
@@ -339,7 +348,7 @@ body.inside #btnPause{top:calc(env(safe-area-inset-top,0px) + 10px);}
 <div class="acts"><button id="og_bevi">🍺 Bevi</button><button id="og_balla">💃 Balla</button><button id="og_brinda">🥂 Brinda</button><button id="og_chiacchiera">💬 Parla</button></div></div>
 <div class="overlay" id="fade"><span id="fadetxt"></span></div>
 <div class="overlay" id="msg"><span id="msgtext"></span></div>
-<div id="bigwrap"><canvas id="big"></canvas><div class="bigbar"><button id="bigmis">Missione</button><button id="bigme">Dove sono</button><button id="bigclose">Chiudi</button></div><div id="biginfo"></div><div id="biglegend"></div></div>
+<div id="bigwrap"><canvas id="big"></canvas><p id="bigattr">© OpenStreetMap contributors</p><div class="bigbar"><button id="bigmis">Missione</button><button id="bigme">Dove sono</button><button id="bigclose">Chiudi</button></div><div id="biginfo"></div><div id="biglegend"></div></div>
 
 <style>img.kn{width:1.6em;height:1.6em;vertical-align:middle;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}</style>
 <style>body.inside.garage #btnCar{display:flex !important}body.inside.garage.incar #btnHand{display:flex !important}</style>
@@ -1130,6 +1139,22 @@ const CODVERO={
   "f": "Dieci codici, una città. Othieri adesso ti conosce."
  }
 };
+const CREDITI={
+ "_nota": "Crediti del gioco (Impostazioni → Crediti). Ringraziamenti: la lista la sistema Gem, un nome per riga. Fonti: ogni dato che il gioco usa davvero, con licenza e dicitura come la chiede la licenza.",
+ "titolo": "FURO",
+ "sottotitolo": "Frades Unidos pro sa Rinàschida de Othieri",
+ "autore": "Un gioco di Giuseppe Manunta – GemButcher Tattoo",
+ "ringraziamenti": ["Luca", "Vicky", "Aldo", "Rai", "il dottor Antonio Manunta", "Alessia", "lo studio Podere 173", "tutta Othieri"],
+ "fonti": [
+  {"cosa": "Mappa, strade, edifici, nomi delle vie, luoghi, uso del suolo e vegetazione", "dicitura": "© OpenStreetMap contributors", "licenza": "Open Database License (ODbL) 1.0 – openstreetmap.org/copyright"},
+  {"cosa": "Fermate e linee del bus", "dicitura": "ARST S.p.A. – Trasporti Regionali della Sardegna, dati GTFS", "licenza": "Dati aperti ARST. Le fermate di Oschiri e la linea Ozieri – Oschiri sono aggiunte a mano"},
+  {"cosa": "Altitudine e rilievo", "dicitura": "Immagine del rilievo fornita da Giuseppe Manunta", "licenza": "Fonte originale da indicare"},
+  {"cosa": "Caratteri", "dicitura": "Rubik (Hubert & Fischer) e Bungee (David Jonathan Ross), da Google Fonts", "licenza": "SIL Open Font License 1.1"}
+ ],
+ "strumenti": ["Fatto con l'aiuto di Claude (Anthropic)"],
+ "link": "furo.gembutcher.com"
+};
+const VERSIONE="0.24";
 /* ===== core.js ===== */
 D.rw=D.cls.map((k,i)=>({primary:7.5,primary_link:5.5,secondary:7,secondary_link:5.5,tertiary:6.5,unclassified:5.5,residential:5,living_street:4.5,service:3.5,pedestrian:5}[k]??D.rw[i]));
 const U=5,PXM=10,WX=D.W*PXM,WY=D.H*PXM;
@@ -5042,7 +5067,8 @@ $('cvfok').addEventListener('click',()=>{$('cvfound').style.display='none';if(cv
 
 /* ===== impostazioni.js ===== */
 /* =====================================================================
-   FURO 0.24 – Impostazioni (Pausa → Impostazioni): interruttore "Mostra fps", salvato in furo_mostra_fps.
+   FURO 0.24 – Impostazioni (Pausa o menu → Impostazioni): interruttore "Mostra fps", salvato in furo_mostra_fps,
+   e i Crediti a scorrimento (testi in src/crediti.json → CREDITI).
    ===================================================================== */
 const LS_FPS='furo_mostra_fps';let fpsOn=!!lsGet(LS_FPS,false),fpsLast=0,fpsAcc=0,fpsN=0,fpsShow=0;
 function fpsLoop(now){if(!fpsOn)return;if(fpsLast){fpsAcc+=now-fpsLast;fpsN++;}fpsLast=now;
@@ -5052,6 +5078,25 @@ fpsSet(fpsOn);
 $('pset').addEventListener('click',()=>{sfx('tick');$('settings').style.display='flex';});
 $('sclose').addEventListener('click',()=>{$('settings').style.display='none';});
 $('sfps').addEventListener('click',()=>{sfx('tick');fpsSet(!fpsOn);});
+$('btnSet').addEventListener('click',()=>{sfx('tick');$('settings').style.display='flex';});
+
+/* ---------- crediti: stemma in alto, testo da crediti.json, scorrimento lento che si ferma se tocchi ---------- */
+const crEsc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function crHtml(){const C=CREDITI;return`<h2>${crEsc(C.titolo)}</h2><p class="sub">${crEsc(C.sottotitolo)}</p>
+<h4>Gioco</h4><p><b>${crEsc(C.autore)}</b></p>
+<h4>Ringraziamenti</h4>${C.ringraziamenti.map(n=>`<p>${crEsc(n)}</p>`).join('')}
+<h4>Dati e fonti</h4>${C.fonti.map(f=>`<p><b>${crEsc(f.cosa)}</b></p><p>${crEsc(f.dicitura)}</p><small>${crEsc(f.licenza)}</small>`).join('')}
+<h4>Strumenti</h4>${C.strumenti.map(n=>`<p>${crEsc(n)}</p>`).join('')}
+<h4>Gioca e fai giocare</h4><p><b>${crEsc(C.link)}</b></p>
+<p class="ver">FURO · Othieri · versione ${crEsc(VERSIONE)}</p>`;}
+let crAuto=0;
+function openCredits(){const cv=$('crstemma');if(LOGO.stemma){cv.width=LOGO.stemma.width;cv.height=LOGO.stemma.height;cv.getContext('2d').drawImage(LOGO.stemma,0,0);}
+  $('crtext').innerHTML=crHtml();const sc=$('crscroll');sc.scrollTop=0;$('credits').style.display='flex';crAuto=1;let last=0,acc=0;
+  const step=now=>{if(!crAuto||$('credits').style.display!=='flex')return;if(last){acc+=(now-last)*.03;const d=Math.floor(acc);if(d){sc.scrollTop+=d;acc-=d;}}last=now;requestAnimationFrame(step);};
+  setTimeout(()=>requestAnimationFrame(step),1500);}
+for(const ev of ['touchstart','wheel','mousedown'])$('crscroll').addEventListener(ev,()=>{crAuto=0;},{passive:true});
+$('scred').addEventListener('click',()=>{sfx('tick');openCredits();});
+$('crclose').addEventListener('click',()=>{crAuto=0;$('credits').style.display='none';});
 
 </script>
 <p style="position:fixed;bottom:2px;right:6px;margin:0;font-size:9px;color:rgba(255,255,255,.55);z-index:3;pointer-events:none">Mappa © OpenStreetMap contributors</p>
