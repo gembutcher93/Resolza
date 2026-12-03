@@ -2,7 +2,7 @@
 // Uso:  node tools/qr.mjs            → build/qr/  (poi node tools/build.mjs se i codici sono nuovi)
 //       node tools/qr.mjs --nuovi    → butta i codici vecchi e ne crea 10 nuovi (i QR già stampati smettono di funzionare)
 // build/qr/ sta nel .gitignore: i codici in chiaro non vanno mai su GitHub. Nel gioco c'è solo la loro impronta (SHA-256 con il sale).
-const GAME_URL = 'https://resolza.pages.dev'; // ← il dominio del gioco: quando lo cambi, rilancia lo script e ristampa
+const GAME_URL = 'https://furo.gembutcher.com'; // ← il dominio del gioco: quando lo cambi, rilancia lo script e ristampa
 
 import QRCode from 'qrcode';
 import { chromium } from 'playwright';

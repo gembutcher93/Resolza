@@ -3,7 +3,7 @@
    barre nascosti, il bus ARST (viaggio rapido), le 4 missioni secondarie.
    La web app è congelata: qui solo correzioni, le novità vanno nel gioco Godot.
    ===================================================================== */
-const DEMO_FINE='furo_demo_fine',DEMO_COD='furo_codici',DEMO_SEC='furo_secondarie',DEMO_URL='https://resolza.pages.dev/';
+const DEMO_FINE='furo_demo_fine',DEMO_COD='furo_codici',DEMO_SEC='furo_secondarie',DEMO_URL='https://furo.gembutcher.com/';
 function lsGet(k,def){try{const v=localStorage.getItem(k);return v?JSON.parse(v):def;}catch(e){return def;}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 
@@ -58,13 +58,13 @@ function openEnd(mode){if(mode==='fine')lsSet(DEMO_FINE,1);const el=$('demoend')
    :[`<h2>FINE DELLA PROVA</h2>`,`<p>Hai chiuso la prima missione. Othieri è ancora tua: girala, esplorala, cerca quello che è nascosto.</p>`,
     `<p>Questa è la <b>versione di prova</b> di FURO. La grafica che vedi è quella dei primi test, fatta per mettere in piedi la città e la storia.</p>`,
     `<p>Il gioco vero lo stiamo ridisegnando da zero: personaggi disegnati a mano, animazioni vere, macchine, scontri, nuraghi. Sarà <b>molto più esplosivo</b>.</p>`,
-    `<p class="cap"><b>Capitolo I · Othieri — in arrivo.</b></p>`,`<p class="cnt">Codici trovati: <b>${codeCount()} / 20</b></p>`];
+    `<p class="cap"><b>Capitolo I · Othieri — in arrivo.</b></p>`,`<p class="cnt">Codici trovati: <b>${codeCount()} / 20</b></p>`,`<p class="cnt">Gioca e fai giocare: <b>furo.gembutcher.com</b></p>`];
   $('detext').innerHTML=L.map((s,k)=>s.replace(/^<(\w+)/,`<$1 style="animation-delay:${.55+k*.18}s"`)).join('');$('deshared').textContent='';
   el.style.display='flex';el.classList.remove('in');void el.offsetWidth;el.classList.add('in');paused=true;sfx('win');}
 function closeEnd(){$('demoend').style.display='none';paused=false;}
 $('deplay').addEventListener('click',()=>{sfx('tick');closeEnd();});
 $('demenu').addEventListener('click',()=>{writeSave();location.reload();});
-$('deshare').addEventListener('click',async()=>{const url=location.protocol==='https:'?location.origin+location.pathname:DEMO_URL,d={title:'FURO – Othieri',text:'FURO, la versione di prova: Othieri è tua. Provala!',url},o=$('deshared');
+$('deshare').addEventListener('click',async()=>{const url=DEMO_URL,d={title:'FURO – Othieri',text:'FURO, la versione di prova: Othieri è tua. Provala!',url},o=$('deshared');
   if(navigator.share){try{await navigator.share(d);return;}catch(e){if(e&&e.name==='AbortError')return;}}
   try{await navigator.clipboard.writeText(url);o.textContent='Link copiato: '+url;}catch(e){o.textContent='Copia questo link: '+url;}});
 function openCodes(){const g=$('codegrid');g.innerHTML=CODES.map((c,i)=>codTrovati.includes(i)?`<div class="cd on"><b>#${i+1}</b><span>${c.z}</span><i>«${c.f}»</i></div>`:`<div class="cd"><b>#${i+1}</b><span>${c.z}</span><i>???</i></div>`).join('');
