@@ -12,7 +12,7 @@ const VERSION = src('version.txt').trim();
 // nome del gioco e capitolo tenuti separati: i capitoli futuri cambiano solo CAPITOLO
 const GIOCO = 'FURO', CAPITOLO = 'Othieri';
 // ordine di caricamento: conta, perché i moduli usano const/let globali dei precedenti
-const MODULES = ['core.js', 'interior.js', 'shops.js', 'story.js', 'intro.js', 'people.js', 'life.js', 'demo.js', 'ospedale.js', 'ritratti.js'];
+const MODULES = ['core.js', 'interior.js', 'shops.js', 'story.js', 'intro.js', 'people.js', 'life.js', 'demo.js', 'ospedale.js', 'ritratti.js', 'oschiri.js'];
 
 const js = "'use strict';\nlet INT=null,intReturn=null;\nconst D=" + src('data.json').trim() + ";\nconst FERMATE=" + readFileSync(join(ROOT, 'data', 'fermate.json'), 'utf8').trim() + ";\nconst BATTUTE=" + src('battute.json').trim() + ";\nconst RITRATTI=" + src('ritratti.json').trim() + ";\n" +
   MODULES.map(m => `/* ===== ${m} ===== */\n` + src(m)).join('\n');

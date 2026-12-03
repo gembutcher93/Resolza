@@ -195,5 +195,37 @@ console.log('terreno:', await pg.evaluate(() => new Promise(r => { if (INT) exit
     r((n > 0 && ok ? 'ok ' + n + ' pezzi pronti in ' + Math.round(performance.now() - t0) + ' ms' : 'FAIL nessun pezzo') + ', classi vicine ' + [...cl].sort().join('/') + ', ombre in cache ' + shadeCache.size); } else requestAnimationFrame(f); }; requestAnimationFrame(f); })));
 console.log('alberi:', await pg.evaluate(() => TREE_SP.map(sp => { const s = treeSprite(sp, 0, 3), d = s.c.getContext('2d').getImageData(s.S / 2 - 8, s.S / 2 - 8, 16, 16).data; let a = 0; for (let i = 3; i < d.length; i += 4) a += d[i]; return sp + (a > 0 ? '' : ' FAIL'); }).join(' · ')));
 await shot('terreno-macchia', 1.2);
+// 0.23: Oschiri, Vicky in piazza e le tre missioni delle panadas (giocate a salti)
+const tp = (x, y) => pg.evaluate(([x, y]) => { const v = player.inCar; if (v) { v.x = x; v.y = y; v.vx = v.vy = 0; } player.x = x; player.y = y; cam.x = x; cam.y = y; }, [x, y]);
+const act = () => pg.evaluate(() => { const l = ACT && ACT.label; if (ACT) ACT.fn(); return l || 'nessuno'; });
+const oq = () => pg.evaluate(() => QST ? QST.id + ' st' + QST.st + (QST.k !== undefined ? ' k' + QST.k : '') : 'nessuna');
+await pg.evaluate(() => { if (INT) exitInterior(); player.inCar = null; M1.step = 6; for (const id of ['furgone', 'consegnas', 'magasinu', 'vicky_visto']) delete sqFatte[id]; QST = null; SIDE = null; player.hp = 100; });
+{ const v = await pg.evaluate(() => { const s = oSpot('vicky'); return [s.x, s.y]; }); await tp(v[0], v[1] + 25); await wait(400);
+  console.log('Oschiri:', await pg.evaluate(() => districtAt(player.x, player.y)), '· Vicky', await pg.evaluate(() => ospMarks().includes(OSC.vicky) ? 'segnata sulla mappa' : 'FAIL non segnata'));
+  await shot('oschiri-vicky', 2.2);
+  console.log('Vicky:', await act()); await flush(); console.log('  dopo il saluto:', await oq()); }
+const step = async (k, lab) => { const p = await pg.evaluate(k => { const s = k === 'gomme' || k === 'panada' ? oRoad(k) : oSpot(k); return [s.x, s.y]; }, k); await tp(p[0], p[1] + (lab || 0)); await wait(300); const a = await act(); await flush(); await wait(200); return a; };
+console.log('Su furgone furadu:', await step('gavinu', 20), await oq(), '·', await step('gomme'), await oq(), '·', await step('panada'), await oq());
+{ const c = await pg.evaluate(() => { const s = oSpot('casa'); return [s.x, s.y]; }); await tp(c[0], c[1] + 120); await wait(500); await flush(); await shot('oschiri-casa-campagna', 1.6);
+  await pg.evaluate(() => { for (const f of foes) { f.hp = 0; f.state = 'dead'; } }); await wait(300);
+  console.log('  scagnozzi giù:', await oq(), await pg.evaluate(() => { const v = QST.van; player.inCar = v; v.ai = null; return 'furgone ' + (cars.includes(v) ? 'ok' : 'FAIL'); })); await wait(300); await flush();
+  const l = await pg.evaluate(() => { const s = oSpot('lab'); return [s.x, s.y]; }); await tp(l[0], l[1]); await wait(400); await flush(); await wait(300);
+  console.log('  consegnato:', await pg.evaluate(() => sqFatte.furgone ? 'ok completata, soldi ' + player.money + ' €' : 'FAIL ' + (QST && QST.st))); await pg.evaluate(() => { player.inCar = null; }); }
+{ const v = await pg.evaluate(() => { const s = oSpot('vicky'); return [s.x, s.y]; }); await tp(v[0], v[1] + 25); await wait(300); await act(); await flush();
+  const l = await pg.evaluate(() => { const s = oSpot('lab'); return [s.x, s.y]; }); await tp(l[0], l[1]); await wait(400); await flush(); await wait(200);
+  await pg.evaluate(() => { const v = QST.van; player.inCar = v; v.ai = null; }); await wait(300);
+  const r = []; for (let k = 0; k < 4; k++) { const t = await pg.evaluate(() => [SIDE.target.x, SIDE.target.y, Math.round(SIDE.timer)]); await tp(t[0], t[1]); await wait(400); await flush(); r.push(t[2] + ' s');
+    if (k === 0) { await wait(300); r.push('inseguitori ' + await pg.evaluate(() => (QST.goons || []).length)); await shot('oschiri-inseguimento', 1.1); } }
+  console.log('Sas consegnas:', r.join(', '), '·', await oq());
+  await pg.evaluate(() => { player.inCar = null; }); const l2 = await pg.evaluate(() => { const s = oSpot('lab'); return [s.x, s.y]; }); await tp(l2[0], l2[1]); await wait(400); await flush(); await wait(200);
+  console.log('  ', await pg.evaluate(() => sqFatte.consegnas ? 'ok completata, soldi ' + player.money + ' €' : 'FAIL ' + (QST && QST.st))); }
+{ const v = await pg.evaluate(() => { const s = oSpot('vicky'); return [s.x, s.y]; }); await tp(v[0], v[1] + 25); await wait(300); await act(); await flush();
+  const m = await pg.evaluate(() => { const s = oSpot('mag'); return [s.x, s.y]; }); await tp(m[0], m[1]); await wait(300);
+  console.log('Su magasinu:', await act(), await pg.evaluate(() => INT === MAGI ? 'dentro' : 'FAIL fuori')); await wait(400); await flush(); await pg.evaluate(() => { userZoom = 1; }); await shot('oschiri-magazzino');
+  await pg.evaluate(() => { for (const f of foes) { f.hp = 0; f.state = 'dead'; } }); await wait(300);
+  const got = []; for (const p of [...await pg.evaluate(() => MAG_PICK), await pg.evaluate(() => MAG_FOGLIO)]) { await pg.evaluate(([x, y]) => { player.x = x; player.y = y + 8; }, [p.x, p.y]); await wait(250); got.push(await act()); await flush(); }
+  console.log('  ', got.join(' '), await oq()); await pg.evaluate(() => exitInterior()); const l = await pg.evaluate(() => { const s = oSpot('lab'); return [s.x, s.y]; }); await tp(l[0], l[1]); await wait(400); await flush(); await wait(300);
+  console.log('  ', await pg.evaluate(() => sqFatte.magasinu ? 'ok completata, panadas nello zaino: ' + (player.inv.panadas || 0) : 'FAIL ' + (QST && QST.st)),
+    await pg.evaluate(() => { player.hp = 50; useItem('panadas'); return 'salute dopo una panada ' + Math.round(player.hp); })); }
 console.log(errs.length ? 'ERRORI:\n' + errs.join('\n') : 'Nessun errore JS');
 await b.close(); srv.close();

@@ -109,7 +109,7 @@ for f in d['features']:
     if 0<x<W and 0<y<H: LBL.append([p['name'],round(x*2),round(y*2)])
 x,y=P(9.00315,40.58430);LBL.append(['Studio Podere 173',round(x*2),round(y*2)])
 TOWNS=[('OZIERI',9.0010,40.5880,1400),('SAN NICOLA',8.9905,40.6100,650),('CHILIVANI',8.9310,40.6125,800),('TULA',8.9826,40.7322,900),
- ('NUGHEDU S.N.',9.0524,40.5578,700),('PLOAGHE',8.7488,40.6703,1100),('ARDARA',8.8105,40.6214,700),('ERULA',8.9443,40.7915,600),('MORES',8.8325,40.5480,900)]
+ ('NUGHEDU S.N.',9.0524,40.5578,700),('PLOAGHE',8.7488,40.6703,1100),('ARDARA',8.8105,40.6214,700),('ERULA',8.9443,40.7915,600),('MORES',8.8325,40.5480,900),('OSCHIRI',9.1018,40.7190,1000)]
 DIST=[[t,round(P(lo,la)[0]*2),round(P(lo,la)[1]*2),r] for t,lo,la,r in TOWNS if 0<P(lo,la)[0]<W and 0<P(lo,la)[1]<H]
 # rilievi: griglia 50 m, dati dalla vecchia immagine dove c'e', altrove riempiti
 s,tx,ty=3385802.84907757,-1776577.82020279,-1273909.69455131

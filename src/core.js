@@ -622,7 +622,7 @@ function spawnPed(){const pts=edgePointsNear(player.x,player.y,450,1100,E=>E.ped
     if(p.k<1||p.k>=EDGES[ei].n)continue;const E=EDGES[ei],r=ep(E,p.dir,p.k-1);const q=ep(E,p.dir,p.k);const dx=q[0]-r[0],dy=q[1]-r[1],l=Math.hypot(dx,dy)||1,o=pedOff(E)*p.side;
     p.x=r[0]-dy/l*o;p.y=r[1]+dx/l*o;if(solidAt(p.x,p.y))continue;peds.push(p);return;}}
 function manageSpawns(){
-  for(let i=cars.length-1;i>=0;i--){const c=cars[i];if(c===player.inCar)continue;const d=Math.hypot(c.x-player.x,c.y-player.y);
+  for(let i=cars.length-1;i>=0;i--){const c=cars[i];if(c===player.inCar||c.keep)continue;const d=Math.hypot(c.x-player.x,c.y-player.y);
     if(d>2600||(c.ai==='police'&&wanted===0&&d>700))cars.splice(i,1);}
   for(let i=peds.length-1;i>=0;i--){const p=peds[i];if(Math.hypot(p.x-player.x,p.y-player.y)>1500||(p.state==='dead'&&p.t<=0))peds.splice(i,1);}
   if(cars.filter(c=>c.ai==='traffic').length<12)spawnCar('traffic',900,1900);
@@ -719,7 +719,7 @@ function update(dt){
   time+=dt;player.hitCd-=dt;
   if(player.inCar&&player.inCar.heli)heliStep(dt);
   else if(player.inCar){const c=player.inCar;stepCar(c,playerCarInput(c),dt);player.x=c.x;player.y=c.y;player.a=c.a;player.lv=c.lv;player.br=c.br;}else stepFoot(dt);
-  for(const c of cars){if(c===player.inCar)continue;const inp=c.ai==='traffic'?aiTraffic(c):c.ai==='police'?aiPolice(c,dt):{throttle:0,steer:0,hand:true};stepCar(c,inp,dt);}
+  for(const c of cars){if(c===player.inCar)continue;const inp=c.ai==='traffic'?aiTraffic(c):c.ai==='police'?aiPolice(c,dt):c.ai==='goon'?aiGoon(c,dt):{throttle:0,steer:0,hand:true};stepCar(c,inp,dt);}
   collisions();for(const p of peds){updatePed(p,dt);updLv(p);}updateAnimals(dt);
   if(wanted>0&&time-lastCrime>16&&time-lastDecay>7){wanted--;lastDecay=time;}
   if(time-player.lastHurt>5)player.hp=Math.min(100,player.hp+3*dt);

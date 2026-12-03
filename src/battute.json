@@ -413,5 +413,193 @@
     }
    ]
   }
- ]
+ ],
+ "oschiri": {
+  "_nota": "Vicky a Oschiri e le missioni delle panadas di Bachisia (inventata). Ogni battuta: [chi parla, testo]. Davanti al testo puoi mettere [ride], [arrabbiato], [sorpreso]. {nome} = nome del giocatore.",
+  "vicky_saluto": [
+   [
+    "vicky",
+    "[ride] {nome}! Pure tu a Oschiri? Qui almeno l'aria profuma di panadas."
+   ],
+   [
+    "vicky",
+    "Hai mai assaggiato quelle di Bachisia? Dopo non torni più indietro."
+   ]
+  ],
+  "vicky_chiacchiere": [
+   "[ride] Oschiri è piccola, ma le panadas sono enormi.",
+   "Se passi da Bachisia dille che la sua amica preferita ha fame.",
+   "Il lago di sera è bellissimo. Ma non dirlo a nessuno, sennò si riempie.",
+   "Disegnare è facile. Stare zitti quando serve, quello è difficile."
+  ],
+  "vicky_dopo": [
+   "[ride] Ancora qui? Bachisia ti ha adottato, ormai.",
+   "Quel foglio... ne parliamo con Gem. A voce bassa.",
+   "Grazie, {nome}. Sul serio."
+  ],
+  "furto": [
+   [
+    "vicky",
+    "[ride] {nome}! Che fortuna, cercavo proprio qualcuno con le mani buone. E non parlo di tatuaggi."
+   ],
+   [
+    "vicky",
+    "La mia amica Bachisia fa le panadas più buone di Oschiri. Stamattina le hanno rubato il furgone, con tutto il carico dentro."
+   ],
+   [
+    "tu",
+    "[sorpreso] Il furgone delle panadas? Ma chi ruba delle panadas?"
+   ],
+   [
+    "vicky",
+    "[arrabbiato] Gente brutta, con i giubbotti scuri. Gli stessi che a Ozieri fanno i prepotenti."
+   ],
+   [
+    "vicky",
+    "Tziu Gavinu era in piazza e ha visto tutto: lo trovi vicino alla chiesa. Io sto con Bachisia, che è disperata."
+   ],
+   [
+    "tu",
+    "Ci penso io. Tu tienile acceso il forno."
+   ]
+  ],
+  "gavinu": [
+   [
+    "gavinu",
+    "Il furgone bianco? L'ho visto, l'ho visto. Due con la faccia da galera, guidavano come matti."
+   ],
+   [
+    "gavinu",
+    "Sono scesi verso la campagna, a sud-est. Hanno pure preso la curva sul marciapiede, guarda tu."
+   ],
+   [
+    "tu",
+    "Grazie, tziu. Vado a riprenderlo."
+   ]
+  ],
+  "gomme": [
+   [
+    "tu",
+    "Segni di gomme freschi. Hanno frenato forte qui e sono andati giù verso la campagna."
+   ]
+  ],
+  "panada": [
+   [
+    "tu",
+    "[sorpreso] Una panada per terra. Intera. Questa gente non ha rispetto di niente."
+   ],
+   [
+    "tu",
+    "Il furgone è passato di qui. Non può essere lontano."
+   ]
+  ],
+  "casa": [
+   [
+    "corvo",
+    "[arrabbiato] Ehi! Questa è proprietà privata. Girati e sparisci."
+   ],
+   [
+    "tu",
+    "Il furgone. Le chiavi. Adesso."
+   ]
+  ],
+  "furgone_preso": [
+   [
+    "tu",
+    "Le panadas sono ancora dentro. Piano, adesso: si torna da Bachisia senza rompere niente."
+   ]
+  ],
+  "furto_fine": [
+   [
+    "bachisia",
+    "[ride] Il mio furgone! E le panadas... quasi tutte intere! {nome}, sei un angelo."
+   ],
+   [
+    "vicky",
+    "[ride] Te l'avevo detto, Bachisia. Questo non molla mai."
+   ],
+   [
+    "bachisia",
+    "Tieni, e non dire di no. Torna quando vuoi: ho un sacco di consegne e non mi fido più a mandare nessuno."
+   ]
+  ],
+  "consegne_inizio": [
+   [
+    "bachisia",
+    "Allora, {nome}: quattro consegne, e le panadas devono arrivare calde."
+   ],
+   [
+    "bachisia",
+    "Il bar in piazza, la festa a Santo Stefano, Tzia Maddalena qui in paese e mia zia a Ozieri."
+   ],
+   [
+    "vicky",
+    "Occhio che quelli sono tornati: girano con una macchina scura. Se ti seguono, seminali. E non sbattere!"
+   ]
+  ],
+  "consegna_ok": [
+   "[ride] Calde calde! Grazie, saluta Bachisia.",
+   "[ride] Profumo di panadas... adesso la festa può cominciare!",
+   "Che bontà. Dille che la prossima volta ne voglio il doppio.",
+   "[ride] Mia nipote è un tesoro, e pure tu. Grazie!"
+  ],
+  "consegne_fine": [
+   [
+    "bachisia",
+    "[ride] Tutte consegnate e pure calde! Sei meglio del corriere."
+   ],
+   [
+    "vicky",
+    "[ride] Corriere? Questo è un artista."
+   ]
+  ],
+  "magasinu_inizio": [
+   [
+    "vicky",
+    "{nome}, ascolta. Ho seguito la macchina scura... da lontano, tranquillo."
+   ],
+   [
+    "vicky",
+    "Hanno un magazzino in campagna, verso ovest. Dentro ci sono le ultime casse di Bachisia, e chissà cos'altro."
+   ],
+   [
+    "tu",
+    "Vado io. Tu resta qui."
+   ],
+   [
+    "vicky",
+    "[ride] Era quello che volevo sentirti dire."
+   ]
+  ],
+  "magasinu_dentro": [
+   [
+    "corvo",
+    "[arrabbiato] Ancora tu! Stavolta da qui non esci."
+   ]
+  ],
+  "foglio": [
+   [
+    "tu",
+    "[sorpreso] Un foglio con un timbro: «Il Commendatore ringrazia. La merce di Oschiri è solo l'inizio: il Logudoro si compra un pezzo alla volta.»"
+   ],
+   [
+    "tu",
+    "Il Commendatore... Le panadas erano solo una scusa. Qui sotto c'è qualcosa di grosso."
+   ]
+  ],
+  "magasinu_fine": [
+   [
+    "bachisia",
+    "Le mie casse! {nome}, non so proprio come ringraziarti."
+   ],
+   [
+    "bachisia",
+    "[ride] Ecco: una scorta di panadas tutta per te. Quando sei a pezzi, una panada e torni come nuovo."
+   ],
+   [
+    "vicky",
+    "Il foglio però tienilo tu. Ne parliamo con Gem... a voce bassa."
+   ]
+  ]
+ }
 }

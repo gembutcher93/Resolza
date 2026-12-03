@@ -60,12 +60,15 @@
   "antoni": {"base": "giovane_m", "nome": "Antoni", "capelli": {"stile": "sfumati", "colore": "#1a1410"}, "barba": {"tipo": "curata", "colore": "#1a1410"}, "pelle": "#b07a4f"},
   "furbu": {"base": "adulto_m", "nome": "Il furbo della sbarra", "occhiali": {"tipo": "squadrati", "colore": "#111"}, "vestiti": {"tipo": "camicia", "colore": "#c9a7ff"}},
   "agente": {"base": "adulta_f", "nome": "Agente allo sportello", "capelli": {"stile": "raccolti", "colore": "#2a1d14"}, "vestiti": {"tipo": "divisa", "colore": "#22324f", "accento": "#cfd6e0", "scritta": "POLIZIA"}, "bocca": "seria"},
-  "infermiera": {"base": "giovane_f", "nome": "Infermiera", "vestiti": {"tipo": "maglietta", "colore": "#86bfe0"}}
+  "infermiera": {"base": "giovane_f", "nome": "Infermiera", "vestiti": {"tipo": "maglietta", "colore": "#86bfe0"}},
+  "bachisia": {"base": "adulta_f", "nome": "Bachisia", "soprannome": "le panadas di Oschiri", "capelli": {"stile": "raccolti", "colore": "#3b2414"}, "vestiti": {"tipo": "camicia", "colore": "#f1ede4"}, "bocca": "sorriso"},
+  "gavinu": {"base": "anziano_coppola", "nome": "Tziu Gavinu", "vestiti": {"tipo": "giubbotto", "colore": "#4a4a3a"}},
+  "cliente": {"base": "adulta_f", "nome": "Cliente", "capelli": {"stile": "caschetto", "colore": "#5a3a22"}}
  },
  "parlanti": {
   "gem": "gem", "incognito": "gem_maschera", "luca": "luca", "vicky": "vicky", "aldo": "aldo", "rai": "rai", "manunta": "manunta", "radio": "manunta", "alessia": "alessia",
   "suppio": "supio", "marilena": "marilena", "timpanari": "timpanari", "corvo": "corvo", "commendatore": "commendatore", "sucorvu": "sucorvu",
   "bonaria": "bonaria", "annetta": "annetta", "peppina": "peppina", "bachis": "bachis", "larentu": "larentu", "antoni": "antoni",
-  "furbu": "furbu", "agente": "agente", "infermiera": "infermiera", "tu": "tu"
+  "furbu": "furbu", "agente": "agente", "infermiera": "infermiera", "bachisia": "bachisia", "gavinu": "gavinu", "cliente": "cliente", "tu": "tu"
  }
 }

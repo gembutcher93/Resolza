@@ -159,7 +159,7 @@ function apeStart(){const q=QST,pts=CPM.map(([x,y])=>{const n=nearestDriveNode(x
 function apeText(){const q=QST;SIDE.text='Checkpoint '+(q.k+1)+'/'+q.cp.length+' · oro sotto '+q.oro+' s';}
 
 function sqUpdate(dt){const q=QST;if(!q)return;
-  if(SIDE&&SIDE.timer!==undefined&&(q.id!=='ape'||q.cp)){SIDE.timer-=dt;if(SIDE.timer<=0){if(q.id==='pane')sqFail('Troppo tardi','Il pane si è freddato');else sqFail('FUORI TEMPO','Tziu Bachis scuote la testa: riprova');return;}}
+  if(SIDE&&SIDE.timer!==undefined&&(q.id!=='ape'||q.cp)){SIDE.timer-=dt;if(SIDE.timer<=0){if(q.id==='pane')sqFail('Troppo tardi','Il pane si è freddato');else sqFail('FUORI TEMPO',q.late||'Tziu Bachis scuote la testa: riprova');return;}}
   if(INT)return;const tg=SIDE&&SIDE.target,d=tg?Math.hypot(player.x-tg.x,player.y-tg.y):1e9,slow=!player.inCar||Math.hypot(player.inCar.vx,player.inCar.vy)<60;
   if(q.id==='pane'){const c=player.inCar;let hit=0;if(c){const s=Math.hypot(c.vx,c.vy);if(q.lastSp-s>110)hit=(q.lastSp-s)/5;q.lastSp=s;}else q.lastSp=0;
     if(player.hp<q.lastHp-1)hit+=15;q.lastHp=player.hp;
