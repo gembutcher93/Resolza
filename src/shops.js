@@ -28,6 +28,8 @@ fixPOI(/^Torino$/,{n:'Caffè Torino',dx:TOR_D[0]+.6*Math.cos(TOR_A),dy:TOR_D[1]+
 const CARDINALE=placePOI({n:'Cardinale caffè',c:0,t:'cafe',custom:'cardinale',x:30357,y:25302,dx:30356.1,dy:25298.7,a:-1.338});
 {const m=POIS.find(p=>p.n==='Manunta'&&/shoes/.test(p.t));if(m){m.n='Manunta Sport Calzature';const d=doorOf(m),t=roadTangent(d.x,d.y);
   POIS.push({i:9000+POIS.length,c:2,n:'Armeria',t:'weapons',custom:'armeria',x:m.x-t[0]*90,y:m.y-t[1]*90,door:{x:d.x-t[0]*90,y:d.y-t[1]*90,a:d.a}});}}
+// Oschiri: bar pizzeria Rosso 27, viale Italia 24 (indirizzo da Gem; il civico è stimato lungo la via). Posto amico: lì lavoricchia Vicky.
+const ROSSO27=placePOI({n:'Rosso 27',c:0,t:'bar',x:39047,y:10451,dx:39045,dy:10445.5,a:-1.926});
 placePOI({n:"L'Isola fiorita di Pietro Amati",c:2,t:'florist',custom:'fioraio',x:30283,y:25381,dx:30280.2,dy:25381,a:Math.PI});
 
 /* ---------- La Centrale: ragazzi davanti all'ingresso e musica ---------- */

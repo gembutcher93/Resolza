@@ -415,27 +415,27 @@
   }
  ],
  "oschiri": {
-  "_nota": "Vicky a Oschiri e le missioni delle panadas di Bachisia (inventata). Ogni battuta: [chi parla, testo]. Davanti al testo puoi mettere [ride], [arrabbiato], [sorpreso]. {nome} = nome del giocatore.",
+  "_nota": "Vicky a Oschiri (la trovi al bar pizzeria Rosso 27, di un suo amico: è un locale vero, solo cose belle) e le missioni delle panadas di Bachisia (inventata). Ogni battuta: [chi parla, testo]. Davanti al testo puoi mettere [ride], [arrabbiato], [sorpreso]. {nome} = nome del giocatore.",
   "vicky_saluto": [
    [
     "vicky",
-    "[ride] {nome}! Pure tu a Oschiri? Qui almeno l'aria profuma di panadas."
+    "[ride] {nome}! Pure tu a Oschiri? Benvenuto al Rosso 27: il mio amico mi fa dare una mano qui, tra un disegno e l'altro."
    ],
    [
     "vicky",
-    "Hai mai assaggiato quelle di Bachisia? Dopo non torni più indietro."
+    "Siediti, che qui la pizza è buona davvero. E se passa Bachisia con le panadas, sei a posto per una settimana."
    ]
   ],
   "vicky_chiacchiere": [
-   "[ride] Oschiri è piccola, ma le panadas sono enormi.",
+   "[ride] Oschiri è piccola, ma al Rosso 27 c'è sempre qualcuno con cui fare due chiacchiere.",
    "Se passi da Bachisia dille che la sua amica preferita ha fame.",
    "Il lago di sera è bellissimo. Ma non dirlo a nessuno, sennò si riempie.",
-   "Disegnare è facile. Stare zitti quando serve, quello è difficile."
+   "Tra un tavolo e l'altro disegno sui tovaglioli. Il mio amico dice che prima o poi li incornicia."
   ],
   "vicky_dopo": [
-   "[ride] Ancora qui? Bachisia ti ha adottato, ormai.",
+   "[ride] Ancora qui? Bachisia ti ha adottato, ormai. E pure il Rosso 27.",
    "Quel foglio... ne parliamo con Gem. A voce bassa.",
-   "Grazie, {nome}. Sul serio."
+   "Grazie, {nome}. Sul serio. Il prossimo giro lo offro io."
   ],
   "furto": [
    [
@@ -456,11 +456,11 @@
    ],
    [
     "vicky",
-    "Tziu Gavinu era in piazza e ha visto tutto: lo trovi vicino alla chiesa. Io sto con Bachisia, che è disperata."
+    "Tziu Gavinu era in piazza e ha visto tutto: lo trovi vicino alla chiesa. Io resto qui al Rosso 27 con Bachisia, che è disperata."
    ],
    [
     "tu",
-    "Ci penso io. Tu tienile acceso il forno."
+    "Ci penso io. Tu tienile compagnia: il furgone lo riporto qui."
    ]
   ],
   "gavinu": [
@@ -526,22 +526,22 @@
   "consegne_inizio": [
    [
     "bachisia",
-    "Allora, {nome}: quattro consegne, e le panadas devono arrivare calde."
+    "Allora, {nome}: il furgone è qui davanti al Rosso 27. Quattro consegne, e le panadas devono arrivare calde."
    ],
    [
     "bachisia",
-    "Il bar in piazza, la festa a Santo Stefano, Tzia Maddalena qui in paese e mia zia a Ozieri."
+    "Tziu Gavinu a San Demetrio, la festa a Santo Stefano, Tzia Maddalena qui in paese e un signore che parte in treno dalla stazione."
    ],
    [
     "vicky",
-    "Occhio che quelli sono tornati: girano con una macchina scura. Se ti seguono, seminali. E non sbattere!"
+    "Occhio che quelli sono tornati: girano con una macchina scura. Se ti seguono, seminali. E non sbattere! Ogni consegna ha il suo tempo."
    ]
   ],
   "consegna_ok": [
    "[ride] Calde calde! Grazie, saluta Bachisia.",
    "[ride] Profumo di panadas... adesso la festa può cominciare!",
    "Che bontà. Dille che la prossima volta ne voglio il doppio.",
-   "[ride] Mia nipote è un tesoro, e pure tu. Grazie!"
+   "[ride] Giusto in tempo, il treno è quasi qui! Grazie, e saluta Bachisia."
   ],
   "consegne_fine": [
    [
@@ -550,7 +550,7 @@
    ],
    [
     "vicky",
-    "[ride] Corriere? Questo è un artista."
+    "[ride] Corriere? Questo è un artista. Dai, entra che ti offro qualcosa."
    ]
   ],
   "magasinu_inizio": [
@@ -564,7 +564,7 @@
    ],
    [
     "tu",
-    "Vado io. Tu resta qui."
+    "Vado io. Tu resta qui al Rosso 27."
    ],
    [
     "vicky",
@@ -590,7 +590,7 @@
   "magasinu_fine": [
    [
     "bachisia",
-    "Le mie casse! {nome}, non so proprio come ringraziarti."
+    "Le mie casse! Proprio qui davanti al Rosso 27. {nome}, non so proprio come ringraziarti."
    ],
    [
     "bachisia",

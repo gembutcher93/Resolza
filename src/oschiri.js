@@ -1,12 +1,14 @@
 /* =====================================================================
-   FURO 0.23 – Oschiri, il paese di Vicky: dopo la missione 1 la trovi nella piazza del Comune con il "!".
+   FURO 0.23 – Oschiri, il paese di Vicky: dopo la missione 1 la trovi al bar pizzeria Rosso 27 (viale Italia, posto amico) con il "!".
+   Bachisia porta lì il furgone e le panadas: ritiri e riconsegne delle missioni passano dal Rosso 27.
    Missioni delle panadas di Bachisia (inventata) contro gli scagnozzi del Commendatore (inventati):
    Su furgone furadu (indizi, casa di campagna, furgone con il carico), Sas consegnas (4 consegne a tempo,
    inseguitori da seminare), Su magasinu (magazzino in campagna, casse, il foglio). Battute in battute.json → oschiri.
    ===================================================================== */
 const BO=BATTUTE.oschiri,OM=(x,y)=>({x:x*PXM,y:y*PXM});
-const OSC={vicky:OM(38600,10530),lab:OM(38950,10350),gavinu:OM(38700,10700),gomme:OM(39150,11050),panada:OM(39550,11800),casa:OM(39828,12396),mag:OM(36120,11365),
-  cons:[{n:'il bar in piazza',...OM(38650,10420)},{n:'la festa di Santo Stefano',...OM(39315,9566)},{n:'Tzia Maddalena',...OM(38250,10900)},{n:'la zia di Bachisia, a Ozieri',...OM(30560,24930)}]};
+const OSC={vicky:OM(39048.5,10443),lab:OM(39041,10446.5),gavinu:OM(38700,10700),gomme:OM(39150,11050),panada:OM(39550,11800),casa:OM(39828,12396),mag:OM(36120,11365),
+  cons:[{n:'Tziu Gavinu, vicino a San Demetrio',...OM(38700,10700)},{n:'la festa di Santo Stefano',...OM(39315,9566)},{n:'Tzia Maddalena',...OM(38250,10900)},{n:'un viaggiatore alla stazione',...OM(39440,11080)}]};
+LBL.push({t:'Stazione di Oschiri',...OM(39468,11095)});
 const OSC_IDS=['furgone','consegnas','magasinu'];
 Object.assign(SPEAKERS,{bachisia:{n:'Bachisia',c:'#f2d08a'},gavinu:{n:'Tziu Gavinu',c:'#9fd38a'},cliente:{n:'Cliente',c:'#e8b86a'}});
 Object.assign(ITEMS,{panadas:{n:'Panadas di Bachisia',ic:'🥟',d:'Una panada e torni come nuovo: +40 salute.'}});
@@ -72,7 +74,7 @@ function talkVicky(){const n=oNext();
   if(!sqFatte.vicky_visto){sqFatte.vicky_visto=1;lsSet(DEMO_SEC,sqFatte);say(oLines('vicky_saluto'),()=>talkVicky());return;}
   if(n==='furgone')say(oLines('furto'),()=>{QST={id:'furgone',st:0,carico:100,lastSp:0};SIDE={demo:1,t:'Su furgone furadu',text:'Parla con Tziu Gavinu, vicino alla chiesa',target:oSpot('gavinu')};sfx('pick');});
   else if(n==='consegnas')say(oLines('consegne_inizio').filter(l=>l[0]==='vicky'),()=>{QST={id:'consegnas',st:0,k:0,carico:100,lastSp:0,soldi:0,late:'Le panadas si sono freddate: riprova'};
-    SIDE={demo:1,t:'Sas consegnas',text:'Vai da Bachisia a prendere il furgone',target:oSpot('lab')};sfx('pick');});
+    SIDE={demo:1,t:'Sas consegnas',text:'Bachisia ti aspetta al Rosso 27 con il furgone',target:oSpot('lab')};sfx('pick');});
   else if(n==='magasinu')say(oLines('magasinu_inizio'),()=>{QST={id:'magasinu',st:0,got:[0,0,0],foglio:0};SIDE={demo:1,t:'Su magasinu',text:'Vai al magazzino in campagna, verso ovest',target:oSpot('mag')};sfx('pick');});}
 function consText(){const q=QST,c=OSC.cons[q.k];SIDE.text='Consegna '+(q.k+1)+'/4: '+c.n+' · carico '+Math.round(q.carico)+'%'+(q.goons&&q.goons.length?' · seminali!':'');}
 function consLeg(){const q=QST,c=OSC.cons[q.k];if(!c.s){const r=nearestRoadPoint(c.x,c.y);c.s=r?{x:r[0],y:r[1]}:freeSpotNear(c.x,c.y);}
@@ -84,7 +86,7 @@ function oscTick(dt){const q=oMine()?QST:null;if(!q)return;
       if(q.van&&!q.met&&near(OSC.casa,260)&&!INT){q.met=1;say(oLines('casa'));}
       if(q.van&&q.met&&oFoesDown()){q.st=4;SIDE.text='Prendi il furgone di Bachisia';SIDE.target=q.van;sfx('pick');}}
     else if(q.st===4){SIDE.target=q.van;if(player.inCar===q.van){q.st=5;say(oLines('furgone_preso'));SIDE.target=oSpot('lab');}}
-    else if(q.st===5){oCarico(q,dt);SIDE.text='Riporta il furgone da Bachisia · carico '+Math.round(q.carico)+'%';
+    else if(q.st===5){oCarico(q,dt);SIDE.text='Riporta il furgone da Bachisia, al Rosso 27 · carico '+Math.round(q.carico)+'%';
       if(q.carico<=0){sqFail('Le panadas sono distrutte','Il furgone è arrivato vuoto: riprova');return;}
       if(player.inCar===q.van&&near(SIDE.target,80)&&carSp(q.van)<60){const m=60+Math.round(q.carico*.9);q.van.keep=0;say(oLines('furto_fine'),()=>sqDone('furgone',m,'Su furgone furadu'));q.st=6;}}}
   else if(q.id==='consegnas'){
@@ -94,13 +96,13 @@ function oscTick(dt){const q=oMine()?QST:null;if(!q)return;
       if(q.carico<=0){sqFail('Le panadas sono distrutte','Troppe botte: riprova');return;}
       if(player.inCar===q.van&&near(SIDE.target,70)&&carSp(q.van)<70){const m=25+Math.round(q.carico*.35);q.soldi+=m;giveMoney(m,'Consegna');sfx('pick');
         say([['cliente',fill(BO.consegna_ok[q.k%BO.consegna_ok.length])]]);q.k++;
-        if(q.k>=4){for(const c of q.goons||[]){const i=cars.indexOf(c);if(i>=0)cars.splice(i,1);}q.van.keep=0;q.st=3;SIDE.text='Torna da Bachisia';SIDE.target=oSpot('lab');delete SIDE.timer;}
+        if(q.k>=4){for(const c of q.goons||[]){const i=cars.indexOf(c);if(i>=0)cars.splice(i,1);}q.van.keep=0;q.st=3;SIDE.text='Torna da Bachisia al Rosso 27';SIDE.target=oSpot('lab');delete SIDE.timer;}
         else{consLeg();if(q.k===1||q.k===3)oGoons(2);}}}
     else if(q.st===3&&near(SIDE.target,60)&&(!player.inCar||carSp(player.inCar)<60)){q.st=4;say(oLines('consegne_fine'),()=>sqDone('consegnas',40,'Sas consegnas'));}}
   else if(q.id==='magasinu'){
     if(INT===MAGI){if(q.st===0){q.st=1;oFoes({x:115,y:90},5,1);say(oLines('magasinu_dentro'));SIDE.text='Sconfiggi gli scagnozzi';}
       if(q.st===1&&oFoesDown()){q.st=2;SIDE.text='Prendi le casse di Bachisia e guarda sul tavolo';sfx('pick');}}
-    if(q.st===3&&!INT){SIDE.text='Riporta le casse a Bachisia';SIDE.target=oSpot('lab');
+    if(q.st===3&&!INT){SIDE.text='Riporta le casse a Bachisia, al Rosso 27';SIDE.target=oSpot('lab');
       if(near(SIDE.target,60)&&(!player.inCar||carSp(player.inCar)<60)){q.st=4;removeItem('casse',3);say(oLines('magasinu_fine'),()=>{addItem('panadas',5);sqDone('magasinu',120,'Su magasinu');
         setTimeout(()=>banner('CONTINUA NEL GIOCO COMPLETO','Il Commendatore ha messo gli occhi su Oschiri',5200),3800);});}}}}
 function oscAct(){const foot=!player.inCar,q=oMine()?QST:null;
@@ -113,7 +115,7 @@ function oscAct(){const foot=!player.inCar,q=oMine()?QST:null;
     if(q.st===2&&near(oRoad('panada'),40)){setAct('ESAMINA',()=>say(oLines('panada'),()=>{q.st=3;SIDE.text='Trova il furgone nella casa di campagna';SIDE.target=oSpot('casa');}));return true;}}
   if(q&&q.id==='magasinu'&&q.st<3&&near(oSpot('mag'),40)){setAct('ENTRA',()=>enterInterior(MAGI,{x:oSpot('mag').x,y:oSpot('mag').y}));return true;}
   return false;}
-function oMagCheck(q){if(q.got.every(Boolean)&&q.foglio){q.st=3;SIDE.text='Esci e riporta le casse a Bachisia';banner('Casse recuperate','Riportale a Bachisia',2200);}}
+function oMagCheck(q){if(q.got.every(Boolean)&&q.foglio){q.st=3;SIDE.text='Esci e riporta le casse a Bachisia';banner('Casse recuperate','Riportale a Bachisia, al Rosso 27',2200);}}
 
 /* ---------- aggancio ai sistemi della demo ---------- */
 Object.assign(ITEMS,{casse:{n:'Casse di panadas',ic:'📦',d:'Le ultime casse di Bachisia, rubate dai Corvos.'}});
