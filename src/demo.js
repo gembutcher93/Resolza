@@ -77,14 +77,21 @@ $('pcodes').addEventListener('click',()=>{setPause(false);openCodes();});
 const STOPS=FERMATE.map(f=>({n:f[0].toLowerCase().replace(/(^|[\s.'(-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()).replace(/ Fs$/,' FS').replace(/`/g,'\''),x:f[1]*PXM,y:f[2]*PXM,l:f[3]}));
 function stopSpot(s){if(!s.s)s.s=freeSpotNear(s.x,s.y);return s.s;}
 function openBus(s){const seen=new Set([s.n]),out=[];for(const o of STOPS){if(seen.has(o.n)||!o.l.some(l=>s.l.includes(l))||Math.hypot(o.x-s.x,o.y-s.y)<3000)continue;seen.add(o.n);out.push(o);}
-  out.sort((a,b)=>a.n.localeCompare(b.n,'it'));$('bustitle').textContent='Fermata '+s.n;
-  const L=$('buslist');L.innerHTML='';for(const o of out){const b=document.createElement('button');b.innerHTML=`${o.n}<small>${fmtD(Math.hypot(o.x-s.x,o.y-s.y)/PXM)}</small>`;b.onclick=()=>busGo(o);L.appendChild(b);}
+  out.sort((a,b)=>a.n.localeCompare(b.n,'it'));$('bustitle').textContent='Fermata '+s.n;$('bussub').textContent='Bus ARST: scegli dove scendere.';
+  const L=$('buslist');L.innerHTML='';for(const o of out){const b=document.createElement('button');b.innerHTML=`${o.n}<small>${fmtD(Math.hypot(o.x-s.x,o.y-s.y)/PXM)}</small>`;b.onclick=()=>busGo(o,o.l.find(l=>s.l.includes(l)));L.appendChild(b);}
   if(!out.length)L.innerHTML='<p>Da qui non parte nessuna linea.</p>';$('busov').style.display='flex';paused=true;sfx('tick');}
 $('busclose').addEventListener('click',()=>{$('busov').style.display='none';paused=false;});
-function busGo(o){$('busov').style.display='none';const f=$('fade');$('fadetxt').textContent='🚌 In viaggio verso '+o.n+'…';f.style.display='flex';paused=true;
+function busGo(o,line,treno){$('busov').style.display='none';const f=$('fade');
+  $('fadetxt').innerHTML=`<div class="veh">${treno?'🚆':'🚌'}</div>${line?line+' · ':''}In viaggio verso ${o.n}…`;f.style.display='flex';paused=true;
   noise(1.4,.12,260);tone(82,1.4,'sawtooth',.05,70);
   setTimeout(()=>{const p=stopSpot(o);player.x=p.x;player.y=p.y;player.lv=-1;player.br=null;cam.x=p.x;cam.y=p.y;curDistrict=districtAt(p.x,p.y);showDistrict(curDistrict);
-    for(let k=0;k<25;k++)manageSpawns();setTimeout(()=>{f.style.display='none';paused=false;banner(o.n,'Arrivato in bus',2000);},500);},1300);}
+    for(let k=0;k<25;k++)manageSpawns();setTimeout(()=>{f.style.display='none';paused=false;banner(o.n,treno?'Arrivato in treno':'Arrivato in bus',2000);},500);},1300);}
+
+// treno Chilivani ↔ Oschiri (linea Chilivani – Olbia): stesso viaggio rapido del bus
+const STAZ=[{n:'Stazione di Chilivani',x:24660*PXM,y:22608*PXM},{n:'Stazione di Oschiri',x:39468*PXM,y:11078*PXM}];
+function openTrain(s){$('bustitle').textContent=s.n;$('bussub').textContent='Treno della linea Chilivani – Olbia: scegli dove scendere.';const L=$('buslist');L.innerHTML='';
+  for(const o of STAZ){if(o===s)continue;const b=document.createElement('button');b.innerHTML=`${o.n}<small>${fmtD(Math.hypot(o.x-s.x,o.y-s.y)/PXM)}</small>`;b.onclick=()=>busGo(o,'Chilivani – Olbia',1);L.appendChild(b);}
+  $('busov').style.display='flex';paused=true;sfx('tick');}
 
 /* ---------- missioni secondarie (personaggi inventati) ---------- */
 Object.assign(SPEAKERS,{bonaria:{n:'Tzia Bonaria',c:'#e8b86a'},annetta:{n:'Tzia Annetta',c:'#e8b86a'},bachis:{n:'Tziu Bachis',c:'#9fd38a'},larentu:{n:'Tziu Larentu',c:'#7bc7e3'},
@@ -190,6 +197,7 @@ function demoTick(dt){if(SCAN){SCAN.t+=dt;if(SCAN.t>.8){const i=SCAN.i;SCAN=null
   if(QST&&QST.id==='manifesti'&&foot&&!QST.chase){for(const p of POSTERS)if(!p.ok&&Math.hypot(p.x-player.x,p.y-player.y)<30){setAct('ATTACCA',()=>postPoster(p));return;}}
   if(sqOpen()&&foot)for(const n of NPCS){if(Math.abs(n.x*PXM-player.x)>200||Math.abs(n.y*PXM-player.y)>200)continue;const s=npcSpot(n);if(Math.hypot(s.x-player.x,s.y-player.y)<34){setAct('PARLA',()=>talk(n));return;}}
   if(foot)for(const s of STOPS){if(Math.abs(s.x-player.x)>300||Math.abs(s.y-player.y)>300)continue;const p=stopSpot(s);if(Math.hypot(p.x-player.x,p.y-player.y)<36){setAct('BUS',()=>openBus(s));return;}}
+  if(foot)for(const s of STAZ){if(Math.abs(s.x-player.x)>300||Math.abs(s.y-player.y)>300)continue;const p=stopSpot(s);if(Math.hypot(p.x-player.x,p.y-player.y)<40){setAct('TRENO',()=>openTrain(s));return;}}
   setAct(null);}
 
 /* ---------- disegno ---------- */
@@ -205,6 +213,8 @@ function demoDraw(vis){
   for(let i=0;i<19;i++){const c=CODES[i];if(c.int||codTrovati.includes(i)||!c.s)continue;if(vis(c.s))drawSticker(c.s,i);}
   for(const s of STOPS){if(!s.s||!vis(s.s))continue;const p=s.s;ctx.fillStyle='rgba(0,0,0,.3)';circ(ctx,p.x+9,p.y+2,2.5,1);ctx.fillStyle='#7a7f86';ctx.fillRect(p.x+7,p.y-10,2,12);
     ctx.fillStyle='#1d4fa8';rr(p.x+2,p.y-17,12,8,1.5);ctx.fill();ctx.fillStyle='#fff';ctx.font='800 4px Rubik, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('ARST',p.x+8,p.y-13);}
+  for(const s of STAZ){if(!s.s||!vis(s.s))continue;const p=s.s;ctx.fillStyle='rgba(0,0,0,.3)';circ(ctx,p.x+9,p.y+2,2.5,1);ctx.fillStyle='#7a7f86';ctx.fillRect(p.x+7,p.y-12,2,14);
+    ctx.fillStyle='#2a2d33';rr(p.x-1,p.y-20,18,9,1.5);ctx.fill();ctx.fillStyle='#fff';ctx.font='800 4px Rubik, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('STAZIONE',p.x+8,p.y-15.5);}
   if(QST&&QST.id==='manifesti')for(const p of POSTERS){if(!vis(p))continue;ctx.save();ctx.translate(p.x+Math.cos(p.wa)*7,p.y+Math.sin(p.wa)*7);ctx.rotate(p.wa+Math.PI/2);
     if(p.ok){ctx.fillStyle='#efe6cf';ctx.fillRect(-6,-4,12,8);ctx.fillStyle='#c0392b';ctx.fillRect(-5,-3,10,2);ctx.fillStyle='#e8762c';circ(ctx,0,1.5,1.6,1);}
     else{ctx.strokeStyle='rgba(255,255,255,.7)';ctx.setLineDash([2,2]);ctx.lineWidth=.8;ctx.strokeRect(-6,-4,12,8);ctx.setLineDash([]);}ctx.restore();}
@@ -229,5 +239,7 @@ function demoDrawScreen(){ospDrawScreen();if(NIGHT.v<.02||INT)return;const z=cam
 function demoMini(c,ox,oy,sc){if(!sqOpen())return;for(const n of [...NPCS.filter(n=>!sqFatte[n.id]).map(n=>({x:n.x*PXM,y:n.y*PXM})),...ospMarks()]){const x=(n.x-ox)*sc,y=(n.y-oy)*sc;if(x<0||y<0||x>c.canvas.width||y>c.canvas.height)continue;
   c.fillStyle='#f2b632';c.strokeStyle='#111';c.lineWidth=1.5;c.beginPath();c.arc(x,y,6,0,6.283);c.fill();c.stroke();c.fillStyle='#111';c.font='900 9px Rubik';c.textAlign='center';c.textBaseline='middle';c.fillText('!',x,y+.5);}}
 function demoBig(c,X,Y,s){if(s>(bW/30000))for(const st of STOPS){const x=X(st.x),y=Y(st.y);if(x<-10||y<-10||x>bW+10||y>bH+10)continue;c.fillStyle='#1d4fa8';c.strokeStyle='#fff';c.lineWidth=1.5;c.fillRect(x-4,y-4,8,8);c.strokeRect(x-4,y-4,8,8);}
+  for(const st of STAZ){const x=X(st.x),y=Y(st.y);if(x<-12||y<-12||x>bW+12||y>bH+12)continue;c.fillStyle='#2a2d33';c.strokeStyle='#fff';c.lineWidth=1.5;c.beginPath();c.arc(x,y,8,0,6.283);c.fill();c.stroke();
+    c.font='10px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('🚆',x,y+.5);}
   if(sqOpen())for(const n of [...NPCS.filter(n=>!sqFatte[n.id]).map(n=>({x:n.x*PXM,y:n.y*PXM})),...ospMarks()]){const x=X(n.x),y=Y(n.y);c.fillStyle='#f2b632';c.strokeStyle='#111';c.lineWidth=2;c.beginPath();c.arc(x,y,8,0,6.283);c.fill();c.stroke();
     c.fillStyle='#111';c.font='900 11px Rubik';c.textAlign='center';c.textBaseline='middle';c.fillText('!',x,y+.5);}}

@@ -227,6 +227,17 @@ console.log('Su furgone furadu:', await step('gavinu', 20), await oq(), '·', aw
   console.log('  ', got.join(' '), await oq()); await pg.evaluate(() => exitInterior()); const l = await pg.evaluate(() => { const s = oSpot('lab'); return [s.x, s.y]; }); await tp(l[0], l[1]); await wait(400); await flush(); await wait(300);
   console.log('  ', await pg.evaluate(() => sqFatte.magasinu ? 'ok completata, panadas nello zaino: ' + (player.inv.panadas || 0) : 'FAIL ' + (QST && QST.st)),
     await pg.evaluate(() => { player.hp = 50; useItem('panadas'); return 'salute dopo una panada ' + Math.round(player.hp); })); }
+// 0.24: bus Ozieri → Oschiri e treno Chilivani → Oschiri
+await pg.evaluate(() => { if (INT) exitInterior(); player.inCar = null; QST = null; SIDE = null; });
+console.log('bus Ozieri – Oschiri:', await pg.evaluate(() => new Promise(r => { const s = STOPS.find(s => /S\.Sebastiano/i.test(s.n)), p = stopSpot(s); player.x = p.x; player.y = p.y; demoTick(0.016);
+  openBus(s); const L = [...$('buslist').children].map(b => b.textContent).filter(t => /^Oschiri/.test(t)), t = STOPS.find(o => /Oschiri Stazione FS/.test(o.n));
+  busGo(t, 'Ozieri – Oschiri'); const txt = $('fadetxt').textContent;
+  setTimeout(() => r(L.length + ' fermate di Oschiri in lista, ' + (/Ozieri – Oschiri/.test(txt) ? 'ok nome linea' : 'FAIL ' + txt) + ', ' + (Math.hypot(player.x - t.x, player.y - t.y) < 400 ? 'ok arrivato a ' + t.n : 'FAIL non arrivato')), 2600); })));
+await wait(300); await shot('oschiri-fermata', 3);
+console.log('treno Chilivani → Oschiri:', await pg.evaluate(() => new Promise(r => { const s = STAZ[0], p = stopSpot(s); player.x = p.x; player.y = p.y; cam.x = p.x; cam.y = p.y; demoTick(0.016); const lab = ACT && ACT.label;
+  openTrain(s); const n = $('buslist').children.length; busGo(STAZ[1], 'Chilivani – Olbia', 1);
+  setTimeout(() => r((lab === 'TRENO' ? 'ok pulsante' : 'FAIL pulsante ' + lab) + ', ' + n + ' destinazione, ' + (Math.hypot(player.x - STAZ[1].x, player.y - STAZ[1].y) < 400 ? 'ok arrivato a Oschiri' : 'FAIL non arrivato')), 2600); })));
+await wait(300); await shot('oschiri-stazione', 3);
 // 0.23: codici dal vero (i codici in chiaro stanno solo in build/qr/codici.txt, fuori da GitHub: senza quel file le due prove si saltano)
 { const fs = await import('node:fs'), f = join(ROOT, 'build', 'qr', 'codici.txt');
   const cods = fs.existsSync(f) ? [...fs.readFileSync(f, 'utf8').matchAll(/^\d+\s+([A-Z0-9]{4}-[A-Z0-9]{4})/gm)].map(m => m[1]) : [];
