@@ -188,5 +188,12 @@ console.log('ritratti:', await pg.evaluate(() => { const out = []; for (const k 
     const g = c.getContext('2d'); g.fillStyle = '#111'; g.fillRect(0, 0, c.width, c.height); ids.forEach((id, j) => { g.fillStyle = '#eee'; g.font = '700 11px sans-serif'; g.fillText(id, 4, j * s + s / 2); ESPR.forEach((e, i) => g.drawImage(ritCanvas(id, e), 80 + i * s + 4, j * s + 4, s - 8, s - 8)); }); return c.toDataURL(); }); }
 await pg.evaluate(() => { if (INT) exitInterior(); say([['gem', '[ride] Amico! Sei arrivato giusto in tempo.'], ['tu', '[sorpreso] In tempo per cosa?'], ['gem', 'Per il prossimo lavoro. E stavolta niente domande.']]); nextLine(); nextLine(); });
 await wait(600); await pg.screenshot({ path: join(OUT, 'dialogo-ritratti.png') }); await flush();
+// 0.23: terreno morbido a pezzi da 64 m e alberi per specie
+console.log('terreno:', await pg.evaluate(() => new Promise(r => { if (INT) exitInterior(); while (dlgOpen) nextLine(); player.inCar = null; player.x = 283000; player.y = 255000; cam.x = player.x; cam.y = player.y;
+  const t0 = performance.now(); const f = () => { if (!groundQueue.size && !groundJob && performance.now() - t0 > 300) { const n = groundCache.size, ok = [...groundCache.values()].every(c => c.width === GRES);
+    const cl = new Set(); for (let i = 0; i < 400; i++) cl.add(vegC(283000 + (i % 20) * 300, 255000 + ((i / 20) | 0) * 300));
+    r((n > 0 && ok ? 'ok ' + n + ' pezzi pronti in ' + Math.round(performance.now() - t0) + ' ms' : 'FAIL nessun pezzo') + ', classi vicine ' + [...cl].sort().join('/') + ', ombre in cache ' + shadeCache.size); } else requestAnimationFrame(f); }; requestAnimationFrame(f); })));
+console.log('alberi:', await pg.evaluate(() => TREE_SP.map(sp => { const s = treeSprite(sp, 0, 3), d = s.c.getContext('2d').getImageData(s.S / 2 - 8, s.S / 2 - 8, 16, 16).data; let a = 0; for (let i = 3; i < d.length; i += 4) a += d[i]; return sp + (a > 0 ? '' : ' FAIL'); }).join(' · ')));
+await shot('terreno-macchia', 1.2);
 console.log(errs.length ? 'ERRORI:\n' + errs.join('\n') : 'Nessun errore JS');
 await b.close(); srv.close();
