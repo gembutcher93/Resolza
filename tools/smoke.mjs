@@ -238,6 +238,8 @@ console.log('treno Chilivani → Oschiri:', await pg.evaluate(() => new Promise(
   openTrain(s); const n = $('buslist').children.length; busGo(STAZ[1], 'Chilivani – Olbia', 1);
   setTimeout(() => r((lab === 'TRENO' ? 'ok pulsante' : 'FAIL pulsante ' + lab) + ', ' + n + ' destinazione, ' + (Math.hypot(player.x - STAZ[1].x, player.y - STAZ[1].y) < 400 ? 'ok arrivato a Oschiri' : 'FAIL non arrivato')), 2600); })));
 await wait(300); await shot('oschiri-stazione', 3);
+console.log('fps:', await pg.evaluate(async () => { $('pset').click(); $('sfps').click(); await new Promise(r => setTimeout(r, 700)); const a = !$('fpsbox').hidden && /fps · .* ms/.test($('fpsbox').textContent), s = lsGet(LS_FPS, false), t = $('fpsbox').textContent;
+  $('sfps').click(); $('sclose').click(); return (a ? 'ok acceso: ' + t : 'FAIL ' + t) + (s ? ', ok salvato' : ', FAIL non salvato') + ($('fpsbox').hidden ? ', ok spento' : ', FAIL'); }));
 // 0.23: codici dal vero (i codici in chiaro stanno solo in build/qr/codici.txt, fuori da GitHub: senza quel file le due prove si saltano)
 { const fs = await import('node:fs'), f = join(ROOT, 'build', 'qr', 'codici.txt');
   const cods = fs.existsSync(f) ? [...fs.readFileSync(f, 'utf8').matchAll(/^\d+\s+([A-Z0-9]{4}-[A-Z0-9]{4})/gm)].map(m => m[1]) : [];

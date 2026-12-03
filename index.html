@@ -178,6 +178,8 @@ body:not(.ingame) #topleft,body:not(.ingame) #mini,body:not(.ingame) #hint,body:
   font:800 14px Rubik,sans-serif;color:var(--fg);background:var(--panel);border:1px solid var(--line);cursor:pointer;}
 body:not(.ingame) #btnPause{display:none;}
 #pause{display:none;z-index:26;background:rgba(8,8,8,.8);}
+#settings{display:none;z-index:27;background:rgba(8,8,8,.86);}
+#fpsbox{position:fixed;top:calc(env(safe-area-inset-top,0px) + 2px);left:50%;transform:translateX(-50%);z-index:4;pointer-events:none;font:600 10px/1.2 Rubik,monospace;color:#cfe8b0;background:rgba(0,0,0,.45);padding:1px 6px;border-radius:6px;}
 /* versione di prova: pulsante azione, codici, fine della prova, bus */
 #btnAct{width:74px;height:74px;background:#7be38f;right:calc(env(safe-area-inset-right,0px) + 112px);bottom:calc(env(safe-area-inset-bottom,0px) + 132px);font-size:11px;display:none !important;}
 body.ingame.act #btnAct{display:flex !important;}
@@ -321,12 +323,14 @@ body.inside #btnPause{top:calc(env(safe-area-inset-top,0px) + 10px);}
 <button id="btnPause" aria-label="Pausa">II</button>
 <div id="zoomctl"><button id="zin" aria-label="Avvicina">+</button><button id="zout" aria-label="Allontana">−</button></div>
 <div class="overlay" id="pause"><div class="card pz"><h3>Pausa</h3><p style="margin:-6px 0 8px;opacity:.6;font-size:12px">FURO · Othieri · 0.24</p>
-<button id="presume">Riprendi</button><button id="pcodes">Codici</button><button id="pdemo">La demo</button><button id="psave">Salva partita</button><button id="phelp">Comandi</button><button id="paudio">Audio: sì</button><button id="pquit">Salva ed esci al menu</button>
+<button id="presume">Riprendi</button><button id="pcodes">Codici</button><button id="pdemo">La demo</button><button id="psave">Salva partita</button><button id="phelp">Comandi</button><button id="pset">Impostazioni</button><button id="paudio">Audio: sì</button><button id="pquit">Salva ed esci al menu</button>
 <p id="psaved"></p></div></div>
 <div class="overlay" id="demoend"><div class="de"><canvas id="dstemma" width="600" height="448" aria-label="FURO"></canvas><div id="detext"></div>
 <div class="debtn"><button id="deplay">Continua a esplorare</button><button id="deshare">Condividi</button><button id="demenu">Menu</button></div><p id="deshared"></p></div></div>
 <div class="overlay" id="codes"><div class="card"><h3>Codici</h3><div id="codetabs" role="tablist"><button id="ctgioco" role="tab" class="on">In gioco <span id="codetot"></span></button><button id="ctvero" role="tab">Dal vero <span id="codetotv"></span></button></div><div id="cpgioco"><div id="codegrid"></div></div><div id="cpvero" hidden><p class="cvhelp">Cerca i QR di FURO nei negozi e nei bar di Ozieri: scansionali con il telefono o scrivi qui il codice.</p><form id="cvform" autocomplete="off"><input id="cvin" type="text" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="12" placeholder="Inserisci codice" aria-label="Inserisci codice"><button id="cvgo" type="submit">Sblocca</button></form><p id="cvmsg" role="status"></p><div id="codegridv"></div></div><button id="codesclose">Chiudi</button></div></div>
 <div class="overlay" id="cvfound"><div class="card cvf"><h3 id="cvfh">Hai trovato un codice dal vero!</h3><div id="cvftxt"></div><button id="cvfok">Ajò!</button></div></div>
+<div class="overlay" id="settings"><div class="card pz"><h3>Impostazioni</h3><button id="sfps">Mostra fps: no</button><button id="sclose">Chiudi</button></div></div>
+<div id="fpsbox" hidden></div>
 <div class="overlay" id="busov"><div class="card"><h3 id="bustitle">Fermata</h3><p id="bussub" style="margin:-4px 0 8px;font-size:12px">Bus ARST: scegli dove scendere.</p><div id="buslist"></div><button id="busclose">Resto qui</button></div></div>
 <div id="radio"></div>
 <div class="overlay" id="liftov"><div class="card"><h3>Ascensore</h3><div id="liftlist"></div><button id="liftclose">Resto qui</button></div></div>
@@ -3979,7 +3983,7 @@ bagBadge();wpnRefresh();
    barre nascosti, il bus ARST (viaggio rapido), le 4 missioni secondarie.
    La web app è congelata: qui solo correzioni, le novità vanno nel gioco Godot.
    ===================================================================== */
-const DEMO_FINE='furo_demo_fine',DEMO_COD='furo_codici',DEMO_SEC='furo_secondarie',DEMO_URL='https://resolza.pages.dev/';
+const DEMO_FINE='furo_demo_fine',DEMO_COD='furo_codici',DEMO_SEC='furo_secondarie',DEMO_URL='https://furo.gembutcher.com/';
 function lsGet(k,def){try{const v=localStorage.getItem(k);return v?JSON.parse(v):def;}catch(e){return def;}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 
@@ -4034,13 +4038,13 @@ function openEnd(mode){if(mode==='fine')lsSet(DEMO_FINE,1);const el=$('demoend')
    :[`<h2>FINE DELLA PROVA</h2>`,`<p>Hai chiuso la prima missione. Othieri è ancora tua: girala, esplorala, cerca quello che è nascosto.</p>`,
     `<p>Questa è la <b>versione di prova</b> di FURO. La grafica che vedi è quella dei primi test, fatta per mettere in piedi la città e la storia.</p>`,
     `<p>Il gioco vero lo stiamo ridisegnando da zero: personaggi disegnati a mano, animazioni vere, macchine, scontri, nuraghi. Sarà <b>molto più esplosivo</b>.</p>`,
-    `<p class="cap"><b>Capitolo I · Othieri — in arrivo.</b></p>`,`<p class="cnt">Codici trovati: <b>${codeCount()} / 20</b></p>`];
+    `<p class="cap"><b>Capitolo I · Othieri — in arrivo.</b></p>`,`<p class="cnt">Codici trovati: <b>${codeCount()} / 20</b></p>`,`<p class="cnt">Gioca e fai giocare: <b>furo.gembutcher.com</b></p>`];
   $('detext').innerHTML=L.map((s,k)=>s.replace(/^<(\w+)/,`<$1 style="animation-delay:${.55+k*.18}s"`)).join('');$('deshared').textContent='';
   el.style.display='flex';el.classList.remove('in');void el.offsetWidth;el.classList.add('in');paused=true;sfx('win');}
 function closeEnd(){$('demoend').style.display='none';paused=false;}
 $('deplay').addEventListener('click',()=>{sfx('tick');closeEnd();});
 $('demenu').addEventListener('click',()=>{writeSave();location.reload();});
-$('deshare').addEventListener('click',async()=>{const url=location.protocol==='https:'?location.origin+location.pathname:DEMO_URL,d={title:'FURO – Othieri',text:'FURO, la versione di prova: Othieri è tua. Provala!',url},o=$('deshared');
+$('deshare').addEventListener('click',async()=>{const url=DEMO_URL,d={title:'FURO – Othieri',text:'FURO, la versione di prova: Othieri è tua. Provala!',url},o=$('deshared');
   if(navigator.share){try{await navigator.share(d);return;}catch(e){if(e&&e.name==='AbortError')return;}}
   try{await navigator.clipboard.writeText(url);o.textContent='Link copiato: '+url;}catch(e){o.textContent='Copia questo link: '+url;}});
 function openCodes(){const g=$('codegrid');g.innerHTML=CODES.map((c,i)=>codTrovati.includes(i)?`<div class="cd on"><b>#${i+1}</b><span>${c.z}</span><i>«${c.f}»</i></div>`:`<div class="cd"><b>#${i+1}</b><span>${c.z}</span><i>???</i></div>`).join('');
@@ -5035,6 +5039,19 @@ $('cvfok').addEventListener('click',()=>{$('cvfound').style.display='none';if(cv
   cvShow(r);})();
 // la coppola e la Panda seguono anche le partite caricate dopo
 {const b0=beginGame;beginGame=function(...a){const r=b0(...a);cvApply();return r;};}
+
+/* ===== impostazioni.js ===== */
+/* =====================================================================
+   FURO 0.24 – Impostazioni (Pausa → Impostazioni): interruttore "Mostra fps", salvato in furo_mostra_fps.
+   ===================================================================== */
+const LS_FPS='furo_mostra_fps';let fpsOn=!!lsGet(LS_FPS,false),fpsLast=0,fpsAcc=0,fpsN=0,fpsShow=0;
+function fpsLoop(now){if(!fpsOn)return;if(fpsLast){fpsAcc+=now-fpsLast;fpsN++;}fpsLast=now;
+  if(now-fpsShow>500&&fpsN){const ms=fpsAcc/fpsN;$('fpsbox').textContent=Math.round(1000/ms)+' fps · '+ms.toFixed(1)+' ms';fpsAcc=fpsN=0;fpsShow=now;}requestAnimationFrame(fpsLoop);}
+function fpsSet(v){fpsOn=v;lsSet(LS_FPS,v);$('sfps').textContent='Mostra fps: '+(v?'sì':'no');$('fpsbox').hidden=!v;if(v){fpsLast=0;$('fpsbox').textContent='… fps';requestAnimationFrame(fpsLoop);}}
+fpsSet(fpsOn);
+$('pset').addEventListener('click',()=>{sfx('tick');$('settings').style.display='flex';});
+$('sclose').addEventListener('click',()=>{$('settings').style.display='none';});
+$('sfps').addEventListener('click',()=>{sfx('tick');fpsSet(!fpsOn);});
 
 </script>
 <p style="position:fixed;bottom:2px;right:6px;margin:0;font-size:9px;color:rgba(255,255,255,.55);z-index:3;pointer-events:none">Mappa © OpenStreetMap contributors</p>
