@@ -1148,7 +1148,7 @@ const CREDITI={
  "fonti": [
   {"cosa": "Mappa, strade, edifici, nomi delle vie, luoghi, uso del suolo e vegetazione", "dicitura": "© OpenStreetMap contributors", "licenza": "Open Database License (ODbL) 1.0 – openstreetmap.org/copyright"},
   {"cosa": "Fermate e linee del bus", "dicitura": "ARST S.p.A. – Trasporti Regionali della Sardegna, dati GTFS", "licenza": "Dati aperti ARST. Le fermate di Oschiri e la linea Ozieri – Oschiri sono aggiunte a mano"},
-  {"cosa": "Altitudine e rilievo", "dicitura": "Immagine del rilievo fornita da Giuseppe Manunta", "licenza": "Fonte originale da indicare"},
+  {"cosa": "Altitudine e rilievo", "dicitura": "Rilievo: Tangram Heightmapper (Nextzen) – dati di altitudine Mapzen Terrain Tiles, fonti SRTM (NASA) e altre", "licenza": ""},
   {"cosa": "Caratteri", "dicitura": "Rubik (Hubert & Fischer) e Bungee (David Jonathan Ross), da Google Fonts", "licenza": "SIL Open Font License 1.1"}
  ],
  "strumenti": ["Fatto con l'aiuto di Claude (Anthropic)"],
@@ -5085,7 +5085,7 @@ const crEsc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 function crHtml(){const C=CREDITI;return`<h2>${crEsc(C.titolo)}</h2><p class="sub">${crEsc(C.sottotitolo)}</p>
 <h4>Gioco</h4><p><b>${crEsc(C.autore)}</b></p>
 <h4>Ringraziamenti</h4>${C.ringraziamenti.map(n=>`<p>${crEsc(n)}</p>`).join('')}
-<h4>Dati e fonti</h4>${C.fonti.map(f=>`<p><b>${crEsc(f.cosa)}</b></p><p>${crEsc(f.dicitura)}</p><small>${crEsc(f.licenza)}</small>`).join('')}
+<h4>Dati e fonti</h4>${C.fonti.map(f=>`<p><b>${crEsc(f.cosa)}</b></p><p>${crEsc(f.dicitura)}</p>${f.licenza?`<small>${crEsc(f.licenza)}</small>`:''}`).join('')}
 <h4>Strumenti</h4>${C.strumenti.map(n=>`<p>${crEsc(n)}</p>`).join('')}
 <h4>Gioca e fai giocare</h4><p><b>${crEsc(C.link)}</b></p>
 <p class="ver">FURO · Othieri · versione ${crEsc(VERSIONE)}</p>`;}

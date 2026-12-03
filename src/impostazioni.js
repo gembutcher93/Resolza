@@ -17,7 +17,7 @@ const crEsc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 function crHtml(){const C=CREDITI;return`<h2>${crEsc(C.titolo)}</h2><p class="sub">${crEsc(C.sottotitolo)}</p>
 <h4>Gioco</h4><p><b>${crEsc(C.autore)}</b></p>
 <h4>Ringraziamenti</h4>${C.ringraziamenti.map(n=>`<p>${crEsc(n)}</p>`).join('')}
-<h4>Dati e fonti</h4>${C.fonti.map(f=>`<p><b>${crEsc(f.cosa)}</b></p><p>${crEsc(f.dicitura)}</p><small>${crEsc(f.licenza)}</small>`).join('')}
+<h4>Dati e fonti</h4>${C.fonti.map(f=>`<p><b>${crEsc(f.cosa)}</b></p><p>${crEsc(f.dicitura)}</p>${f.licenza?`<small>${crEsc(f.licenza)}</small>`:''}`).join('')}
 <h4>Strumenti</h4>${C.strumenti.map(n=>`<p>${crEsc(n)}</p>`).join('')}
 <h4>Gioca e fai giocare</h4><p><b>${crEsc(C.link)}</b></p>
 <p class="ver">FURO · Othieri · versione ${crEsc(VERSIONE)}</p>`;}
