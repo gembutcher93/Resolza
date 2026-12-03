@@ -4810,8 +4810,8 @@ function lineExpr(l){let tx=l[1],ex=l[2]||'normale';const m=/^\[(normale|ride|ar
    FURO 0.23 – Oschiri, il paese di Vicky: dopo la missione 1 la trovi al bar pizzeria Rosso 27 (viale Italia, posto amico) con il "!".
    Bachisia porta lì il furgone e le panadas: ritiri e riconsegne delle missioni passano dal Rosso 27.
    Missioni delle panadas di Bachisia (inventata) contro gli scagnozzi del Commendatore (inventati):
-   Su furgone furadu (indizi, casa di campagna, furgone con il carico), Sas consegnas (4 consegne a tempo,
-   inseguitori da seminare), Su magasinu (magazzino in campagna, casse, il foglio). Battute in battute.json → oschiri.
+   Su furgone furadu (indizi, casa di campagna, furgone con il carico), Sas consegnas (4 consegne, timer per ogni tratta
+   calcolato sulla strada più breve, inseguitori da seminare), Su magasinu (magazzino in campagna, casse, il foglio). Battute in battute.json → oschiri.
    ===================================================================== */
 const BO=BATTUTE.oschiri,OM=(x,y)=>({x:x*PXM,y:y*PXM});
 const OSC={vicky:OM(39048.5,10443),lab:OM(39041,10446.5),gavinu:OM(38700,10700),gomme:OM(39150,11050),panada:OM(39550,11800),casa:OM(39828,12396),mag:OM(36120,11365),
@@ -4885,8 +4885,13 @@ function talkVicky(){const n=oNext();
     SIDE={demo:1,t:'Sas consegnas',text:'Bachisia ti aspetta al Rosso 27 con il furgone',target:oSpot('lab')};sfx('pick');});
   else if(n==='magasinu')say(oLines('magasinu_inizio'),()=>{QST={id:'magasinu',st:0,got:[0,0,0],foglio:0};SIDE={demo:1,t:'Su magasinu',text:'Vai al magazzino in campagna, verso ovest',target:oSpot('mag')};sfx('pick');});}
 function consText(){const q=QST,c=OSC.cons[q.k];SIDE.text='Consegna '+(q.k+1)+'/4: '+c.n+' · carico '+Math.round(q.carico)+'%'+(q.goons&&q.goons.length?' · seminali!':'');}
+// lunghezza in metri della strada più breve (A* sul grafo delle strade), con la linea d'aria × 1,4 se A* non trova la via
+function roadLen(a,b){const s=nearestDriveNode(a.x,a.y),t=nearestDriveNode(b.x,b.y),w=astar(s,t);if(!w)return Math.hypot(b.x-a.x,b.y-a.y)*1.4/PXM;
+  let l=0,px=NODES[2*s],py=NODES[2*s+1];for(let i=0;i<w.length;i+=2){l+=Math.hypot(w[i]-px,w[i+1]-py);px=w[i];py=w[i+1];}return l/PXM;}
+// timer di ogni tratta: riparte a ogni consegna. 19 m/s di media (il furgone fa 33 m/s in rettilineo) + 8 s per partire e frenare: stretto ma fattibile guidando bene
+const CONS_VMED=19,CONS_EXTRA=8;
 function consLeg(){const q=QST,c=OSC.cons[q.k];if(!c.s){const r=nearestRoadPoint(c.x,c.y);c.s=r?{x:r[0],y:r[1]}:freeSpotNear(c.x,c.y);}
-  const T=Math.round(Math.hypot(c.s.x-player.x,c.s.y-player.y)*1.35/PXM/24+35);SIDE.target=c.s;SIDE.timer=SIDE.max=T;consText();}
+  const T=Math.round(roadLen(player,c.s)/CONS_VMED+CONS_EXTRA);SIDE.target=c.s;SIDE.timer=SIDE.max=T;consText();}
 
 function oscTick(dt){const q=oMine()?QST:null;if(!q)return;
   if(q.id==='furgone'){
