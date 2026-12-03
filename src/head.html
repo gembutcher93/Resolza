@@ -197,6 +197,13 @@ body.ingame.act #btnAct{display:flex !important;}
 #deplay{background:var(--sun) !important;color:#111 !important;border-color:#000 !important;box-shadow:0 4px 0 #000;}
 #demoend.in .debtn{animation:deUp .6s 1.7s both;}#deshared{font-size:12px;color:var(--muted);min-height:1em;word-break:break-all;}
 #codes,#busov{display:none;z-index:27;background:rgba(8,8,8,.86);}
+#codetabs{display:flex;gap:6px;margin:0 0 10px;}#codetabs button{flex:1;font:800 14px Rubik,sans-serif;padding:9px 8px;border-radius:10px;border:2px solid var(--line);background:#22252a;color:var(--muted);}
+#codetabs button.on{background:var(--sun);color:#111;border-color:#000;}.cvhelp{font-size:13px;color:var(--muted);margin:0 0 8px;line-height:1.35;}
+#cvform{display:flex;gap:6px;}#cvin{flex:1;min-width:0;font:800 18px Rubik,monospace;letter-spacing:2px;text-transform:uppercase;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:#0e1013;color:var(--fg);}
+#cvform button{padding:10px 14px !important;font-size:15px !important;background:var(--sun) !important;color:#111 !important;border-color:#000 !important;}#cvmsg{min-height:1.3em;font-size:13px;margin:6px 0 4px;color:var(--muted);}#cvmsg.ok{color:#7be38f;}#cvmsg.no{color:#ffb4a8;}
+#codegridv{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:6px 0 12px;}.cd .rw{font-style:normal;font-weight:700;color:#c0392b;}.cd.on .use{margin-top:4px;font:800 11px Rubik,sans-serif;padding:5px 6px;border-radius:7px;border:1.5px solid #111;background:#f2b632;color:#111;}
+.cd.on .use.attiva{background:#111;color:#f2b632;}.cd.premio{grid-column:1/-1;}
+#cvfound{display:none;z-index:70;background:rgba(8,8,8,.9);}.cvf{text-align:center;}.cvf .fr{font:italic 600 17px/1.35 Rubik,sans-serif;color:#fff6dc;margin:8px 0 12px;}.cvf .rw{font:800 15px Rubik,sans-serif;color:var(--sun);margin:0 0 6px;}.cvf .cnt{color:var(--muted);font-size:13px;margin:0 0 14px;}
 #codegrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0 12px;}
 .cd{background:#22252a;border:1px solid var(--line);border-radius:10px;padding:7px 8px;font-size:11px;line-height:1.3;display:flex;flex-direction:column;gap:2px;}
 .cd b{font-size:12px;color:var(--muted);}.cd span{color:var(--muted);}.cd i{color:#8d8a82;}
@@ -314,7 +321,8 @@ body.inside #btnPause{top:calc(env(safe-area-inset-top,0px) + 10px);}
 <p id="psaved"></p></div></div>
 <div class="overlay" id="demoend"><div class="de"><canvas id="dstemma" width="600" height="448" aria-label="FURO"></canvas><div id="detext"></div>
 <div class="debtn"><button id="deplay">Continua a esplorare</button><button id="deshare">Condividi</button><button id="demenu">Menu</button></div><p id="deshared"></p></div></div>
-<div class="overlay" id="codes"><div class="card"><h3>Codici <span id="codetot"></span></h3><div id="codegrid"></div><button id="codesclose">Chiudi</button></div></div>
+<div class="overlay" id="codes"><div class="card"><h3>Codici</h3><div id="codetabs" role="tablist"><button id="ctgioco" role="tab" class="on">In gioco <span id="codetot"></span></button><button id="ctvero" role="tab">Dal vero <span id="codetotv"></span></button></div><div id="cpgioco"><div id="codegrid"></div></div><div id="cpvero" hidden><p class="cvhelp">Cerca i QR di FURO nei negozi e nei bar di Ozieri: scansionali con il telefono o scrivi qui il codice.</p><form id="cvform" autocomplete="off"><input id="cvin" type="text" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="12" placeholder="Inserisci codice" aria-label="Inserisci codice"><button id="cvgo" type="submit">Sblocca</button></form><p id="cvmsg" role="status"></p><div id="codegridv"></div></div><button id="codesclose">Chiudi</button></div></div>
+<div class="overlay" id="cvfound"><div class="card cvf"><h3 id="cvfh">Hai trovato un codice dal vero!</h3><div id="cvftxt"></div><button id="cvfok">Ajò!</button></div></div>
 <div class="overlay" id="busov"><div class="card"><h3 id="bustitle">Fermata</h3><p style="margin:-4px 0 8px;font-size:12px">Bus ARST: scegli dove scendere.</p><div id="buslist"></div><button id="busclose">Resto qui</button></div></div>
 <div id="radio"></div>
 <div class="overlay" id="liftov"><div class="card"><h3>Ascensore</h3><div id="liftlist"></div><button id="liftclose">Resto qui</button></div></div>

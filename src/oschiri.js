@@ -21,7 +21,7 @@ const near=(p,r)=>p&&Math.hypot(p.x-player.x,p.y-player.y)<r;
 const carSp=c=>Math.hypot(c.vx,c.vy);
 
 /* ---------- il furgone di Bachisia: un'auto vera, che non sparisce quando ti allontani ---------- */
-function oVan(p,a){const c=makeCar(p.x,p.y,a||0,null,'#f1ede4');c.model='furgone';c.keep=1;c.max=330;cars.push(c);return c;}
+function oVan(p,a){const c=makeCar(p.x,p.y,a||0,null,'#f1ede4');c.model='furgone';c.keep=1;c.bach=1;c.max=330;cars.push(c);return c;}
 function oVanAtLab(){const r=nearestRoadPoint(OSC.lab.x,OSC.lab.y),p=r?{x:r[0],y:r[1]}:freeSpotNear(OSC.lab.x+40,OSC.lab.y);return oVan(p,0);}
 // carico: cala quando sbatti (frenata brusca) o corri fuori strada
 function oCarico(q,dt){const c=player.inCar;if(c!==q.van){q.lastSp=0;return;}const s=carSp(c);let hit=0;

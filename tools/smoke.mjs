@@ -227,5 +227,27 @@ console.log('Su furgone furadu:', await step('gavinu', 20), await oq(), '·', aw
   console.log('  ', got.join(' '), await oq()); await pg.evaluate(() => exitInterior()); const l = await pg.evaluate(() => { const s = oSpot('lab'); return [s.x, s.y]; }); await tp(l[0], l[1]); await wait(400); await flush(); await wait(300);
   console.log('  ', await pg.evaluate(() => sqFatte.magasinu ? 'ok completata, panadas nello zaino: ' + (player.inv.panadas || 0) : 'FAIL ' + (QST && QST.st)),
     await pg.evaluate(() => { player.hp = 50; useItem('panadas'); return 'salute dopo una panada ' + Math.round(player.hp); })); }
+// 0.23: codici dal vero (i codici in chiaro stanno solo in build/qr/codici.txt, fuori da GitHub: senza quel file le due prove si saltano)
+{ const fs = await import('node:fs'), f = join(ROOT, 'build', 'qr', 'codici.txt');
+  const cods = fs.existsSync(f) ? [...fs.readFileSync(f, 'utf8').matchAll(/^\d+\s+([A-Z0-9]{4}-[A-Z0-9]{4})/gm)].map(m => m[1]) : [];
+  if (cods.length < 2) console.log('codici dal vero: SALTATO (manca build/qr/codici.txt, lancia node tools/qr.mjs)');
+  else {
+    const pq = await b.newPage({ viewport: { width: 400, height: 820 }, hasTouch: true, isMobile: true }); pq.on('pageerror', e => errs.push('qr: ' + e.message));
+    await pq.goto(BASE + '?c=' + cods[0].replace('-', '')); await pq.waitForTimeout(1800);
+    console.log('QR con il link (prima apertura):', await pq.evaluate(() => (getComputedStyle($('cvfound')).display === 'flex' ? 'ok schermata' : 'FAIL niente schermata') + ', ' + (lsGet(LS_CV, []).includes(0) ? 'ok sbloccato e salvato' : 'FAIL non salvato')),
+      '· indirizzo', new URL(pq.url()).search === '' ? 'ok pulito' : 'FAIL ' + pq.url());
+    await pq.screenshot({ path: join(OUT, 'codice-dal-vero.png') }); await pq.close();
+    console.log('QR a mano:', await pg.evaluate(async c => { localStorage.removeItem(LS_CVLOCK); cvErr = { n: 0, t: 0 }; openCodes(); $('ctvero').click(); const inp = $('cvin');
+      inp.value = 'zzzz-zzzz'; $('cvform').requestSubmit(); await new Promise(r => setTimeout(r, 300)); const no = $('cvmsg').textContent;
+      inp.value = c.toLowerCase().replace('-', ''); $('cvform').requestSubmit(); await new Promise(r => setTimeout(r, 300));
+      return (/non valido/.test(no) ? 'ok sbagliato rifiutato' : 'FAIL ' + no) + ', ' + (cvTrovati.includes(1) ? 'ok minuscolo senza trattino sbloccato' : 'FAIL ' + $('cvmsg').textContent) + ', tab ' + $('codetotv').textContent; }, cods[1]));
+    await pg.evaluate(() => { $('cvfound').style.display = 'none'; }); await wait(300); await pg.screenshot({ path: join(OUT, 'codici-dal-vero-menu.png') });
+    console.log('QR, 5 errori:', await pg.evaluate(async () => { for (let i = 0; i < 6; i++) { $('cvin').value = 'AAAA-AAA' + i; $('cvform').requestSubmit(); await new Promise(r => setTimeout(r, 150)); }
+      const m = $('cvmsg').textContent; localStorage.removeItem(LS_CVLOCK); cvErr = { n: 0, t: 0 }; $('codesclose').click(); return /secondi/.test(m) ? 'ok blocco di 30 s' : 'FAIL ' + m; }));
+    console.log('Panda:', await pg.evaluate(() => PANDA ? 'colore ' + PANDA.color + (PANDA.keep ? ', non sparisce' : '') : 'FAIL manca la Panda'));
+    console.log('tutti e 10:', await pg.evaluate(() => { cvTrovati = CV.map((c, i) => i); lsSet(LS_CVPANDA, 'furo'); cvApply(); if (!cars.includes(PANDA)) cars.push(PANDA);
+      player.inCar = null; player.x = PANDA.x + 30; player.y = PANDA.y + 30; cam.x = PANDA.x; cam.y = PANDA.y; return PANDA.livery ? 'ok livrea FURO, neon ' + (PANDA.neon ? 'sì' : 'no') : 'FAIL'; }));
+    await shot('panda-livrea-furo', 3.2);
+  } }
 console.log(errs.length ? 'ERRORI:\n' + errs.join('\n') : 'Nessun errore JS');
 await b.close(); srv.close();
