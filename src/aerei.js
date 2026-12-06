@@ -23,7 +23,12 @@ LBL.push({t:'Aviosuperficie di Chilivani',x:AVIO.cx,y:AVIO.cy-AVIO.Wd-90});
 const pPark=(u,v)=>({x:AVIO.cx+AVIO.ux*u+AVIO.nx*v,y:AVIO.cy+AVIO.uy*u+AVIO.ny*v});
 const PLANES=[['#e8e4da','#c4161c',-1],['#f2c230','#1d4fa8',1]].map(([c1,c2,s],i)=>{const p=pPark(AVIO.L/2-700+i*190,-(AVIO.Wd+110));
   return{plane:1,i,x:p.x,y:p.y,a:AVIO.a+Math.PI,vx:0,vy:0,sp:0,alt:0,fly:0,land:0,thr:0,rot:0,c1,c2,hx:p.x,hy:p.y,ha:AVIO.a+Math.PI,edgeT:0};});
-const HELI2=pPark(AVIO.L/2-1000,-(AVIO.Wd+150));// lato opposto all'hangarino
+// l'elicottero di Chilivani (0.27): si pilota come il moscone del dottore, con le chiavi appese nell'hangarino
+const HELI2_P=pPark(AVIO.L/2-1000,-(AVIO.Wd+150));// lato opposto all'hangarino
+const HELI2={heli:1,x:HELI2_P.x,y:HELI2_P.y,a:AVIO.a,vx:0,vy:0,alt:0,tAlt:0,rpm:0,rot:0,where:'world',fly:0,land:0,hp:100,lv:-1,br:null,base:HELI.base,park:()=>({x:HELI2_P.x,y:HELI2_P.y,a:AVIO.a})};
+HELIS.push(HELI2);
+const AVIO_KEY={x:HGRA.x-AVIO.nx*(HGRA.hw+16)+AVIO.ux*60,y:HGRA.y-AVIO.ny*(HGRA.hw+16)+AVIO.uy*60};// il gancio sulla parete dell'hangarino verso la pista
+Object.assign(ITEMS,{chiavi_avio:{n:"Chiavi dell'elicottero di Chilivani",ic:'🗝️',d:"Erano appese nell'hangarino dell'aviosuperficie. Vai all'elicottero e PILOTA."}});
 
 /* ---------- pilotare ---------- */
 let PLA=null;// l'aereo in uso
@@ -100,8 +105,15 @@ function drawPlane(g,x,y,a,s,P,shadow){g.save();g.translate(x,y);g.rotate(a);g.s
   ctx.fillStyle='#9aa1a6';ctx.fillRect(-HGRA.hl,-HGRA.hw,HGRA.hl*2,HGRA.hw*2);ctx.strokeStyle='rgba(0,0,0,.18)';ctx.lineWidth=2;for(let u=-HGRA.hl+12;u<HGRA.hl;u+=14){ctx.beginPath();ctx.moveTo(u,-HGRA.hw);ctx.lineTo(u,HGRA.hw);ctx.stroke();}
   ctx.fillStyle='#c4cacf';ctx.fillRect(-HGRA.hl,-4,HGRA.hl*2,8);ctx.fillStyle='#2b2b2b';ctx.font='800 22px Rubik, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('AVIO CHILIVANI',0,-HGRA.hw/2);ctx.restore();
   // la H dell'elicottero e l'elicottero fermo
-  ctx.fillStyle='#7b7d7a';ctx.beginPath();ctx.arc(HELI2.x,HELI2.y,70,0,6.283);ctx.fill();ctx.strokeStyle='#f2f2ee';ctx.lineWidth=4;ctx.beginPath();ctx.arc(HELI2.x,HELI2.y,62,0,6.283);ctx.stroke();
-  ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(HELI2.x+6,HELI2.y+8,34,18,AVIO.a,0,6.283);ctx.fill();drawHeli(ctx,HELI2.x,HELI2.y,AVIO.a,1.3,.7,0);
+  const hp=HELI2_P;ctx.fillStyle='#7b7d7a';ctx.beginPath();ctx.arc(hp.x,hp.y,70,0,6.283);ctx.fill();ctx.strokeStyle='#f2f2ee';ctx.lineWidth=4;ctx.beginPath();ctx.arc(hp.x,hp.y,62,0,6.283);ctx.stroke();
+  // le chiavi appese al gancio, finché non le prendi
+  {const k=AVIO_KEY;ctx.fillStyle='#8a8f96';ctx.fillRect(k.x-6,k.y-2,12,3);if(!hasItem('chiavi_avio')){ctx.fillStyle='#f2c230';ctx.beginPath();ctx.arc(k.x,k.y+5,3.2,0,6.283);ctx.fill();ctx.strokeStyle='rgba(242,194,48,'+(.4+.4*Math.sin(time*3))+')';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(k.x,k.y+5,9,0,6.283);ctx.stroke();}}
   // aerei fermi a terra (quello in volo si disegna sopra a tutto)
   for(const P of PLANES)if(!(P.alt>0)){drawPlane(ctx,P.x+4,P.y+6,P.a,1.55,P,1);drawPlane(ctx,P.x,P.y,P.a,1.55,P);}};}
 {const d0=ospDrawTop;ospDrawTop=function(){d0();if(INT)return;for(const P of PLANES)if(P.alt>0){const al=P.alt;drawPlane(ctx,P.x+al*160,P.y+al*220,P.a,1.55-al*.45,P,1);drawPlane(ctx,P.x,P.y,P.a,1.55+al*.7,P);}};}
+
+// a piedi: PRENDI le chiavi al gancio dell'hangarino, PILOTA vicino all'elicottero
+{const a0=ospAct;ospAct=function(){if(a0())return true;if(INT||player.inCar||dlgOpen)return false;
+  if(!hasItem('chiavi_avio')&&Math.hypot(player.x-AVIO_KEY.x,player.y-AVIO_KEY.y)<40){setAct('PRENDI',()=>{addItem('chiavi_avio');sfx('pick');banner("Chiavi dell'elicottero","Ora vai all'elicottero sulla H e PILOTA",2200);});return true;}
+  const h=HELI2;if(h.where==='world'&&Math.hypot(player.x-h.x,player.y-h.y)<70){setAct('PILOTA',()=>{if(hasItem('chiavi_avio'))heliBoardWorld(h);else{sfx('hurt');banner('Senza chiavi non parte',"Sono appese nell'hangarino lì accanto",2200);}});return true;}
+  return false;};}

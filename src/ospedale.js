@@ -258,17 +258,19 @@ function startMoscone(){say(BT.manunta.moscone_inizio.map(t=>['manunta',fill(t)]
 /* ---------- l'elicottero "Su moscone" ---------- */
 const HELI={heli:1,x:PAD.x,y:PAD.y,a:-Math.PI/2,vx:0,vy:0,alt:0,tAlt:0,rpm:0,rot:0,where:'tetto',fly:0,land:0,hp:100,lv:-1,br:null,cps:null};
 const MOSC_CP=[[30340,25270],[30420,25385],[30836,25585],[30960,25470],[29700,22420]];
-const HELI_MAX=430;
+const HELI_MAX=430,HELIS=[HELI];// HELIS: tutti gli elicotteri pilotabili (aerei.js aggiunge quello di Chilivani)
 function onPad(x,y){return Math.hypot(x-PAD.x,y-PAD.y)<70;}
 function landFloor(x,y){if(onPad(x,y))return .3;let bad=0;for(let k=0;k<9;k++){const a=k*.785,r=k?46:0,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;if(solidAt(px,py,1)||waterAt(px,py)){bad=1;break;}}
   return bad?-1:(forestAt(x,y)?-1:0);}
 function buildingUnder(x,y){for(let k=0;k<5;k++){const a=k*1.57,r=k?40:0;if(solidAt(x+Math.cos(a)*r,y+Math.sin(a)*r,1))return true;}return false;}
-function heliBoardWorld(){player.inCar=HELI;HELI.where='volo';HELI.fly=0;player.x=HELI.x;player.y=HELI.y;document.body.classList.add('incar');sfx('door');banner('Su moscone','DECOLLA per alzarti, SCENDI per lasciarlo',2200);}
+// l'elicottero in uso: il moscone del dottore (HELI) o quello di Chilivani (HELI2, aerei.js); stessa guida per tutti e due
+const heliCur=()=>player.inCar&&player.inCar.heli?player.inCar:HELI;
+function heliBoardWorld(h){h=h&&h.heli?h:HELI;player.inCar=h;h.where='volo';h.fly=0;player.x=h.x;player.y=h.y;document.body.classList.add('incar');sfx('door');banner(h===HELI?'Su moscone':'Elicottero di Chilivani','DECOLLA per alzarti, SCENDI per lasciarlo',2200);}
 function heliBoardRoof(){INT=null;document.body.classList.remove('inside','svc');HELI.x=PAD.x;HELI.y=PAD.y;HELI.alt=.3;HELI.tAlt=.3;HELI.vx=HELI.vy=0;intReturn={x:OSP_DOOR.x,y:OSP_DOOR.y+30};
   cam.x=PAD.x;cam.y=PAD.y;curDistrict=districtAt(PAD.x,PAD.y);heliBoardWorld();}
-function heliTakeoff(){const h=HELI;h.fly=1;h.land=0;h.tAlt=1;sfx('drum');if(QST&&QST.id==='moscone'&&QST.stage===0){QST.stage=1;radio('Dott. Manunta',BT.manunta.moscone_radio[0]);SIDE.target=h.cps[0];SIDE.text='Passa nei cerchi sopra Ozieri: 1/'+h.cps.length;}}
-function heliLand(){const h=HELI,f=landFloor(h.x,h.y);if(f<0){banner('Qui non puoi atterrare','Cerca l\'eliporto, una piazza grande o la campagna',2000);sfx('hurt');return;}h.land=1;h.tAlt=f;}
-function heliStep(dt){const h=HELI;let jx=(kd('KeyD','ArrowRight')?1:0)-(kd('KeyA','ArrowLeft')?1:0),jy=(kd('KeyS','ArrowDown')?1:0)-(kd('KeyW','ArrowUp')?1:0),m=Math.hypot(jx,jy);
+function heliTakeoff(){const h=heliCur();h.fly=1;h.land=0;h.tAlt=1;sfx('drum');if(h===HELI&&QST&&QST.id==='moscone'&&QST.stage===0){QST.stage=1;radio('Dott. Manunta',BT.manunta.moscone_radio[0]);SIDE.target=h.cps[0];SIDE.text='Passa nei cerchi sopra Ozieri: 1/'+h.cps.length;}}
+function heliLand(){const h=heliCur(),f=landFloor(h.x,h.y);if(f<0){banner('Qui non puoi atterrare','Cerca l\'eliporto, una piazza grande o la campagna',2000);sfx('hurt');return;}h.land=1;h.tAlt=f;}
+function heliStep(dt){const h=heliCur();let jx=(kd('KeyD','ArrowRight')?1:0)-(kd('KeyA','ArrowLeft')?1:0),jy=(kd('KeyS','ArrowDown')?1:0)-(kd('KeyW','ArrowUp')?1:0),m=Math.hypot(jx,jy);
   if(m>0){jx/=m;jy/=m;m=1;}if(joy.mag>.15){jx=joy.x/(joy.mag||1);jy=joy.y/(joy.mag||1);m=joy.mag;}
   h.rpm+=((h.fly||h.alt>h.base()+.01?1:0)-h.rpm)*Math.min(1,dt*(h.fly?1.4:.6));h.rot+=dt*h.rpm*38;
   const air=h.alt>h.base()+.04,acc=air?1.25:0,brake=kd('Space')||handBtn?2.6:.55;
@@ -278,7 +280,7 @@ function heliStep(dt){const h=HELI;let jx=(kd('KeyD','ArrowRight')?1:0)-(kd('Key
   const fl=h.base();if(h.fly&&h.rpm>.75)h.alt+=clamp(h.tAlt-h.alt,-.3*dt,.38*dt);if(h.alt<fl)h.alt=Math.min(fl,h.alt+dt*.8);
   if(h.land&&h.alt<=h.tAlt+.004){h.alt=h.tAlt;h.fly=0;h.land=0;const hard=sp>150;h.vx=h.vy=0;
     if(hard){h.hp-=45;flashHurt();sfx('big');banner('Atterraggio duro!','Il moscone è ammaccato',2000);if(h.hp<=0)return heliCrash();}else sfx('door');landCrush(h.x,h.y,46);
-    if(onPad(h.x,h.y))return heliOnRoof();}
+    if(h===HELI&&onPad(h.x,h.y))return heliOnRoof();}
   player.x=h.x;player.y=h.y;player.a=h.a;}
 // atterrare sopra qualcuno fa male (in volo invece non si tocca niente a terra)
 function landCrush(x,y,r){let hit=0;for(const p of peds){if(p.state==='dead'||Math.hypot(p.x-x,p.y-y)>r)continue;p.hp-=60;p.hurt=.3;p.a=Math.random()*6.28;if(p.hp<=0){p.state='dead';p.t=30;}else{p.state='ko';p.t=8;}hit=1;}
@@ -288,10 +290,10 @@ HELI.base=function(){return onPad(this.x,this.y)?.3:buildingUnder(this.x,this.y)
 function heliOnRoof(){const h=HELI;h.where='tetto';h.alt=0;h.tAlt=0;h.rpm=0;player.inCar=null;document.body.classList.remove('incar');INT=ROOF;intReturn={x:OSP_DOOR.x,y:OSP_DOOR.y+30};
   document.body.classList.add('inside');{const p=intSafeSpot(70,150);player.x=p.x;player.y=p.y;}player.a=-Math.PI/2;cam.x=player.x;cam.y=player.y;showDistrict(ROOF.name);
   if(QST&&QST.id==='moscone'&&QST.stage===2){QST=null;HELI.cps=null;say([['manunta',BT.manunta.moscone_fine]],()=>{sqDone('moscone',80,'Su moscone');OS.heli=1;lsSet(LS_OSP,OS);});}}
-function heliExit(){const h=HELI;if(h.fly||h.alt>.02&&!onPad(h.x,h.y)){banner('Prima atterra','Tocca ATTERRA',1500);return;}
-  if(onPad(h.x,h.y))return heliOnRoof();
+function heliExit(){const h=heliCur();if(h.fly||h.alt>.02&&!onPad(h.x,h.y)){banner('Prima atterra','Tocca ATTERRA',1500);return;}
+  if(h===HELI&&onPad(h.x,h.y))return heliOnRoof();
   h.where='world';player.inCar=null;document.body.classList.remove('incar');const p=freeSpotNear(h.x+60,h.y+20);player.x=p.x;player.y=p.y;sfx('door');}
-function heliCrash(){const h=HELI;noise(1.2,.6,300);sfx('big');h.hp=100;h.where='tetto';h.alt=0;h.fly=0;h.rpm=0;h.vx=h.vy=0;player.inCar=null;document.body.classList.remove('incar');
+function heliCrash(){const h=heliCur();noise(1.2,.6,300);sfx('big');h.hp=100;h.where=h===HELI?'tetto':'world';if(h.park)Object.assign(h,h.park());h.alt=0;h.fly=0;h.rpm=0;h.vx=h.vy=0;player.inCar=null;document.body.classList.remove('incar');
   if(QST&&QST.id==='moscone'){radio('Dott. Manunta',BT.manunta.moscone_rotto);QST=null;HELI.cps=null;SIDE=null;}gameOver('FATTO FUORI');}
 {const tc=toggleCar;toggleCar=function(){if(paused||dlgOpen)return;if(player.inCar&&player.inCar.heli)return heliExit();return tc();};}
 function moscTick(){const q=QST,h=HELI;if(!h.cps)return;
@@ -308,10 +310,11 @@ function drawHeli(g,x,y,a,s,rot,alt){g.save();g.translate(x,y);g.rotate(a);g.sca
   g.beginPath();g.ellipse(14,0,12,11,0,-1.5,1.5);g.fillStyle='rgba(160,210,235,.75)';g.fill();g.strokeStyle='#2a3518';g.stroke();
   g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.ellipse(18,-4,4,2.5,-.5,0,6.2832);g.fill();
   g.fillStyle='#2a2a2a';g.beginPath();g.arc(0,0,4,0,6.2832);g.fill();
-  const sp=rot;g.fillStyle=`rgba(30,30,30,${.12+.1*Math.min(1,HELI.rpm)})`;g.beginPath();g.arc(0,0,62,0,6.2832);g.fill();
+  const sp=rot;g.fillStyle=`rgba(30,30,30,${.12+.1*Math.min(1,heliCur().rpm)})`;g.beginPath();g.arc(0,0,62,0,6.2832);g.fill();
   g.strokeStyle='rgba(20,20,20,.85)';g.lineWidth=3.2;g.lineCap='round';for(let k=0;k<2;k++){const b=sp+k*Math.PI/2;g.beginPath();g.moveTo(Math.cos(b)*-62,Math.sin(b)*-62);g.lineTo(Math.cos(b)*62,Math.sin(b)*62);g.stroke();}
   g.restore();}
-function drawHeliWorld(){const h=HELI;if(h.where==='tetto'||(h.where==='world'&&Math.hypot(h.x-cam.x,h.y-cam.y)>2500))return;
+function drawHeliWorld(){for(const h of HELIS)drawHeliOne(h);}
+function drawHeliOne(h){if(h.where==='tetto'||(h.where==='world'&&Math.hypot(h.x-cam.x,h.y-cam.y)>2500))return;
   if(h.where==='volo'||h.where==='world'){const al=h.alt,sx=h.x+al*90,sy=h.y+al*130,ss=1.55-al*.5;ctx.save();ctx.translate(sx,sy);ctx.rotate(h.a);ctx.scale(ss,ss);ctx.fillStyle=`rgba(0,0,0,${.32-.14*al})`;
     ctx.beginPath();ctx.ellipse(0,0,30,15,0,0,6.283);ctx.fill();ctx.fillRect(-60,-3,40,6);ctx.restore();
     drawHeli(ctx,h.x,h.y,h.a,1.55+al*.6,h.rot,al);}}
@@ -411,6 +414,7 @@ function imbDraw(vis){const q=QST;if(!q||q.id!=='imbriagos'||INT)return;ctx.text
 
 /* ---------- arresto e pronto soccorso ---------- */
 function afterRespawn(text){const hOn=HELI.where==='volo'||HELI.where==='world';if(hOn){HELI.where='tetto';HELI.alt=0;HELI.fly=0;HELI.rpm=0;}
+  for(const h of HELIS)if(h.park&&h.where==='volo')Object.assign(h,h.park(),{where:'world',alt:0,fly:0,rpm:0,vx:0,vy:0});
   if(M1.step>=3&&M1.step<5)return;// durante la stazione la missione 1 ha le sue regole
   if(text==='ARRESTATO'){const p=freeSpotNear(POL_DOOR.x,POL_DOOR.y+50);player.x=p.x;player.y=p.y;cam.x=p.x;cam.y=p.y;banner('Commissariato','Rilasciato dopo il verbale. Cauzione pagata',2600);}
   else{INT=null;enterInterior(PSI,{x:PS_DOOR.x,y:PS_DOOR.y+30});{const p=intSafeSpot(104,192);player.x=p.x;player.y=p.y;player.a=Math.PI;}cam.x=player.x;cam.y=player.y;RAI.fromPS=1;setTimeout(()=>banner('Pronto Soccorso','Ti sei risvegliato qui. Niente di rotto, solo l\'orgoglio',2800),300);}}
@@ -424,7 +428,7 @@ function ospTick(dt){raiTick(dt);manTick(dt);liftTick(dt);interiorWalkers(dt);os
   if(INT&&INT.osp){const o=liftObj(INT);if(o&&!LIFT)o.open+=(((Math.hypot(player.x-LIFT_F.x,player.y-LIFT_F.y)<40)?1:0)-o.open)*Math.min(1,dt*4);}
   if(HELI.where!=='volo'&&HELI.rpm>0){HELI.rpm=Math.max(0,HELI.rpm-dt*.5);HELI.rot+=dt*HELI.rpm*38;}}
 function ospAct(){if(dlgOpen)return false;const near=(x,y,r)=>Math.hypot(player.x-x,player.y-y)<r;
-  if(player.inCar===HELI){if(HELI.fly&&!HELI.land){setAct('ATTERRA',heliLand);return true;}if(!HELI.fly){setAct('DECOLLA',heliTakeoff);return true;}setAct(null);return true;}
+  if(player.inCar&&player.inCar.heli){const h=player.inCar;if(h.fly&&!h.land){setAct('ATTERRA',heliLand);return true;}if(!h.fly){setAct('DECOLLA',heliTakeoff);return true;}setAct(null);return true;}
   if(INT){if(INT.osp&&INT.floorN!==undefined&&near(LIFT_F.x,LIFT_F.y,24)){setAct('ASCENSORE',openLift);return true;}
     if(INT===H3&&near(MANUNTA.x,MANUNTA.y,30)){setAct('PARLA',talkManunta);return true;}
     if(INT===H3&&H3.studioDoor&&near(H3.studioDoor.x-12,H3.studioDoor.y,22)){setAct('STUDIO',()=>{INT=LAB;{const p=intSafeSpot(100,158);player.x=p.x;player.y=p.y;}player.a=-Math.PI/2;cam.x=player.x;cam.y=player.y;sfx('door');showDistrict(LAB.name);
@@ -435,7 +439,7 @@ function ospAct(){if(dlgOpen)return false;const near=(x,y,r)=>Math.hypot(player.
     if(INT.kind==='pizzeria'&&!ORG.on&&near(ALESSIA.x+14,ALESSIA.y,26)){setAct('PARLA',talkAlessia);return true;}
     return false;}
   if(!player.inCar){if(near(RAI.x,RAI.y,40)){setAct('PARLA',talkRai);return true;}
-    if(HELI.where==='world'&&near(HELI.x,HELI.y,70)){setAct('PILOTA',heliBoardWorld);return true;}}
+    if(HELI.where==='world'&&near(HELI.x,HELI.y,70)){setAct('PILOTA',()=>heliBoardWorld(HELI));return true;}}
   return false;}
 function ospDraw(vis){if(vis(RAI)){ctx.save();ctx.translate(RAI.x,RAI.y);ctx.rotate(RAI.a);drawPerson(ctx,RAI_LOOK,{walk:0,a:RAI.a});ctx.restore();}}
 function ospDrawTop(){drawHeliWorld();heliCps();imbDraw(p=>Math.abs(p.x-cam.x)<1400&&Math.abs(p.y-cam.y)<1400);ctx.textAlign='center';ctx.textBaseline='middle';

@@ -486,6 +486,7 @@ async function prova027() {
   await prova027risvegli();
   await prova027cantaro();
   await prova027panorama();
+  await prova027elicottero();
 }
 async function prova027camera() {
   // camera negli interni: appena entrati è già sul personaggio; con lo zoom al massimo e il personaggio negli angoli resta sempre a schermo
@@ -551,4 +552,18 @@ async function prova027panorama() {
     console.log('panorama ' + n + ':', await p.evaluate(() => { const L = MB.L, ok = L && L.length === 6 && L.every(c => c && c.width > 0); let t0 = performance.now(); for (let i = 0; i < 30; i++) { MB.acc = 1; menuFrame(.033); } const ms = (performance.now() - t0) / 30;
       return (ok ? 'ok 6 livelli preparati' : 'FAIL livelli') + ', ' + (ms < 50 ? 'ok ' : 'FAIL ') + ms.toFixed(1) + ' ms a fotogramma (browser di prova senza scheda grafica; lo sfondo della 0.26 ci metteva 33), finestre accese ' + PNV.lit.length + ', menu ' + (menuOn ? 'aperto' : 'FAIL chiuso'); }));
     await p.close(); }
+}
+async function prova027elicottero() {
+  console.log('elicottero di Chilivani:', await pg.evaluate(() => new Promise(async r => { const sl = ms => new Promise(q => setTimeout(q, ms)), out = []; if (INT) exitInterior(); while (dlgOpen) nextLine();
+    player.inCar = null; document.body.classList.remove('incar'); if (hasItem('chiavi_avio')) removeItem('chiavi_avio'); const m0 = HELI.where;
+    player.x = HELI2.x + 40; player.y = HELI2.y; demoTick(0.016); const l1 = ACT && ACT.label; if (ACT) ACT.fn(); out.push(l1 === 'PILOTA' && !player.inCar ? 'ok senza chiavi non parte' : 'FAIL ' + l1 + ' ' + !!player.inCar);
+    player.x = AVIO_KEY.x; player.y = AVIO_KEY.y + 10; demoTick(0.016); const l2 = ACT && ACT.label; if (ACT) ACT.fn(); out.push(l2 === 'PRENDI' && hasItem('chiavi_avio') ? 'ok chiavi prese nell\'hangarino' : 'FAIL ' + l2);
+    player.x = HELI2.x + 40; player.y = HELI2.y; demoTick(0.016); if (ACT) ACT.fn(); out.push(player.inCar === HELI2 ? 'ok a bordo' : 'FAIL non sale');
+    demoTick(0.016); const l3 = ACT && ACT.label; if (ACT) ACT.fn(); for (let i = 0; i < 40 && HELI2.alt < .8; i++) await sl(100); out.push(HELI2.alt > .5 ? 'ok decolla (' + l3 + ')' : 'FAIL quota ' + HELI2.alt.toFixed(2));
+    const x0 = HELI2.x; const iv = setInterval(() => { joy.mag = 1; joy.x = 1; joy.y = 0; }, 16); await sl(1500); clearInterval(iv); joy.mag = 0; joy.x = 0; out.push(HELI2.x - x0 > 150 ? 'ok vola' : 'FAIL fermo');
+    for (let i = 0; i < 30 && Math.hypot(HELI2.vx, HELI2.vy) > 20; i++) await sl(100); heliLand(); for (let i = 0; i < 50 && HELI2.fly; i++) await sl(100); toggleCar();
+    out.push(!player.inCar && HELI2.where === 'world' && HELI2.alt < .05 ? 'ok atterrato e sceso' : 'FAIL ' + HELI2.where + ' fly ' + HELI2.fly + ' alt ' + HELI2.alt.toFixed(2));
+    out.push(HELI.where === m0 ? 'ok il moscone del dottore resta dov\'era (' + m0 + ')' : 'FAIL moscone ' + HELI.where);
+    Object.assign(HELI2, HELI2.park()); r(out.join(', ')); })));
+  await pg.evaluate(() => { removeItem('chiavi_avio'); player.x = (AVIO_KEY.x + HELI2.x) / 2; player.y = (AVIO_KEY.y + HELI2.y) / 2; cam.x = player.x; cam.y = player.y; }); await shot('chilivani-elicottero-chiavi', 0.32);
 }
