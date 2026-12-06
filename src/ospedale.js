@@ -195,7 +195,7 @@ function raiTick(dt){RAI.cd-=dt;if(RAI.bubT>0&&(RAI.bubT-=dt)<=0)RAI.bub=null;if
   RAI.a=Math.atan2(o.y-RAI.y,o.x-RAI.x);
   // la sbarra la muove sbTick (ospstrade.js): si alza per chi si ferma davanti
   if(c&&d<260){if(RAI.lastSp-sp>140&&RAI.cd<6){raiSay('botta');sfx('hit');}RAI.lastSp=sp;}else RAI.lastSp=0;
-  if(d<150&&!RAI.near){RAI.near=1;if(RAI.cd<=0){if(RAI.fromPS){RAI.fromPS=0;raiSay('prontosoccorso');}else if(c)raiSay(sp>230?'veloce':'macchina');else raiSay(notte()&&Math.random()<.6?'notte':'piedi');}}
+  if(d<150&&!RAI.near){RAI.near=1;if(RAI.cd<=0){if(RAI.fromPS){RAI.fromPS=0;raiSay(RAI.fromDrink?'sbronza':'prontosoccorso');RAI.fromDrink=0;}else if(c)raiSay(sp>230?'veloce':'macchina');else raiSay(notte()&&Math.random()<.6?'notte':'piedi');}}
   else if(d>240)RAI.near=0;}
 function talkRai(){const now=time;if(now-RAI.talkT>60)RAI.talkN=0;RAI.talkN++;RAI.talkT=now;RAI.bub=null;
   if(QST&&(QST.id==='copuletas'||QST.id==='furbu')){say([['rai',fill(pick(BT.rai[QST.id==='copuletas'?'copuletas_durante':'furbu_durante']))]]);return;}

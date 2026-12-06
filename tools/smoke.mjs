@@ -290,6 +290,12 @@ await pg.evaluate(() => { if (INT) exitInterior(); while (dlgOpen) nextLine(); p
 console.log('soldi per strada:', await pg.evaluate(() => new Promise(async r => { const sl = ms => new Promise(q => setTimeout(q, ms)); const p = makePed(player.x + 15, player.y); peds.push(p); p.temper = 'pauroso'; p.hp = 1; player.a = 0; player.weapon = 0; player.atkCd = 0;
   const m0 = player.money || 0; attack(); const ko = p.state, n = DROPS.length, d = DROPS[n - 1]; if (d) { player.x = d.x; player.y = d.y; } await sl(400);
   r((ko === 'ko' ? 'ok passante KO' : 'FAIL ' + ko) + ', ' + (n ? 'ok soldi per terra' : 'FAIL niente soldi') + ', ' + (player.money > m0 ? 'ok raccolti +' + (player.money - m0) + ' €' : 'FAIL non raccolti')); })));
+console.log('bere al bar:', await pg.evaluate(() => new Promise(async r => { const sl = ms => new Promise(q => setTimeout(q, ms)); wanted = 0; const b = POIS.find(q => q.custom === 'cantaro'); player.x = b.door.x; player.y = b.door.y; enterDoor(nearDoor()); let n = 0; while (dlgOpen && n++ < 20) nextLine();
+  const s = INT.svc.find(v => v.drink); if (!s) return r('FAIL niente BEVI in ' + INT.name); player.x = s.x; player.y = s.y; player.money = 60; const l1 = alcLvl(); useService(s); useService(s); await sl(700);
+  const l2 = alcLvl(), fx = cv.style.filter; r('ok BEVI in ' + INT.name + ', livello ' + l1 + ' → ' + l2 + ' (' + BN.bar_livelli[l2] + '), soldi 60 → ' + player.money + ' €, ' + (/blur/.test(fx) ? 'ok effetto sbronza' : 'FAIL nessun effetto')); })));
+console.log('svenire:', await pg.evaluate(() => new Promise(async r => { const sl = ms => new Promise(q => setTimeout(q, ms)); const s = INT.svc.find(v => v.drink); player.money = 60; for (let i = 0; i < 4; i++) useService(s); const l = alcLvl(); await sl(5200); let n = 0; while (dlgOpen && n++ < 20) nextLine();
+  r('livello ' + l + ', ' + (INT === PSI ? 'ok risveglio al pronto soccorso' : 'FAIL ' + (INT && INT.name)) + ', Rai: ' + (RAI.fromPS && RAI.fromDrink ? 'ok ti prende in giro alla sbarra' : 'FAIL')); })));
+await pg.evaluate(() => { if (INT) exitInterior(); NT.alc = 0; RAI.fromPS = 0; RAI.fromDrink = 0; wanted = 0; });
 // 0.23: codici dal vero (i codici in chiaro stanno solo in build/qr/codici.txt, fuori da GitHub: senza quel file le due prove si saltano)
 { const fs = await import('node:fs'), f = join(ROOT, 'build', 'qr', 'codici.txt');
   const cods = fs.existsSync(f) ? [...fs.readFileSync(f, 'utf8').matchAll(/^\d+\s+([A-Z0-9]{4}-[A-Z0-9]{4})/gm)].map(m => m[1]) : [];
