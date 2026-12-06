@@ -173,10 +173,16 @@ function updateInterior(dt){
   if(INT.door.w>0&&player.y>INT.h+4)return exitInterior();
   if(INT.garage){const tg=player.inCar||player,k=Math.min(1,dt*4.5),zt=baseZ*userZoom*(player.inCar?1.1:1.6);
     cam.x+=(tg.x-cam.x)*k;cam.y+=(tg.y-cam.y)*k;cam.z+=(zt-cam.z)*Math.min(1,dt*2);return;}
-  const fitZ=Math.min(W/(INT.w+60),H/170)*userZoom;cam.z+=(fitZ-cam.z)*Math.min(1,dt*4);
-  cam.x+=(INT.w/2-cam.x)*Math.min(1,dt*5);cam.y+=(clamp(player.y,H/(2*cam.z)-30,INT.h-H/(2*cam.z)+40)-cam.y)*Math.min(1,dt*5);}
+  // la camera segue sempre il personaggio: stanza più piccola dello schermo → centrata sulla stanza, più grande → segue fermandosi ai bordi.
+  // Appena entrati (o dopo un salto) parte già al suo posto
+  intCam(dt);}
+function intCam(dt){const fitZ=Math.min(W/(INT.w+60),H/170)*userZoom,snap=camInt!==INT||time-camT>.5;camInt=INT;camT=time;
+  if(snap)cam.z=fitZ;else cam.z+=(fitZ-cam.z)*Math.min(1,dt*4);
+  const k=snap?1:Math.min(1,dt*4.5);cam.x+=(intCamAxis(player.x,INT.w,W,-30,30)-cam.x)*k;cam.y+=(intCamAxis(player.y,INT.h,H,-30,40)-cam.y)*k;}
+let camInt=null,camT=0;
+function intCamAxis(p,len,scr,m0,m1){const h=scr/(2*cam.z),lo=h+m0,hi=len-h+m1;return lo>=hi?(m0+len+m1)/2:clamp(p,lo,hi);}
 
-function renderInterior(){const I=INT,z=cam.z,s=DPR*z;
+function renderInterior(){if(camInt!==INT&&!INT.garage)intCam(0);const I=INT,z=cam.z,s=DPR*z;
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#0d0e10';ctx.fillRect(0,0,cv.width,cv.height);
   ctx.setTransform(s,0,0,s,cv.width/2-s*cam.x,cv.height/2-s*cam.y);
   for(const f of I.floors){const [x,y,w,h]=f.r;ctx.fillStyle=f.c;ctx.fillRect(x,y,w,h);

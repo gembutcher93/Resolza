@@ -482,4 +482,22 @@ async function prova027() {
     let bd = 1e9; for (const E of EDGES) if (E.drive) for (let k = 0; k < E.n; k++) { const d = Math.hypot(E.p[2 * k] - lb.x, E.p[2 * k + 1] - lb.y - 300); if (d < bd && !solidAt(E.p[2 * k], E.p[2 * k + 1])) { bd = d; player.x = E.p[2 * k]; player.y = E.p[2 * k + 1]; } }
     return (dentro === 0 && natiDentro === 0 && fermi < 25 ? 'ok ' : 'FAIL ') + 'nati ' + nati + ' (dentro una casa ' + natiDentro + '), campioni ' + tot + ', dentro una casa ' + dentro + ' (' + (100 * dentro / tot).toFixed(1) + '%), in strada allo scoperto ' + (100 * strada / tot).toFixed(1) + '% (nella 0.26 il 64%), fermi per 5 s ' + fermi + ' su ~400 (nella 0.26 9)'; }));
   await shot('strada-con-gente', 1.0);
+  await prova027camera();
+}
+async function prova027camera() {
+  // camera negli interni: appena entrati è già sul personaggio; con lo zoom al massimo e il personaggio negli angoli resta sempre a schermo
+  console.log('camera negli interni:', await pg.evaluate(() => { const out = [], z0 = userZoom; while (dlgOpen) nextLine(); player.inCar = null; document.body.classList.remove('incar');
+    const vis = () => { const sx = (player.x - cam.x) * cam.z + W / 2, sy = (player.y - cam.y) * cam.z + H / 2; return sx > 10 && sx < W - 10 && sy > 10 && sy < H - 10; };
+    const L = [['studio', STUDIO_INT], ['pronto soccorso', PSI], ['ospedale piano 0', HOSP[0]], ['Hangar', HANG.I || null]];
+    for (const k of ['pizzeria', 'nazionale', 'centrale', 'cantaro']) { const p = POIS.find(p => p.custom === k); if (p) L.push([p.n, p]); }
+    for (const [n, I0] of L) { if (INT) exitInterior(); while (dlgOpen) nextLine(); cam.x = 0; cam.y = 0; cam.z = 0.3; userZoom = 1;
+      if (I0 && I0.floors) enterInterior(I0, { x: player.x, y: player.y }); else if (I0) { const d = doorOf(I0); player.x = d.x; player.y = d.y; const nd = nearDoor(); if (nd) enterDoor(nd); }
+      else { player.x = pHangar.door.x; player.y = pHangar.door.y; player.money = 50; enterDoor(nearDoor()); }
+      if (!INT) { out.push('FAIL ' + n + ' non entrato'); continue; } render(); const e0 = vis(); while (dlgOpen) nextLine();
+      let bad = 0; for (const z of [0.5, 1, 2.4]) { setZoom(z); for (const [fx, fy] of [[.08, .1], [.92, .1], [.08, .9], [.92, .9], [.5, .5]]) { player.x = INT.w * fx; player.y = INT.h * fy; for (let i = 0; i < 90; i++) intCam(1 / 30); if (!vis()) bad++; } }
+      setZoom(1); for (let i = 0; i < 90; i++) intCam(1 / 30); const small = INT.w * cam.z < W && INT.h * cam.z < H, cen = Math.abs(cam.x - INT.w / 2) < 40;
+      out.push((e0 && !bad && (!small || cen) ? 'ok ' : 'FAIL ') + INT.name + (e0 ? '' : ' (all\'ingresso fuori schermo)') + (bad ? ' perso ' + bad + '/15' : '') + (small && !cen ? ' non centrata' : '')); }
+    exitInterior(); setZoom(z0); return out.join(', '); }));
+  await pg.evaluate(() => { enterInterior(PSI, { x: PS_DOOR.x, y: PS_DOOR.y + 30 }); setZoom(2); player.x = INT.w * .85; player.y = INT.h * .2; for (let i = 0; i < 90; i++) intCam(1 / 30); }); await wait(600); await pg.screenshot({ path: join(OUT, 'interno-camera-zoom.png') });
+  await pg.evaluate(() => { setZoom(1); exitInterior(); });
 }
