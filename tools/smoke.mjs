@@ -596,4 +596,19 @@ async function prova028() {
       const icons = $('cstyle').querySelectorAll('canvas').length; return (fixed && scrolled ? 'ok anteprima, nome e Inizia fermi mentre le opzioni scorrono' : 'FAIL fermi ' + fixed + ' scorre ' + scrolled) + ', ' + (inView ? 'ok tutto dentro lo schermo' : 'FAIL fuori schermo') + ', ' + (icons === HAIRSTYLES.length ? 'ok ' + icons + ' tagli con la loro icona' : 'FAIL icone ' + icons); }));
     await p.evaluate(() => { $('crscroll').scrollTop = 0; $('crot').click(); }); await p.waitForTimeout(700); if (n === 'verticale') await p.screenshot({ path: join(OUT, 'creazione-dread-cappuccio-ruotato.png') });
     await p.close(); }
+  // interni generati: tutti i locali di Ozieri; porta raggiungibile dal punto d'ingresso, niente mobili davanti all'uscita, servizi raggiungibili
+  console.log('interni generati:', await pg.evaluate(() => { const oz = p => p.x > 29800 * PXM && p.x < 31200 * PXM && p.y > 24800 * PXM && p.y < 26000 * PXM; let n = 0, gen = 0; const bad = [], tipi = {};
+    for (const p of POIS) { if (!oz(p) || !enterable(p)) continue; p.int = null; let I; try { I = makeShopInterior(p); } catch (e) { bad.push(p.n + ': ' + e.message); continue; } n++; if (!I.gen) continue; gen++; tipi[I.kind] = (tipi[I.kind] || 0) + 1;
+      const S = INT; INT = I; const g = 4, nx = Math.ceil(I.w / g), ny = Math.ceil(I.h / g) + 3, seen = new Uint8Array(nx * ny), q = [], cell = (x, y) => ((y / g) | 0) * nx + ((x / g) | 0);
+      const sp = intSafeSpot(I.spawn[0], I.spawn[1]); q.push(cell(sp.x, sp.y)); seen[q[0]] = 1; let out = false;
+      for (let h = 0; h < q.length; h++) { const c = q[h], i = c % nx, j = (c / nx) | 0; if (j * g > I.h + 4) { out = true; continue; }
+        for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = i + di, b = j + dj, k = b * nx + a; if (a < 0 || b < 0 || a >= nx || b >= ny || seen[k]) continue; if (b * g + g / 2 > I.h + 4 || intFree(a * g + g / 2, b * g + g / 2, 7)) { seen[k] = 1; q.push(k); } } }
+      let block = 0; for (let y = I.h - 30; y < I.h - 4; y += 3) if (!intFree(I.door.x, y, 7)) block++;
+      let svcOk = 0; for (const s of I.svc) { const c = cell(clamp(s.x, 0, I.w - 1), clamp(s.y, 0, I.h - 1)); let near = 0; for (let dj = -6; dj <= 6 && !near; dj++) for (let di = -6; di <= 6 && !near; di++) if (seen[c + dj * nx + di]) near = 1; svcOk += near; }
+      INT = S; if (!out || block || svcOk < I.svc.length) bad.push(p.n + (out ? '' : ' porta irraggiungibile') + (block ? ' mobili davanti alla porta' : '') + (svcOk < I.svc.length ? ' servizio irraggiungibile' : '')); }
+    return (bad.length ? 'FAIL ' + bad.slice(0, 6).join('; ') + (bad.length > 6 ? ' … (' + bad.length + ')' : '') : 'ok') + ' — ' + gen + ' generati su ' + n + ' locali di Ozieri: ' + Object.entries(tipi).map(([k, v]) => k + ' ' + v).join(', '); }));
+  console.log('pianta scritta a mano:', await pg.evaluate(() => { const p = POIS.find(p => p.n === 'Jolly bar'); PIANTE[p.n] = PIANTE._esempio; p.int = null; const I = makeShopInterior(p); delete PIANTE[p.n]; p.int = null;
+    return I.gen && I.w === PIANTE._esempio.w && I.items.length === PIANTE._esempio.mobili.length && I.img ? 'ok vince sul generatore (' + I.items.length + ' mobili, ' + I.svc.length + ' servizi)' : 'FAIL ' + I.w; }));
+  console.log('fps negli interni:', await pg.evaluate(() => new Promise(r => { if (INT) exitInterior(); const p = POIS.find(p => p.n === 'Jolly bar'); p.int = null; enterInterior(makeShopInterior(p), { x: p.x, y: p.y }); while (dlgOpen) nextLine();
+    let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 2000) requestAnimationFrame(f); else { exitInterior(); r((n / 2).toFixed(0) + ' fps al Jolly bar (2 s)'); } }; requestAnimationFrame(f); })));
 }
