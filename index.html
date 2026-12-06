@@ -5087,6 +5087,74 @@ const TRAIL=document.createElement('canvas');let trailOk=false;
     ctx.save();ctx.translate(s.x,s.y);ctx.rotate(a);drawPerson(ctx,d.look,{walk:0,a});ctx.restore();}};}
 {const d0=ospDrawTop;ospDrawTop=function(){d0();if(INT)return;for(const h of HALL)if(!h.scr&&Math.abs(h.x-cam.x)<1400&&Math.abs(h.y-cam.y)<1400)drawHall(h);};}
 
+/* ==[7]== l'Hangar: discoteca nella zona artigianale di Pontezzi (San Nicola). Sempre aperto: dentro è sempre notte ========== */
+const HANG_B=(()=>{const x=28965*PXM,y=22670*PXM;for(const f of bgrid[Math.floor(y/BCS)*BGW+Math.floor(x/BCS)])if(f.L===4&&pip(f.p,x,y))return f;return null;})();
+const HANG=(()=>{const f=HANG_B,cx=f?f.cx:28965*PXM,cy=f?f.cy:22670*PXM,ang=f?f.ang:-.44,ux=Math.cos(ang),uy=Math.sin(ang);let nx=Math.sin(ang),ny=-Math.cos(ang);if(ny>0){nx=-nx;ny=-ny;}// lato verso la strada (nord)
+  const door=wallDoor((cx+nx*(f?f.hw+40:140))/PXM,(cy+ny*(f?f.hw+40:140))/PXM,-nx,-ny);return{cx,cy,ang,ux,uy,nx,ny,door};})();
+const pHangar={i:9000+POIS.length,c:0,n:'Hangar',t:'nightclub',custom:'hangar',x:HANG.cx,y:HANG.cy,door:HANG.door};POIS.push(pHangar);
+// fuori: la fila davanti alla porta e le macchine parcheggiate nel piazzale
+const QUEUE=[];for(let k=0;k<9;k++){const s=k*13+18;QUEUE.push({x:HANG.door.x+HANG.nx*18+HANG.ux*s,y:HANG.door.y+HANG.ny*18+HANG.uy*s,a:Math.atan2(-HANG.uy,-HANG.ux)+(Math.random()-.5)*.6,look:randomLook(pick(HAIR),pick(SHIRTS)),bub:null,bt:0});}
+for(let k=0;k<6;k++){const p=freeSpotNear(HANG.door.x+HANG.nx*(95+(k%2)*55)+HANG.ux*((k>>1)*55-55),HANG.door.y+HANG.ny*(95+(k%2)*55)+HANG.uy*((k>>1)*55-55));const c=makeCar(p.x,p.y,HANG.ang+(k%2?Math.PI:0)+Math.PI/2,null,pick(CARCOLS));c.model=pick(['panda','berlina','berlina','pickup']);c.keep=1;cars.push(c);}
+// insegna HANGAR al neon sul tetto (pannelli solari come nella foto)
+if(HANG_B)HANG_B.flat=function(f){ctx.fillStyle='#4f545b';ctx.fill(f.P);ctx.save();ctx.clip(f.P);ctx.translate(f.cx,f.cy);ctx.rotate(f.ang);
+  ctx.fillStyle='#2f4058';for(let u=-f.hl+8;u<f.hl-8;u+=22)for(let v=-f.hw+8;v<f.hw-14;v+=34)ctx.fillRect(u,v,19,30);ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=1;
+  for(let u=-f.hl+8;u<f.hl-8;u+=22)for(let v=-f.hw+8;v<f.hw-14;v+=34)ctx.strokeRect(u,v,19,30);ctx.restore();
+  ctx.save();ctx.translate(f.cx,f.cy);ctx.rotate(f.ang);ctx.font='900 46px Bungee, Impact, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const p=.75+.25*Math.sin(time*3);
+  ctx.lineWidth=9;ctx.strokeStyle=`rgba(255,60,210,${.35*p})`;ctx.strokeText('HANGAR',0,f.hw-30);ctx.lineWidth=3;ctx.strokeStyle='#ff5fd2';ctx.strokeText('HANGAR',0,f.hw-30);ctx.fillStyle=`rgba(255,235,250,${p})`;ctx.fillText('HANGAR',0,f.hw-30);ctx.restore();};
+// dentro: pista con le luci, DJ, bancone (si beve come negli altri bar), divanetti, gente che balla
+const DF=[78,46,144,112];// pista da ballo
+function makeHangar(p){const I={name:'Hangar',kind:'hangar',w:300,h:250,act:1,floors:[{r:[0,0,300,250],c:'#141219',tile:20}],walls:[],solids:[],chairs:[],npcs:[],svc:[],stairs:[],door:{x:150,w:44},spawn:[150,232]};
+  const S=(r,k,l,o)=>I.solids.push(Object.assign({r,k,l},o||{}));
+  S([118,20,64,20],'dj','DJ');S([88,6,24,26],'cassa');S([188,6,24,26],'cassa');S([0,40,10,150],'bottiglie');S([22,40,20,150],'banco','Bancone');
+  for(const y of[52,112,172])S([264,y,32,34],'divano',null,{c:'#5a2346'});for(const y of[69,129,189])S([244,y-8,14,16],'tavolo');
+  I.npcs.push({x:150,y:10,a:Math.PI/2,look:Object.assign(randomLook('#111','#1d1d1f'),{glasses:1,cap:1,capHex:'#ff5fd2'}),name:'DJ'},{x:16,y:110,a:0,look:BARTENDER()},{x:16,y:160,a:0,look:BARTENDER()});
+  for(let i=0;i<14;i++){const c=i%5,r=(i/5)|0,x=DF[0]+16+c*28+(r%2)*12,y=DF[1]+16+r*30;if(Math.abs(x-150)<16&&y>DF[1]+70)continue;
+    I.npcs.push({x,y,bx:x,by:y,a:Math.random()*6.28,ph:Math.random()*6.28,dance:1,walk:0,path:[0],look:randomLook(pick(HAIR),pick(['#ff5fd2','#7be3ff','#f2b632','#e9e6df','#1d1d1f','#8e44ad']))});}
+  for(const y of[60,92,120,152,180,212])I.npcs.push({x:282,y,a:Math.PI,seated:true,look:randomLook(pick(HAIR),pick(SHIRTS))});
+  I.svc.push({x:56,y:118,label:'BEVI',drink:1,items:DRINKS},{x:150,y:DF[1]+DF[3]+12,label:'BALLA',dance:1,items:[{n:'Balla',p:0,hp:0}]});
+  I.talk=[['narr',BN.hangar_entra]];return I;}
+{const m0=makeShopInterior;makeShopInterior=function(p){return p.custom==='hangar'?makeHangar(p):m0(p);};}
+{const u0=useService;useService=function(s){return s.dance?danceStart():u0(s);};}
+{const f0=drawFurniture;drawFurniture=function(o){if(o.k==='dj'){const [x,y,w,h]=o.r;ctx.fillStyle='#1b1b20';rrc(x,y,w,h,3);for(const cx of[x+14,x+w-14]){ctx.fillStyle='#333';ctx.beginPath();ctx.arc(cx,y+h/2,7,0,6.283);ctx.fill();
+  ctx.save();ctx.translate(cx,y+h/2);ctx.rotate(time*4);ctx.fillStyle='#ff5fd2';ctx.fillRect(-1,-6,2,4);ctx.restore();}ctx.fillStyle='#7be3ff';for(let i=0;i<6;i++)ctx.fillRect(x+26+i*2,y+4,1.2,4+((Math.sin(time*9+i)*.5+.5)*8));return true;}return f0(o);};}
+{const d0=ospDrawInt;ospDrawInt=function(I){d0(I);if(I.kind!=='hangar')return;const [x,y,w,h]=DF;
+  for(let i=0;i*16<w;i++)for(let j=0;j*16<h;j++){const k=(i*37+j*53+((time*6)|0)*17)%360;ctx.fillStyle=`hsla(${k},85%,55%,${.32+.22*Math.sin(time*5+i+j)})`;ctx.fillRect(x+i*16+1,y+j*16+1,14,14);}
+  ctx.font='900 12px Bungee, Impact, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ff5fd2';ctx.fillText('HANGAR',150,I.h-26);};}
+{const d0=ospDrawIntTop;ospDrawIntTop=function(I){d0(I);if(I.kind!=='hangar')return;ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let k=0;k<4;k++){const a=Math.PI/2+Math.sin(time*(.7+k*.23)+k*1.7)*.9,c=['255,80,210','80,200,255','255,210,80','120,255,140'][k],ox=110+k*27,g=ctx.createRadialGradient(ox,30,4,ox,30,190);
+    g.addColorStop(0,`rgba(${c},.35)`);g.addColorStop(1,`rgba(${c},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(ox,30);ctx.lineTo(ox+Math.cos(a-.13)*200,30+Math.sin(a-.13)*200);ctx.lineTo(ox+Math.cos(a+.13)*200,30+Math.sin(a+.13)*200);ctx.closePath();ctx.fill();}
+  ctx.restore();
+  if(!DN.on&&Math.hypot(player.x-150,player.y-(DF[1]+DF[3]+12))<60){ctx.font='800 7px Rubik, sans-serif';ctx.textAlign='center';ctx.fillStyle='#f2b632';ctx.fillText('♪ BALLA ♪',150,DF[1]+DF[3]+26);}};}
+// il ballo: tocca a tempo quando il cerchio si chiude; se balli bene qualcuno ti offre da bere
+const DN={on:0,t0:0,B:.6,n:16,hits:0,sc:0,last:-1,done:{}};
+const DANCE=document.createElement('div');DANCE.style.cssText='display:none;position:fixed;inset:0;z-index:30;background:rgba(8,4,16,.74);align-items:center;justify-content:center;flex-direction:column;font-family:Rubik,sans-serif;color:#fff;text-align:center;padding:16px';
+DANCE.innerHTML='<h3 style="margin:0 0 6px;font:400 24px Bungee,Impact,sans-serif;color:#ff5fd2;letter-spacing:1px">IN PISTA</h3><p id="dnmsg" style="margin:0 0 14px;opacity:.85;font-size:14px;min-height:18px">Tocca quando il cerchio giallo si chiude</p>'+
+  '<div style="position:relative;width:170px;height:170px"><div id="dnring" style="position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border:5px solid #f2b632;border-radius:50%;box-sizing:border-box"></div><div id="dncore" style="position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:#ff5fd2;opacity:.85"></div></div>'+
+  '<button id="dntap" style="margin-top:18px;width:210px;height:76px;border:0;border-radius:18px;background:#f2b632;color:#1b1206;font:900 22px Rubik,sans-serif;touch-action:manipulation">TOCCA</button>'+
+  '<div style="margin-top:14px;width:220px;height:10px;background:#333;border-radius:5px;overflow:hidden"><div id="dnbar" style="height:100%;width:0;background:#7be38f"></div></div><p id="dnsc" style="margin:8px 0 0;font-size:13px">Divertimento: 0</p>';
+document.body.appendChild(DANCE);
+function danceStart(){if(DN.on)return;Object.assign(DN,{on:1,t0:nowS()+1.2,hits:0,sc:0,last:-1,done:{}});DANCE.style.display='flex';$('dnmsg').textContent='Tocca quando il cerchio giallo si chiude';$('dnmsg').style.color='';$('dnbar').style.width='0';$('dnsc').textContent='Divertimento: 0';paused=true;sfx('tick');requestAnimationFrame(danceFrame);}
+function danceFrame(){if(!DN.on)return;const t=nowS()-DN.t0,b=Math.floor(t/DN.B),ph=t/DN.B-b;
+  if(t>=0&&b!==DN.last&&b<DN.n){DN.last=b;tone(70,.12,'sine',.25,40);if(b%2)noise(.05,.08,6000);}
+  const s=t<0?2.6:1+1.6*(1-ph);$('dnring').style.transform=`scale(${s.toFixed(3)})`;$('dncore').style.transform=`scale(${(1+.15*Math.max(0,1-ph*4)).toFixed(3)})`;
+  if(t>DN.n*DN.B+.4)return danceEnd();requestAnimationFrame(danceFrame);}
+// t = secondi dall'inizio (per lo smoke test): conta l'errore dal colpo più vicino
+function danceTap(t){if(!DN.on)return;if(t===undefined)t=nowS()-DN.t0;const b=Math.round(t/DN.B);if(b<0||b>=DN.n||DN.done[b])return;const e=Math.abs(t-b*DN.B);
+  const g=e<.1?2:e<.2?1:0;if(g)DN.done[b]=1;DN.sc+=g;DN.hits++;$('dnmsg').textContent=g===2?'PERFETTO!':g===1?'Bene':'Fuori tempo';$('dnmsg').style.color=g===2?'#7be38f':g?'#f2b632':'#ff6a5d';
+  $('dnbar').style.width=Math.min(100,DN.sc/(DN.n*2)*100)+'%';$('dnsc').textContent='Divertimento: '+DN.sc;if(g)tone(g===2?1320:990,.06,'triangle',.06);}
+$('dntap').addEventListener('pointerdown',e=>{e.preventDefault();danceTap();});
+function danceEnd(){if(!DN.on)return;DN.on=0;DANCE.style.display='none';paused=false;NT.fun+=DN.sc;
+  if(DN.sc>=DN.n){banner('Che serata!','Divertimento +'+DN.sc,1600);setTimeout(()=>{say([['gente',pick(BN.ballo_offre)]],()=>drink(.16,'Offerto da un ballerino'));},700);sfx('win');}
+  else banner('Fine del pezzo',pick(BN.ballo_male),2000);}
+{const t0=ospTick;ospTick=function(dt){t0(dt);
+  if(INT&&INT.kind==='hangar'){const T=nowS();for(const n of INT.npcs)if(n.dance){n.x=n.bx+Math.sin(T*2+n.ph)*3;n.y=n.by+Math.cos(T*1.7+n.ph)*2;n.a=n.ph+Math.sin(T*1.5+n.ph)*1.3;n.walk+=dt*9;}}
+  for(const q of QUEUE)if(q.bt>0&&(q.bt-=dt)<=0)q.bub=null;
+  if(!INT&&Math.hypot(player.x-HANG.door.x,player.y-HANG.door.y)<200&&Math.random()<dt*.25){const q=pick(QUEUE);q.bub=pick(BN.hangar_fila);q.bt=3.5;}};}
+{const d0=ospDraw;ospDraw=function(vis){d0(vis);if(!INT)for(const q of QUEUE){if(!vis(q))continue;ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.a);drawPerson(ctx,q.look,{walk:0,a:q.a});ctx.restore();}};}
+{const d0=ospDrawTop;ospDrawTop=function(){d0();if(INT)return;for(const q of QUEUE)if(q.bub)bubble(q.x,q.y-20,q.bub);
+  if(Math.hypot(HANG.door.x-cam.x,HANG.door.y-cam.y)<900){ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='800 9px Rubik, sans-serif';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.8)';
+    ctx.strokeText('Hangar',HANG.door.x,HANG.door.y-HANG.ny*14);ctx.fillStyle='#ff8fe0';ctx.fillText('Hangar',HANG.door.x,HANG.door.y-HANG.ny*14);}};}
+
 /* ===== ritratti.js ===== */
 /* =====================================================================
    FURO – ritratti dei dialoghi. Un solo pittore vettoriale per tutti: i personaggi
