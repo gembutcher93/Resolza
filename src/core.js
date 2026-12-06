@@ -607,8 +607,18 @@ function randomLook(hr,sh){const r=Math.random,fem=r()<.5,MH=['rasato','corti','
   return{sex:fem?'f':'m',skin:(r()*6)|0,hairHex:hr,hs:pick(fem?FH:MH),shirtHex:sh,top:pick(['maglietta','maglietta','maglietta','felpa','giubbotto','canotta',fem?'cappotto':'felpa']),
     pants:(r()*5)|0,bottom:fem&&r()<.35?'gonna':0,width:.92+r()*.16,h:.95+r()*.08,beard:!fem&&r()<.3?pick(['corta','curata']):0,glasses:r()<.12?1:0};}
 function pedOff(E){return(E.cls==='footway'||E.cls==='pedestrian'||E.cls==='path')?E.w*0.3:E.w/2+9;}
-function pedTarget(p){const E=EDGES[p.e],q=ep(E,p.dir,p.k),r=ep(E,p.dir,p.k-1);let dx=q[0]-r[0],dy=q[1]-r[1];const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;
-  const o=pedOff(E)*p.side;return[q[0]-dy*o,q[1]+dx*o];}
+// meta sul bordo della strada; se lì c'è una casa (OSM le fa sporgere nelle vie strette) si stringe verso il centro della carreggiata.
+// La meta si ricalcola solo quando cambia il tratto (p.tk)
+function pedTarget(p){const key=p.e*4096+p.k*2+(p.dir>0)+(p.side>0)*2048;if(p.tk===key)return p.tg;
+  const E=EDGES[p.e],q=ep(E,p.dir,p.k),r=ep(E,p.dir,p.k-1);let dx=q[0]-r[0],dy=q[1]-r[1];const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;
+  const o=pedOff(E)*p.side;let t=null;for(const f of[1,.7,.45,.2]){const x=q[0]-dy*o*f,y=q[1]+dx*o*f;if(!solidAt(x,y)){t=[x,y];break;}}
+  p.tk=key;return p.tg=t||[q[0],q[1]];}
+// un pedone è dentro una casa (fuori dalla carreggiata, dai portici e dai passaggi): per il disegno e per lo smoke test
+// sopra i tetti solo dove si vede il passaggio (scale e vicoli che tagliano le case, ridisegnati sopra); dentro il contorno di una casa, sotto
+function pedOnTop(p){const c=bgrid[Math.floor(p.y/BCS)*BGW+Math.floor(p.x/BCS)];let roof=0;
+  for(const f of c){const b=f.bb;if(!f.hard&&p.x>=b[0]&&p.x<=b[2]&&p.y>=b[1]&&p.y<=b[3]&&pip(f.p,p.x,p.y)){roof=1;break;}}
+  if(!roof)return true;const w=pedAt(p.x,p.y);return !!(w&&w.cut);}
+const pedHouseAt=(x,y)=>solidAt(x,y)&&!SOLID_HARD&&!driveCore(x,y),pedInHouse=p=>pedHouseAt(p.x,p.y);
 function pedNext(p){const E=EDGES[p.e],end=p.dir>0?E.b:E.a;const opts=ADJ[end].filter(o=>o.e!==p.e&&EDGES[o.e].ped);
   if(!opts.length||Math.random()<0.08){p.dir=-p.dir;p.k=1;p.side=-p.side;return;}const o=pick(opts);p.e=o.e;p.dir=o.dir;p.k=1;}
 function scare(p,sx,sy){const dx=p.x-sx,dy=p.y-sy,l=Math.hypot(dx,dy)||1;p.state='flee';p.t=2.5;p.fx=dx/l;p.fy=dy/l;}
@@ -621,7 +631,15 @@ function updatePed(p,dt){
     p.a=Math.atan2(p.fy,p.fx);p.walk+=dt*14;return;}
   let [tx,ty]=pedTarget(p);
   if(Math.hypot(tx-p.x,ty-p.y)<6){p.k++;if(p.k>=EDGES[p.e].n)pedNext(p);[tx,ty]=pedTarget(p);}
-  const dx=tx-p.x,dy=ty-p.y,l=Math.hypot(dx,dy)||1;p.x+=dx/l*p.sp*dt;p.y+=dy/l*p.sp*dt;p.a=Math.atan2(dy,dx);p.walk+=dt*p.sp*0.3;}
+  let dx=tx-p.x,dy=ty-p.y,l=Math.hypot(dx,dy)||1;
+  // il passo entrerebbe in una casa (angolo di una via storta): punta alla mezzeria un po' più avanti, che resta libera
+  if(pedHouseAt(p.x+dx/l*p.sp*dt*3,p.y+dy/l*p.sp*dt*3)){const E=EDGES[p.e],q=ep(E,p.dir,p.k),r=ep(E,p.dir,p.k-1),sx=q[0]-r[0],sy=q[1]-r[1],L2=sx*sx+sy*sy||1,
+    u=clamp(((p.x-r[0])*sx+(p.y-r[1])*sy)/L2+12/Math.sqrt(L2),0,1);dx=r[0]+sx*u-p.x;dy=r[1]+sy*u-p.y;l=Math.hypot(dx,dy)||1;}
+  let nx=p.x+dx/l*p.sp*dt,ny=p.y+dy/l*p.sp*dt;
+  if(pedHouseAt(nx,ny)&&!pedHouseAt(p.x,p.y)){// ancora dentro: dritto verso la mezzeria, o fermo
+    const E=EDGES[p.e],q=ep(E,p.dir,p.k),r=ep(E,p.dir,p.k-1),sx=q[0]-r[0],sy=q[1]-r[1],u=clamp(((p.x-r[0])*sx+(p.y-r[1])*sy)/(sx*sx+sy*sy||1),0,1);
+    dx=r[0]+sx*u-p.x;dy=r[1]+sy*u-p.y;l=Math.hypot(dx,dy)||1;nx=p.x+dx/l*p.sp*dt;ny=p.y+dy/l*p.sp*dt;if(pedHouseAt(nx,ny)){nx=p.x;ny=p.y;p.dir=-p.dir;p.k=E.n-p.k;p.side=-p.side;}}// chiuso: torna indietro
+  p.x=nx;p.y=ny;p.a=Math.atan2(dy,dx);p.walk+=dt*p.sp*0.3;}
 
 /* ---------- spawn ---------- */
 function edgePointsNear(x,y,minD,maxD,filter){
@@ -638,7 +656,7 @@ function spawnCar(ai,minD,maxD){const pts=edgePointsNear(player.x,player.y,minD,
 function spawnPed(){const pts=edgePointsNear(player.x,player.y,450,1100,E=>E.ped);
   for(let t=0;t<8&&pts.length;t++){const [ei,k]=pick(pts),p=makePed(0,0);p.e=ei;p.dir=Math.random()<.5?1:-1;p.k=p.dir>0?k:EDGES[ei].n-k;
     if(p.k<1||p.k>=EDGES[ei].n)continue;const E=EDGES[ei],r=ep(E,p.dir,p.k-1);const q=ep(E,p.dir,p.k);const dx=q[0]-r[0],dy=q[1]-r[1],l=Math.hypot(dx,dy)||1,o=pedOff(E)*p.side;
-    p.x=r[0]-dy/l*o;p.y=r[1]+dx/l*o;if(solidAt(p.x,p.y))continue;peds.push(p);return;}}
+    p.x=r[0]-dy/l*o;p.y=r[1]+dx/l*o;if(solidAt(p.x,p.y)){p.x=r[0];p.y=r[1];if(pedInHouse(p))continue;}peds.push(p);return;}}
 function manageSpawns(){
   for(let i=cars.length-1;i>=0;i--){const c=cars[i];if(c===player.inCar||c.keep)continue;const d=Math.hypot(c.x-player.x,c.y-player.y);
     if(d>2600||(c.ai==='police'&&wanted===0&&d>700))cars.splice(i,1);}
@@ -989,7 +1007,7 @@ function render(){
   for(const p of peds)if((p.state==='dead'||p.state==='ko')&&p.lv!==0&&vis(p))drawPed(p);
   // i pedoni in piedi si disegnano come il giocatore: sopra tetti, scale e passaggi che tagliano le case (dopo i tetti, più giù);
   // restano sotto solo dentro un portico chiuso (il giocatore lontano) e sotto le tettoie
-  for(const p of peds){if(p.state==='dead'||p.state==='ko'||p.lv===0||!vis(p)){p.top=0;continue;}const P=PORTICI.length?porticoAt(p.x,p.y):null;p.top=P?P.open>.5:1;if(!p.top)drawPed(p);}
+  for(const p of peds){if(p.state==='dead'||p.state==='ko'||p.lv===0||!vis(p)){p.top=0;continue;}const P=PORTICI.length?porticoAt(p.x,p.y):null;p.top=P?P.open>.5:pedOnTop(p);if(!p.top)drawPed(p);}
   storyDraw(vis);
   drawDoors(vis);
   if(!player.inCar){const c=nearestCar();if(c){ctx.strokeStyle='rgba(242,182,50,'+(0.5+0.4*Math.sin(time*6))+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(c.x,c.y,30,0,6.283);ctx.stroke();}}

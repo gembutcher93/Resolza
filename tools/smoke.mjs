@@ -19,7 +19,7 @@ const BASE = 'http://127.0.0.1:' + srv.address().port + '/';
 const b = await chromium.launch();
 const errs = [];
 // intro e menu su un telefono a densità 2 (come il gioco vero): fotogrammi di tutte le scene, poi tutta l'intro di fila
-if (process.argv[2] !== '026') { const pi = await b.newPage({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }); pi.on('pageerror', e => errs.push('intro: ' + e.message));
+if (!['026', '027'].includes(process.argv[2])) { const pi = await b.newPage({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }); pi.on('pageerror', e => errs.push('intro: ' + e.message));
   await pi.goto(BASE); await pi.waitForTimeout(2000); await pi.screenshot({ path: join(OUT, '00-avvio-tocca.png') });
   await pi.evaluate(() => { try { localStorage.clear(); } catch (e) {} document.getElementById('boot').click(); }); await pi.waitForTimeout(300);
   for (const [n, t] of [['1-notte', 6], ['2-navi', 15.5], ['3-richiamo', 24], ['4-battaglia', 33.4], ['4b-mischia', 38], ['5-caduta', 45.6], ['5b-amsicora', 48.5], ['6-secoli', 54], ['6b-oggi', 58.4], ['7-tanit', 64.5], ['7b-stemma', 68.4]]) {
@@ -43,6 +43,7 @@ const wait = ms => pg.waitForTimeout(ms);
 const flush = () => pg.evaluate(() => { let n = 0; while (dlgOpen && n++ < 50) nextLine(); });
 const tp = (x, y) => pg.evaluate(([x, y]) => { const v = player.inCar; if (v) { v.x = x; v.y = y; v.vx = v.vy = 0; } player.x = x; player.y = y; cam.x = x; cam.y = y; }, [x, y]);
 const act = () => pg.evaluate(() => { const l = ACT && ACT.label; if (ACT) ACT.fn(); return l || 'nessuno'; });
+if (process.argv[2] === '027') { await prova027(); console.log(errs.length ? 'ERRORI:'+String.fromCharCode(10) + errs.join(String.fromCharCode(10)) : 'Nessun errore JS'); await b.close(); srv.close(); process.exit(0); }
 if (process.argv[2] === '026') { await prova026(); console.log(errs.length ? 'ERRORI:'+String.fromCharCode(10) + errs.join(String.fromCharCode(10)) : 'Nessun errore JS'); await b.close(); srv.close(); process.exit(0); }
 await pg.waitForTimeout(2500); await pg.screenshot({ path: join(OUT, '01-avvio.png') });
 for (const [k, how] of [['pizzeria', 'custom'], ['tabacchi', 'custom'], ['farmac', 'n'], ['cantaro', 'custom'], ['nazionale', 'custom'], ['centrale', 'custom'], ['fioraio', 'custom'], ['cardinale', 'custom'], ['armeria', 'custom'], ['caffè torino', 'n']]) {
@@ -336,6 +337,7 @@ await pg.evaluate(() => { bv.cx = 30780 * PXM; bv.cy = 25560 * PXM; bv.s = bW / 
     await shot('panda-livrea-furo', 3.2);
   } }
 await prova026();
+await prova027();
 console.log(errs.length ? 'ERRORI:\n' + errs.join('\n') : 'Nessun errore JS');
 await b.close(); srv.close();
 
@@ -462,4 +464,22 @@ async function prova026() {
     r((MOSTRA_SPACCIATORI ? 'ok ' + DEALERS.length + ' sulla mappa' : 'FAIL interruttore spento') + ', ' + (lab === 'PARLA' ? 'ok si parla' : 'FAIL ' + lab) + ', soldi 30 → ' + player.money + ' €, ' + (NT.fumo > 0 && /hue-rotate/.test(cv.style.filter) ? 'ok effetto partito' : 'FAIL nessun effetto')); })));
   await pg.evaluate(() => { NT.fumo = 0; HALL.length = 0; muffle(false); fxApply(); toggleBig(); bv.cx = 30550 * PXM; bv.cy = 25300 * PXM; bv.s = bW / 1500; bigClamp(); }); await wait(700); await pg.screenshot({ path: join(OUT, 'mappa-spacciatori.png') }); await pg.evaluate(() => toggleBig());
   await pg.evaluate(() => { player.inCar = null; document.body.classList.remove('incar'); player.x = HANG.door.x + HANG.nx * 60; player.y = HANG.door.y + HANG.ny * 60; cam.x = HANG.cx; cam.y = HANG.cy; }); await shot('hangar-07014-fuori', 1.0);
+}
+
+// ===== 0.27: pedoni fuori dalle case, camera negli interni, risvegli al pronto soccorso, Parco del Cantaro, panorama =====
+async function prova027() {
+  await pg.evaluate(() => { if (INT) exitInterior(); while (dlgOpen) nextLine(); player.inCar = null; document.body.classList.remove('incar'); QST = null; SIDE = null; wanted = 0; player.hp = 100; });
+  // pedoni: 12 punti del centro di Ozieri, 40 s simulati ciascuno; nessuno dentro una casa (fuori dalla carreggiata), quanti si vedono in strada
+  console.log('pedoni sui tetti:', await pg.evaluate(() => { const inH = p => solidAt(p.x, p.y) && !SOLID_HARD && !driveCore(p.x, p.y);
+    const pts = []; for (const E of EDGES) if (E.ped && !E.drive) { const x = E.p[0], y = E.p[1]; if (x > 30050 * PXM && x < 30900 * PXM && y > 24950 * PXM && y < 25800 * PXM) pts.push([x, y]); }
+    let rs = 1; const rnd = Math.random; Math.random = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
+    let tot = 0, dentro = 0, nati = 0, natiDentro = 0, strada = 0, fermi = 0;
+    for (let i = 0; i < 12; i++) { const [x, y] = pts[(i * 7919) % pts.length]; player.x = x; player.y = y; peds.length = 0;
+      for (let f = 0; f < 1200; f++) { const n0 = peds.length; manageSpawns(); for (let k = n0; k < peds.length; k++) { nati++; if (inH(peds[k])) natiDentro++; }
+        for (const p of peds) updatePed(p, 1 / 30); if (f === 1050) for (const p of peds) p.m0 = [p.x, p.y]; if (f === 1199) for (const p of peds) if (p.m0 && p.state === 'walk' && Math.hypot(p.x - p.m0[0], p.y - p.m0[1]) < 20) fermi++; if (f > 300 && f % 10 === 0) for (const p of peds) { if (p.state === 'dead' || p.state === 'ko') continue; tot++; if (inH(p)) dentro++; if (!solidAt(p.x, p.y)) strada++; } } }
+    Math.random = rnd; peds.length = 0; const lb = POIS.find(p => /Booklet/.test(p.n)); player.x = lb.x; player.y = lb.y + 300; cam.x = player.x; cam.y = player.y;
+    for (let f = 0; f < 900; f++) { manageSpawns(); for (const p of peds) updatePed(p, 1 / 30); }
+    let bd = 1e9; for (const E of EDGES) if (E.drive) for (let k = 0; k < E.n; k++) { const d = Math.hypot(E.p[2 * k] - lb.x, E.p[2 * k + 1] - lb.y - 300); if (d < bd && !solidAt(E.p[2 * k], E.p[2 * k + 1])) { bd = d; player.x = E.p[2 * k]; player.y = E.p[2 * k + 1]; } }
+    return (dentro === 0 && natiDentro === 0 && fermi < 25 ? 'ok ' : 'FAIL ') + 'nati ' + nati + ' (dentro una casa ' + natiDentro + '), campioni ' + tot + ', dentro una casa ' + dentro + ' (' + (100 * dentro / tot).toFixed(1) + '%), in strada allo scoperto ' + (100 * strada / tot).toFixed(1) + '% (nella 0.26 il 64%), fermi per 5 s ' + fermi + ' su ~400 (nella 0.26 9)'; }));
+  await shot('strada-con-gente', 1.0);
 }
