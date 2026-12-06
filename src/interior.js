@@ -149,6 +149,14 @@ function useService(s){if(s.job){startJob(s);return;}const it=s.items[s.k=(s.k==
 /* ---------- entrata, uscita, aggiornamento ---------- */
 // dentro il rettangolo di un'auto (pad = margine)
 function inCarRect(c,x,y,pad){const m=MODELS[c.model]||MODELS.panda,dx=x-c.x,dy=y-c.y,ca=Math.cos(c.a),sa=Math.sin(c.a);return Math.abs(dx*ca+dy*sa)<m[0]/2+pad&&Math.abs(-dx*sa+dy*ca)<m[1]/2+pad;}
+// punto di comparsa sicuro dentro un interno (ingresso, risveglio, ascensore): il punto libero più vicino da cui si arriva a piedi
+// all'uscita (ricerca su una griglia di 6 px partendo dalla porta). Le stanze senza porta (piani dell'ospedale) cercano solo un punto libero
+function intSafeSpot(x,y,r=10){const I=INT,g=6,nx=Math.ceil(I.w/g),ny=Math.ceil(I.h/g)+1,seen=new Uint8Array(nx*ny),q=[],ok=(i,j)=>intFree(i*g+g/2,j*g+g/2,r);
+  if(!I.garage&&I.door&&I.door.w>0)for(let i=0;i<nx;i++)if(ok(i,ny-1)){seen[(ny-1)*nx+i]=1;q.push((ny-1)*nx+i);}
+  if(!q.length){if(intFree(x,y,r))return{x,y};for(let d=6;d<400;d+=6)for(let a=0;a<6.283;a+=.3){const px=x+Math.cos(a)*d,py=y+Math.sin(a)*d;if(intFree(px,py,r))return{x:px,y:py};}return{x,y};}
+  let best=q[0],bd=1e18;for(let h=0;h<q.length;h++){const c=q[h],i=c%nx,j=(c/nx)|0,cx=i*g+g/2,cy=j*g+g/2,d=(cx-x)**2+(cy-y)**2;if(d<bd){bd=d;best=c;}
+    for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){const a=i+di,b=j+dj;if(a<0||b<0||a>=nx||b>=ny)continue;const k=b*nx+a;if(!seen[k]&&ok(a,b)){seen[k]=1;q.push(k);}}}
+  if(intFree(x,y,r)&&bd<g*g)return{x,y};return{x:(best%nx)*g+g/2,y:((best/nx)|0)*g+g/2};}
 function intFree(x,y,r,forCar){const I=INT;if(x-r<0||x+r>I.w||y-r<0)return false;
   if(I.cars)for(const c of I.cars)if(c!==player.inCar&&inCarRect(c,x,y,forCar?1:r))return false;
   if(y+r>I.h){const d=I.door;if(!(x-r>d.x-d.w/2&&x+r<d.x+d.w/2))return false;}
@@ -156,7 +164,7 @@ function intFree(x,y,r,forCar){const I=INT;if(x-r<0||x+r>I.w||y-r<0)return false
   for(const w of I.walls){if(x+r>w[0]&&x-r<w[0]+w[2]&&y+r>w[1]&&y-r<w[1]+w[3])return false;}
   if(!forCar)for(const n of I.npcs)if(!n.seated&&Math.hypot(x-n.x,y-n.y)<r+6)return false;
   return true;}
-function enterInterior(I,outPos){if(player.inCar)return;intReturn=outPos;INT=I;player.x=I.spawn[0];player.y=I.spawn[1];player.a=-Math.PI/2;
+function enterInterior(I,outPos){if(player.inCar)return;intReturn=outPos;INT=I;{const p=intSafeSpot(I.spawn[0],I.spawn[1]);player.x=p.x;player.y=p.y;}player.a=-Math.PI/2;
   cam.x=player.x;cam.y=player.y;document.body.classList.add('inside');sfx('door');showDistrict(I.name);
   if(I.talk&&!I.talked){I.talked=true;setTimeout(()=>say(I.talk),500);}}
 function exitInterior(){const wasG=INT&&INT.garage;INT=null;document.body.classList.remove('inside','svc','garage');

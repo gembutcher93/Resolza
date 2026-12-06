@@ -182,7 +182,7 @@ $('liftclose').addEventListener('click',()=>{$('liftov').style.display='none';pa
 function liftGo(k){$('liftov').style.display='none';paused=false;if(k===INT.floorN)return;LIFT={to:k,t:0};tone(880,.15,'sine',.12);setTimeout(()=>tone(660,.2,'sine',.12),160);}
 function liftTick(dt){if(!LIFT)return;LIFT.t+=dt;const o=liftObj(INT);if(o)o.open=Math.max(0,o.open-dt*3);
   if(LIFT.t>.45&&!LIFT.fade){LIFT.fade=1;const f=$('fade');$('fadetxt').textContent=(LIFT.to>INT.floorN?'▲ ':'▼ ')+HOSP[LIFT.to].name;f.style.display='flex';paused=true;noise(.9,.05,180);
-    setTimeout(()=>{INT=HOSP[LIFT.to];player.x=LIFT_F.x;player.y=LIFT_F.y;player.a=Math.PI/2;cam.x=player.x;cam.y=player.y;const o2=liftObj(INT);if(o2)o2.open=0;
+    setTimeout(()=>{INT=HOSP[LIFT.to];{const p=intSafeSpot(LIFT_F.x,LIFT_F.y);player.x=p.x;player.y=p.y;}player.a=Math.PI/2;cam.x=player.x;cam.y=player.y;const o2=liftObj(INT);if(o2)o2.open=0;
       setTimeout(()=>{f.style.display='none';paused=false;tone(1046,.25,'sine',.1);showDistrict(INT.name);LIFT=null;},350);},800);}}
 
 /* ---------- Rai alla sbarra ---------- */
@@ -286,7 +286,7 @@ function landCrush(x,y,r){let hit=0;for(const p of peds){if(p.state==='dead'||Ma
   if(hit){sfx('down');crime(1);banner('Sei atterrato sopra qualcuno!','Guarda giù prima di scendere',1800);}}
 HELI.base=function(){return onPad(this.x,this.y)?.3:buildingUnder(this.x,this.y)&&this.alt>.2?.32:0;};
 function heliOnRoof(){const h=HELI;h.where='tetto';h.alt=0;h.tAlt=0;h.rpm=0;player.inCar=null;document.body.classList.remove('incar');INT=ROOF;intReturn={x:OSP_DOOR.x,y:OSP_DOOR.y+30};
-  document.body.classList.add('inside');player.x=70;player.y=150;player.a=-Math.PI/2;cam.x=player.x;cam.y=player.y;showDistrict(ROOF.name);
+  document.body.classList.add('inside');{const p=intSafeSpot(70,150);player.x=p.x;player.y=p.y;}player.a=-Math.PI/2;cam.x=player.x;cam.y=player.y;showDistrict(ROOF.name);
   if(QST&&QST.id==='moscone'&&QST.stage===2){QST=null;HELI.cps=null;say([['manunta',BT.manunta.moscone_fine]],()=>{sqDone('moscone',80,'Su moscone');OS.heli=1;lsSet(LS_OSP,OS);});}}
 function heliExit(){const h=HELI;if(h.fly||h.alt>.02&&!onPad(h.x,h.y)){banner('Prima atterra','Tocca ATTERRA',1500);return;}
   if(onPad(h.x,h.y))return heliOnRoof();
@@ -413,7 +413,7 @@ function imbDraw(vis){const q=QST;if(!q||q.id!=='imbriagos'||INT)return;ctx.text
 function afterRespawn(text){const hOn=HELI.where==='volo'||HELI.where==='world';if(hOn){HELI.where='tetto';HELI.alt=0;HELI.fly=0;HELI.rpm=0;}
   if(M1.step>=3&&M1.step<5)return;// durante la stazione la missione 1 ha le sue regole
   if(text==='ARRESTATO'){const p=freeSpotNear(POL_DOOR.x,POL_DOOR.y+50);player.x=p.x;player.y=p.y;cam.x=p.x;cam.y=p.y;banner('Commissariato','Rilasciato dopo il verbale. Cauzione pagata',2600);}
-  else{INT=null;enterInterior(PSI,{x:PS_DOOR.x,y:PS_DOOR.y+30});player.x=196;player.y=72;cam.x=player.x;cam.y=player.y;RAI.fromPS=1;setTimeout(()=>banner('Pronto Soccorso','Ti sei risvegliato qui. Niente di rotto, solo l\'orgoglio',2800),300);}}
+  else{INT=null;enterInterior(PSI,{x:PS_DOOR.x,y:PS_DOOR.y+30});{const p=intSafeSpot(104,192);player.x=p.x;player.y=p.y;player.a=Math.PI;}cam.x=player.x;cam.y=player.y;RAI.fromPS=1;setTimeout(()=>banner('Pronto Soccorso','Ti sei risvegliato qui. Niente di rotto, solo l\'orgoglio',2800),300);}}
 
 /* ---------- aggiornamento, azioni, disegno ---------- */
 function interiorWalkers(dt){if(!INT||!INT.osp)return;for(const n of INT.npcs){if(!n.route)continue;if(n.wait>0){n.wait-=dt;n.path.length=0;continue;}
@@ -427,7 +427,7 @@ function ospAct(){if(dlgOpen)return false;const near=(x,y,r)=>Math.hypot(player.
   if(player.inCar===HELI){if(HELI.fly&&!HELI.land){setAct('ATTERRA',heliLand);return true;}if(!HELI.fly){setAct('DECOLLA',heliTakeoff);return true;}setAct(null);return true;}
   if(INT){if(INT.osp&&INT.floorN!==undefined&&near(LIFT_F.x,LIFT_F.y,24)){setAct('ASCENSORE',openLift);return true;}
     if(INT===H3&&near(MANUNTA.x,MANUNTA.y,30)){setAct('PARLA',talkManunta);return true;}
-    if(INT===H3&&H3.studioDoor&&near(H3.studioDoor.x-12,H3.studioDoor.y,22)){setAct('STUDIO',()=>{INT=LAB;player.x=100;player.y=158;player.a=-Math.PI/2;cam.x=player.x;cam.y=player.y;sfx('door');showDistrict(LAB.name);
+    if(INT===H3&&H3.studioDoor&&near(H3.studioDoor.x-12,H3.studioDoor.y,22)){setAct('STUDIO',()=>{INT=LAB;{const p=intSafeSpot(100,158);player.x=p.x;player.y=p.y;}player.a=-Math.PI/2;cam.x=player.x;cam.y=player.y;sfx('door');showDistrict(LAB.name);
       setTimeout(()=>say([['manunta',BT.manunta.forgia]]),400);});return true;}
     if(INT===ROOF&&HELI.where==='tetto'&&near(130,96,70)){setAct('PILOTA',()=>{if(!hasItem('chiavi')&&!sqFatte.moscone&&!(QST&&QST.id==='moscone')){say([['narr','Il prototipo del dottor Manunta, «Su moscone». Il quadro è spento e la chiave non c\'è. Sul cruscotto un biglietto: «Le chiavi stanno al sicuro, nel mio studio. Firmato: il genio».']]);return;}heliBoardRoof();});return true;}
     if(INT===LAB&&!hasItem('chiavi')&&near(KEYHOOK.x,KEYHOOK.y,22)){setAct('PRENDI',()=>{addItem('chiavi');OS.chiavi=1;lsSet(LS_OSP,OS);sfx('pick');tone(1800,.08,'triangle',.08);banner('Chiavi del moscone','Ora sali sul tetto: scale in fondo a sinistra del 3° piano',2600);});return true;}

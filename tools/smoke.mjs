@@ -483,6 +483,7 @@ async function prova027() {
     return (dentro === 0 && natiDentro === 0 && fermi < 25 ? 'ok ' : 'FAIL ') + 'nati ' + nati + ' (dentro una casa ' + natiDentro + '), campioni ' + tot + ', dentro una casa ' + dentro + ' (' + (100 * dentro / tot).toFixed(1) + '%), in strada allo scoperto ' + (100 * strada / tot).toFixed(1) + '% (nella 0.26 il 64%), fermi per 5 s ' + fermi + ' su ~400 (nella 0.26 9)'; }));
   await shot('strada-con-gente', 1.0);
   await prova027camera();
+  await prova027risvegli();
 }
 async function prova027camera() {
   // camera negli interni: appena entrati è già sul personaggio; con lo zoom al massimo e il personaggio negli angoli resta sempre a schermo
@@ -500,4 +501,22 @@ async function prova027camera() {
     exitInterior(); setZoom(z0); return out.join(', '); }));
   await pg.evaluate(() => { enterInterior(PSI, { x: PS_DOOR.x, y: PS_DOOR.y + 30 }); setZoom(2); player.x = INT.w * .85; player.y = INT.h * .2; for (let i = 0; i < 90; i++) intCam(1 / 30); }); await wait(600); await pg.screenshot({ path: join(OUT, 'interno-camera-zoom.png') });
   await pg.evaluate(() => { setZoom(1); exitInterior(); });
+}
+async function prova027risvegli() {
+  // 20 volte KO di fila: ogni volta ci si risveglia al pronto soccorso in un punto libero e si arriva a piedi all'uscita
+  console.log('20 risvegli:', await pg.evaluate(async () => { const sl = ms => new Promise(q => setTimeout(q, ms)); let ok = 0, bfsOk = 0; const bad = [], M = M1.step; M1.step = Math.max(M1.step, 6);
+    const reach = () => { const g = 4, I = INT, nx = Math.ceil(I.w / g), ny = Math.ceil(I.h / g) + 2, seen = new Uint8Array(nx * ny), q = [((player.y / g) | 0) * nx + ((player.x / g) | 0)]; seen[q[0]] = 1;
+      for (let h = 0; h < q.length; h++) { const c = q[h], i = c % nx, j = (c / nx) | 0; if (j * g > I.h + 2) return true;
+        for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = i + di, b = j + dj, k = b * nx + a; if (a < 0 || b < 0 || a >= nx || b >= ny || seen[k]) continue; if (b * g + g / 2 > I.h + 2 || intFree(a * g + g / 2, b * g + g / 2, 7)) { seen[k] = 1; q.push(k); } } } return false; };
+    for (let n = 0; n < 20; n++) { if (INT) exitInterior(); while (dlgOpen) nextLine(); player.inCar = null; document.body.classList.remove('incar'); wanted = 0;
+      const sp = storyRespawn(); player.x = sp.x; player.y = sp.y; player.hp = 100; afterRespawn('FATTO FUORI'); while (dlgOpen) nextLine();
+      if (INT !== PSI) { bad.push(n + ': non al PS'); continue; } for (let i = 0, t = Math.random() * 300; i < t; i++) updateInterior(1 / 30);
+      afterRespawn('FATTO FUORI'); const p0 = [player.x, player.y], free = intFree(player.x, player.y, 7); if (free && reach()) bfsOk++;
+      // cammina davvero verso l'uscita: prima verso la porta in orizzontale, poi giù
+      for (let i = 0; i < 400 && INT === PSI; i++) { keys.clear(); const dx = PSI.door.x - player.x; if (Math.abs(dx) > 8) keys.add(dx > 0 ? 'KeyD' : 'KeyA'); else keys.add('KeyS'); updateInterior(1 / 30); }
+      keys.clear(); if (INT !== PSI) ok++; else bad.push(n + ': fermo a ' + p0.map(Math.round) + ' → ' + [player.x, player.y].map(Math.round)); }
+    M1.step = M; if (INT) exitInterior();
+    return (ok === 20 && bfsOk === 20 ? 'ok ' : 'FAIL ') + 'usciti a piedi ' + ok + '/20, punto libero con strada per l\'uscita ' + bfsOk + '/20' + (bad.length ? ' — ' + bad.slice(0, 4).join('; ') : ''); }));
+  await pg.evaluate(() => { afterRespawn('FATTO FUORI'); setZoom(1); }); await wait(900); await pg.screenshot({ path: join(OUT, 'pronto-soccorso-risveglio.png') });
+  await pg.evaluate(() => { while (dlgOpen) nextLine(); exitInterior(); });
 }

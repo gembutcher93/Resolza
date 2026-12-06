@@ -316,7 +316,7 @@ function drawInteriorExtras(I){
   if(I.sign==='croce'){const x=I.w-16,y=I.h-16;ctx.fillStyle='#2f9e57';ctx.fillRect(x-2,y-6,4,12);ctx.fillRect(x-6,y-2,12,4);}
 }
 function checkStairs(){if(!INT||!INT.stairs)return;for(const s of INT.stairs){const [x,y,w,h]=s.trig;if(player.x>x&&player.x<x+w&&player.y>y&&player.y<y+h){
-  INT=s.to;player.x=s.spawn[0];player.y=s.spawn[1];cam.x=player.x;cam.y=player.y;sfx('door');showDistrict(s.msg);return;}}}
+  INT=s.to;{const p=intSafeSpot(s.spawn[0],s.spawn[1]);player.x=p.x;player.y=p.y;}cam.x=player.x;cam.y=player.y;sfx('door');showDistrict(s.msg);return;}}}
 
 /* ---------- lavoretti: consegne e commissioni ---------- */
 let SIDE=null;
