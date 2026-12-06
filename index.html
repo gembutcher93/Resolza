@@ -2371,6 +2371,8 @@ function drawFuelFloor(t){ctx.save();ctx.translate(t.cx,t.cy);ctx.rotate(t.ang);
   const n=Math.max(1,Math.round(t.hl/45));for(let i=0;i<n;i++){const u=-t.hl+(2*t.hl)*(i+.5)/n;ctx.fillStyle='#d9d6cc';ctx.fillRect(u-8,-t.hw*.6,16,t.hw*1.2);
     for(const v of[-t.hw*.35,t.hw*.35]){ctx.fillStyle='#e9e6df';ctx.fillRect(u-5,v-7,10,14);ctx.fillStyle='#c0392b';ctx.fillRect(u-5,v-7,10,4);ctx.fillStyle='#2a2a2e';ctx.fillRect(u-3,v-1,6,4);}}
   ctx.restore();}
+// pedone sotto una tettoia (passaggio coperto): si disegna sotto la tettoia, che diventa trasparente quando ci passa sotto il giocatore
+function underTettoia(p,TE){for(const t of TE)if(Math.abs(p.x-t.cx)<t.hl+t.hw&&Math.abs(p.y-t.cy)<t.hl+t.hw&&pip(t.p,p.x,p.y))return true;return false;}
 function drawTettoia(t){const o=player.inCar||player,under=!INT&&Math.abs(o.x-t.cx)<t.hl+t.hw+30&&Math.abs(o.y-t.cy)<t.hl+t.hw+30&&pip(t.p,o.x,o.y);
   ctx.globalAlpha=under?.22:.94;ctx.fillStyle='rgba(0,0,0,.22)';ctx.save();ctx.translate(8,11);ctx.fill(t.P);ctx.restore();
   ctx.fillStyle=t.col||'#ecebe6';ctx.fill(t.P);ctx.lineWidth=3;ctx.strokeStyle=t.fuel?'#c0392b':'rgba(80,80,80,.6)';ctx.stroke(t.P);
@@ -2466,7 +2468,9 @@ function render(){
   const pUnder=!player.inCar&&player.lv===0;if(pUnder)drawPed(player,true);
   for(const [ci] of cells){const bl=bridgeGrid.get(ci);if(bl)for(const B of bl)if(B.st!==stamp){B.st=stamp;drawBridge(B);}}
   for(const p of peds)if((p.state==='dead'||p.state==='ko')&&p.lv!==0&&vis(p))drawPed(p);
-  for(const p of peds)if(p.state!=='dead'&&p.state!=='ko'&&p.lv!==0&&vis(p))drawPed(p);
+  // i pedoni in piedi si disegnano come il giocatore: sopra tetti, scale e passaggi che tagliano le case (dopo i tetti, più giù);
+  // restano sotto solo dentro un portico chiuso (il giocatore lontano) e sotto le tettoie
+  for(const p of peds){if(p.state==='dead'||p.state==='ko'||p.lv===0||!vis(p)){p.top=0;continue;}const P=PORTICI.length?porticoAt(p.x,p.y):null;p.top=P?P.open>.5:1;if(!p.top)drawPed(p);}
   storyDraw(vis);
   drawDoors(vis);
   if(!player.inCar){const c=nearestCar();if(c){ctx.strokeStyle='rgba(242,182,50,'+(0.5+0.4*Math.sin(time*6))+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(c.x,c.y,30,0,6.283);ctx.stroke();}}
@@ -2483,7 +2487,9 @@ function render(){
   ctx.globalAlpha=1;for(const P of PORTICI){if(visR(P,P.r))drawPorticoSlab(P);if(P.open>.02&&visR(P,P.r))drawPorticoTop(P);}
   // passaggi pedonali che tagliano le case: sopra i tetti
   for(const f of RO)if(f.cut){if(f.cls==='steps')drawSteps(f);else{ctx.lineCap='round';ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=2*f.pw+4;ctx.stroke(f.P);ctx.strokeStyle='#cdbf9f';ctx.lineWidth=2*f.pw;ctx.stroke(f.P);}}
+  for(const p of peds)if(p.top){p.tet=underTettoia(p,TE);if(!p.tet)drawPed(p);}
 
+  for(const p of peds)if(p.top&&p.tet)drawPed(p);
   for(const t of TE)drawTettoia(t);
   drawAnimals(vis);
   drawCanopy(cells,vis);

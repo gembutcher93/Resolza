@@ -407,6 +407,13 @@ async function prova026() {
     planeBoard(PLANES[1]); const Q = PLANES[1]; Q.fly = 1; Q.alt = 1; Q.sp = 500; Q.x = 900; Q.y = WY / 2; Q.a = Math.PI; await sl(1200);
     const msg = $('banner').textContent; out.push(/prossimi capitoli/.test(msg) && Math.cos(Q.a) > -0.9 ? 'ok bordo: "Il resto della Sardegna…" e vira' : 'FAIL bordo ' + msg + ' a ' + Q.a.toFixed(2));
     Q.fly = 0; Q.alt = 0; Q.sp = 0; planeExit(); Q.x = Q.hx; Q.y = Q.hy; Q.a = Q.ha; r(out.join(', ')); })));
+  // pedoni e scale: chi cammina su una scalinata che taglia le case si disegna sopra, come il giocatore
+  console.log('pedoni e scale:', await pg.evaluate(() => new Promise(async r => { const sl = ms => new Promise(q => setTimeout(q, ms)); while (dlgOpen) nextLine(); player.inCar = null; document.body.classList.remove('incar');
+    const f = ROADS.find(f => f.cut && f.cls === 'steps' && Math.hypot(f.p[0] - 30450 * PXM, f.p[1] - 25450 * PXM) < 4000); if (!f) return r('FAIL nessuna scalinata');
+    const k = (f.p.length >> 2) << 1, x = f.p[k], y = f.p[k + 1]; for (let i = peds.length - 1; i >= 0; i--) if (Math.hypot(peds[i].x - x, peds[i].y - y) < 200) peds.splice(i, 1);
+    const p = makePed(x, y); p.state = 'hang'; p.ha = 0; peds.push(p); player.x = x + 40; player.y = y + 10; cam.x = x; cam.y = y; window.__sc = { x, y }; await sl(600);
+    r((p.top && !p.tet ? 'ok il pedone sulla scalinata si disegna sopra (come il giocatore)' : 'FAIL top ' + p.top + ' tet ' + p.tet) + ' · ' + (f.name || 'scalinata') + ' (' + Math.round(x / PXM) + ', ' + Math.round(y / PXM) + ')'); })));
+  await shot('pedone-sulle-scale', 3.2);
   { const { execFileSync } = await import('node:child_process'); const o = execFileSync(process.execPath, [join(ROOT, 'tools', 'strade.mjs'), '--ozieri'], { encoding: 'utf8' }).split(String.fromCharCode(10));
     const n = +((o.find(l => l.startsWith('Bloccate al centro')) || '').match(/: (\d+)/) || [0, -1])[1], m = +((o.find(l => l.startsWith('Bloccate sulla corsia')) || '').match(/: (\d+)/) || [0, -1])[1];
     console.log('strade di Ozieri:', (n <= 1 && m <= 1 ? 'ok ' : 'FAIL ') + o[0] + ', bloccate ' + n + ' (Panda) e ' + m + ' (traffico)'); }
