@@ -20,8 +20,8 @@ await pg.goto('http://127.0.0.1:' + srv.address().port + '/'); await pg.waitForT
 await pg.evaluate(() => { try { localStorage.clear(); } catch (e) {} document.getElementById('boot').click(); }); await pg.waitForTimeout(300);
 await pg.evaluate(() => { endIntro(false); hideMenu(); player.name = 'Test'; beginGame(3); });
 await pg.waitForTimeout(1200);
-const r = await pg.evaluate(([x, y, z, code]) => { while (dlgOpen) nextLine(); player.x = x * PXM; player.y = y * PXM; cam.x = player.x; cam.y = player.y; setZoom(z);
-  let out = ''; if (code) out = String(eval(code)); while (dlgOpen) nextLine(); return out; }, [+x, +y, +z, code]);
+const r = await pg.evaluate(async ([x, y, z, code]) => { while (dlgOpen) nextLine(); player.x = x * PXM; player.y = y * PXM; cam.x = player.x; cam.y = player.y; setZoom(z); if (z < .5) { cam.z = z; userZoom = z / (baseZ * 1.75); }
+  let out = ''; if (code) out = String(await eval(code)); while (dlgOpen) nextLine(); return out; }, [+x, +y, +z, code]);
 if (r) console.log(r);
 await pg.waitForTimeout(1500); await pg.screenshot({ path: join(OUT, 'guarda-' + nome + '.png') });
 await b.close(); srv.close();

@@ -128,16 +128,17 @@ const M1_STEPS={
       ['gem','Ho un problema e mi serve una mano. Passa un attimo in studio, piazzetta Mannu. Ti spiego lì.'],
       ['tu','Arrivo.']],()=>goStep(1)));},2500);},
   1:()=>setObjective('Entra nello studio di Gem in piazzetta Mannu',{t:'Studio Podere 173',...STUDIO}),
-  2:()=>setObjective('Vai alla stazione di Ozieri-Chilivani a prendere il pacco',{t:'Stazione di Chilivani',...STATION_YARD}),
-  3:()=>setObjective('Fai fuori gli scagnozzi',{t:'Stazione di Chilivani',...STATION_YARD}),
+  2:()=>setObjective('Vai alla stazione di Ozieri-Chilivani: il pacco è nel deposito bagagli',{t:'Stazione di Chilivani',x:STAZ_DOOR.x,y:STAZ_DOOR.y}),
+  3:()=>setObjective('Fai fuori gli scagnozzi nel deposito bagagli',{t:'Deposito bagagli',x:STAZ_CRATE.x,y:STAZ_CRATE.y}),
   4:()=>setObjective('Prendi il pacco',{t:'Il pacco',x:crate.x,y:crate.y}),
   5:()=>setObjective('Riporta il pacco a Gem, dentro lo studio',{t:'Studio Podere 173',...STUDIO}),
   // fine della versione di prova: la schermata esce da sola una volta (poi dal menu pausa, "La demo")
   6:()=>{setObjective('');if(!lsGet(DEMO_FINE,0))setTimeout(()=>{if(M1.step===6&&!lsGet(DEMO_FINE,0))openEnd('fine');},1500);}
 };
 function goStep(n){M1.step=n;M1_STEPS[n]&&M1_STEPS[n]();if(n!==3&&n!==4)writeSave();}
-function spawnFight(){foes.length=0;const c=freeSpotNear(STATION_YARD.x+25,STATION_YARD.y+10);crate={x:c.x,y:c.y};
-  for(let i=0;i<3;i++){const p=freeSpotNear(crate.x+Math.cos(i*2.1)*45,crate.y+Math.sin(i*2.1)*45);foes.push(makeFoe(p.x,p.y));}}
+// 0.29: il pacco sta nel deposito bagagli dentro la stazione (stazione.js); gli scagnozzi tra il deposito e l'atrio
+function spawnFight(){foes.length=0;crate={x:STAZ_CRATE.x,y:STAZ_CRATE.y};
+  for(const [x,y] of[[262,124],[292,172],[196,150]]){const p=freeSpotNear(x,y);foes.push(makeFoe(p.x,p.y));}}
 function storyUpdate(dt){
   player.atkCd=Math.max(0,player.atkCd-dt);if(player.atk>0){player.atk+=dt*5;if(player.atk>1)player.atk=0;}
   hurtT=Math.max(0,hurtT-dt);
@@ -151,7 +152,7 @@ function storyUpdate(dt){
       ['gem','Aspetta. Prendi questa. Non si sa mai, di questi tempi.'],
       ['narr','Hai ricevuto la LEPPA. Tocca COLPISCI per usarla.'],
       ['gem','Prendi una macchina, a piedi non arrivi più. Esci dalla porta in basso.']],()=>{player.weapon=1;addItem('leppa');goStep(2);});}
-  if(M1.step===2&&near(STATION_YARD,420)){spawnFight();goStep(3);say([
+  if(M1.step===2&&INT===STAZ_INT&&player.x>150){spawnFight();goStep(3);say([
       ['corvo','Ehi tu! Quel pacco non è roba tua.','arrabbiato'],
       ['tu','È di un amico. Me lo prendo e me ne vado.'],
       ['corvo','Il tuo amico tatuatore ha già fatto abbastanza casino. Su Corvu manda i saluti.','arrabbiato']]);}
@@ -169,7 +170,7 @@ function storyUpdate(dt){
       ['gem','Oggi ti sei guadagnato la mia fiducia. Se vuoi, c\'è posto per te.']],()=>{giveMoney(150,'Il pacco');banner('MISSIONE COMPIUTA','Il pacco · +150 € · +Rispetto',4200);sfx('win');goStep(6);});}
 }
 function storyRespawn(){
-  if(M1.step===3||M1.step===4){foes.length=0;crate=null;goStep(2);const p=freeSpotNear(STATION_YARD.x-500,STATION_YARD.y-200);return p;}
+  if(M1.step===3||M1.step===4){foes.length=0;crate=null;goStep(2);if(INT){INT=null;document.body.classList.remove('inside','svc','garage');}const p=freeSpotNear(STATION_YARD.x-500,STATION_YARD.y-200);return p;}
   if(M1.step>=2)return freeSpotNear(STUDIO.x+40,STUDIO.y+40);
   return{x:SPAWN.x,y:SPAWN.y};}
 

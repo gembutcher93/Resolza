@@ -18,7 +18,7 @@ const CONFIG = { MOSTRA_SPACCIATORI: true };
 // Per cambiarlo basta questa riga: il build lo mette al posto di {{SUPIO}} in tutti i sorgenti (testi, battute, ritratti)
 const SUPIO = 'Supio';
 // ordine di caricamento: conta, perché i moduli usano const/let globali dei precedenti
-const MODULES = ['cantaro-strade.js', 'core.js', 'interior.js', 'shops.js', 'story.js', 'intro.js', 'panorama.js', 'people.js', 'life.js', 'demo.js', 'ospedale.js', 'ospstrade.js', 'notte.js', 'ritratti.js', 'oschiri.js', 'luciennn.js', 'aerei.js', 'paese.js', 'cantaro.js', 'interni.js', 'codici.js', 'impostazioni.js', 'audio.js'];
+const MODULES = ['cantaro-strade.js', 'core.js', 'interior.js', 'shops.js', 'story.js', 'intro.js', 'panorama.js', 'people.js', 'life.js', 'demo.js', 'ospedale.js', 'ospstrade.js', 'notte.js', 'ritratti.js', 'oschiri.js', 'luciennn.js', 'aerei.js', 'paese.js', 'cantaro.js', 'interni.js', 'stazione.js', 'codici.js', 'impostazioni.js', 'audio.js'];
 
 // musica vera della radio: assets/radio/<stazione>/*.mp3|ogg (vedi docs/radio.md). Il gioco non può elencare le cartelle, quindi lo fa il build
 const RADIO_FILES = {}, RDIR = join(ROOT, 'assets', 'radio');

@@ -617,6 +617,7 @@ async function prova028() {
 
 async function prova029() {
   await prova029interni();
+  await prova029stazione();
 }
 // tutti gli interni generati di Ozieri passano il controllo automatico (mobili obbligatori, personale dentro e illuminato, niente zone buie o fuori forma, uscita)
 async function prova029interni() {
@@ -628,4 +629,23 @@ async function prova029interni() {
     return (bad.length ? 'FAIL ' + bad.slice(0, 5).join('; ') + (bad.length > 5 ? ' … (' + bad.length + ')' : '') : 'ok ' + n + ' interni senza problemi') +
       ', bar Impero ' + (bar && st && genInside(I, bar.x, bar.y, bar.w, bar.h) && pip(I.polyF, st.x, st.y) ? 'ok bancone e barista dentro la stanza' : 'FAIL') +
       ', farmacia Bogliolo ' + (fk.length ? 'FAIL manca ' + fk.join(' ') : 'ok banco, farmacista, scaffali, croce ed espositore'); }));
+}
+// la stazione di Chilivani: si entra dalla porta sul piazzale, il pacco è nel deposito, si esce sui binari; recinzione per le macchine
+async function prova029stazione() {
+  await pg.evaluate(() => { if (INT) exitInterior(); while (dlgOpen) nextLine(); foes.length = 0; crate = null; M1.step = 2; setZoom(1); player.x = STAZ_DOOR.x + STAZ_N.x * 20; player.y = STAZ_DOOR.y + STAZ_N.y * 20; cam.x = player.x; cam.y = player.y; });
+  await wait(700); await pg.screenshot({ path: join(OUT, 'stazione-porta.png') });
+  console.log('stazione di Chilivani:', await pg.evaluate(async () => { const W8 = async ms => { for (let t = 0; t < ms; t += 50) { await new Promise(r => setTimeout(r, 50)); while (dlgOpen) nextLine(); } }, out = [];
+    const d = nearDoor(); if (!d || d.p !== pStaz) return 'FAIL nessuna porta della stazione vicino al piazzale'; enterDoor(d); while (dlgOpen) nextLine();
+    out.push(INT === STAZ_INT ? 'ok si entra' : 'FAIL non si entra'); const P = genCheck(INT); out.push(P.length ? 'FAIL ' + P.join(', ') : 'ok interno completo (biglietteria, panche, tabellone, macchinette, bagni, deposito)');
+    player.x = 240; player.y = 150; await W8(300); while (dlgOpen) nextLine(); out.push(M1.step === 3 && foes.length === 3 && crate && pip(INT.polyF, crate.x, crate.y) ? 'ok scagnozzi e pacco nel deposito' : 'FAIL missione passo ' + M1.step + ' nemici ' + foes.length);
+    for (const f of foes) { f.state = 'dead'; f.t = 999; } await W8(300); player.x = crate ? crate.x - 10 : 0; player.y = crate ? crate.y : 0; await W8(300);
+    out.push(M1.step === 5 && carrying ? 'ok pacco preso' : 'FAIL passo ' + M1.step);
+    player.x = 200; player.y = 30; for (let i = 0; i < 40 && INT; i++) { if (intFree(player.x, player.y - 3, 7) || player.y < 8) player.y -= 3; await W8(40); }
+    out.push(!INT && Math.hypot(player.x - STAZ_BIN.x, player.y - STAZ_BIN.y) < 120 ? 'ok uscita sui binari' : 'FAIL uscita binari (INT ' + !!INT + ')');
+    M1.step = 6; carrying = false; setObjective('');
+    let blk = 0; for (const s of CARBLK) if (STAZ_FENCE.some(([a, b]) => Math.abs(a[0] * PXM - s.x1) < 1 && Math.abs(a[1] * PXM - s.y1) < 1)) blk++;
+    out.push(STAZ_FENCE.length > 40 && blk === STAZ_FENCE.length ? 'ok recinzione dei binari (' + STAZ_FENCE.length + ' pezzi, ferma le macchine)' : 'FAIL recinzione ' + STAZ_FENCE.length + '/' + blk);
+    return out.join(', '); }));
+  await pg.evaluate(() => { enterDoor({ kind: 'poi', p: pStaz }); while (dlgOpen) nextLine(); player.x = 165; player.y = 150; }); await wait(900); await pg.screenshot({ path: join(OUT, 'stazione-dentro.png') });
+  await pg.evaluate(() => { exitInterior(); });
 }
