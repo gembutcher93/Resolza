@@ -485,6 +485,7 @@ async function prova027() {
   await prova027camera();
   await prova027risvegli();
   await prova027cantaro();
+  await prova027panorama();
 }
 async function prova027camera() {
   // camera negli interni: appena entrati è già sul personaggio; con lo zoom al massimo e il personaggio negli angoli resta sempre a schermo
@@ -540,4 +541,14 @@ async function prova027cantaro() {
     return out.join(', '); }));
   await pg.evaluate(() => { player.hp = 100; player.x = 30172 * PXM; player.y = 25266 * PXM; cam.x = player.x; cam.y = player.y + 250; }); await shot('cantaro-dall-alto', 0.33);
   await pg.evaluate(() => { player.x = 30160 * PXM; player.y = 25318 * PXM; cam.x = player.x; cam.y = player.y; }); await shot('cantaro-a-piedi', 1.1);
+}
+async function prova027panorama() {
+  // il panorama nel menu, in verticale e in orizzontale, e quanto costa un fotogramma
+  for (const [n, vw, vh] of [['verticale', 412, 915], ['orizzontale', 915, 412]]) {
+    const p = await b.newPage({ viewport: { width: vw, height: vh }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }); p.on('pageerror', e => errs.push('panorama: ' + e.message));
+    await p.goto(BASE); await p.waitForTimeout(1500); await p.evaluate(() => { try { localStorage.setItem(INTRO_KEY, '1'); } catch (e) {} document.getElementById('boot').click(); });
+    await p.waitForTimeout(4000); await p.screenshot({ path: join(OUT, 'menu-panorama-' + n + '.png') });
+    console.log('panorama ' + n + ':', await p.evaluate(() => { const L = MB.L, ok = L && L.length === 6 && L.every(c => c && c.width > 0); let t0 = performance.now(); for (let i = 0; i < 30; i++) { MB.acc = 1; menuFrame(.033); } const ms = (performance.now() - t0) / 30;
+      return (ok ? 'ok 6 livelli preparati' : 'FAIL livelli') + ', ' + (ms < 50 ? 'ok ' : 'FAIL ') + ms.toFixed(1) + ' ms a fotogramma (browser di prova senza scheda grafica; lo sfondo della 0.26 ci metteva 33), finestre accese ' + PNV.lit.length + ', menu ' + (menuOn ? 'aperto' : 'FAIL chiuso'); }));
+    await p.close(); }
 }
