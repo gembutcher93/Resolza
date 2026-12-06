@@ -249,6 +249,13 @@ await pg.evaluate(() => { $('crclose').click(); $('sclose').click(); });
 await pg.evaluate(() => { toggleBig(); bv.cx = 38900 * PXM; bv.cy = 10700 * PXM; bv.s = bW / 25000; bigClamp(); }); await wait(700);
 console.log('mappa grande:', await pg.evaluate(() => getComputedStyle($('bigattr')).display !== 'none' && $('bigattr').offsetHeight > 0 ? 'ok attribuzione visibile' : 'FAIL attribuzione'));
 await pg.screenshot({ path: join(OUT, 'mappa-oschiri-fermate.png') }); await pg.evaluate(() => toggleBig());
+// 0.25: dopo la missione 1 tutte le secondarie hanno il "!"; "Sos imbriagos" di Alessia (giocata a salti)
+await pg.evaluate(() => { if (INT) exitInterior(); player.inCar = null; QST = null; SIDE = null; sqFatte = {}; M1.step = 6; });
+console.log('secondarie con il "!":', await pg.evaluate(() => (NPCS.length + ospMarks().length) + ' segni (4 della demo + Rai, dottore, Alessia, Vicky)'));
+console.log('Sos imbriagos:', await pg.evaluate(() => new Promise(r => { sqFatte.origas = 1; const pz = POIS.find(p => p.custom === 'pizzeria'), inSupio = () => { if (INT) exitInterior(); player.x = pz.door.x; player.y = pz.door.y; enterDoor(nearDoor()); let n = 0; while (dlgOpen && n++ < 20) nextLine(); player.x = 44; player.y = 112; demoTick(0.016); ACT && ACT.fn(); n = 0; while (dlgOpen && n++ < 20) nextLine(); };
+  inSupio(); const q = QST; if (!q || q.id !== 'imbriagos') return r('FAIL non parte'); exitInterior(); player.x = IMB_Z.x; player.y = IMB_Z.y; demoTick(0.016); const n = q.g.length;
+  for (const g of q.g) { g.hp = 0; g.state = 'ko'; g.t = 20; } demoTick(0.016); player.x = q.drop.x; player.y = q.drop.y; demoTick(0.016); const borsa = hasItem('borsa'); inSupio();
+  setTimeout(() => r((n === 2 ? 'ok 2 ubriachi' : 'FAIL ' + n + ' ubriachi') + ', ' + (borsa ? 'ok borsa ripresa' : 'FAIL borsa') + ', ' + (sqFatte.imbriagos ? 'ok completata' : 'FAIL non completata')), 300); })));
 // 0.23: codici dal vero (i codici in chiaro stanno solo in build/qr/codici.txt, fuori da GitHub: senza quel file le due prove si saltano)
 { const fs = await import('node:fs'), f = join(ROOT, 'build', 'qr', 'codici.txt');
   const cods = fs.existsSync(f) ? [...fs.readFileSync(f, 'utf8').matchAll(/^\d+\s+([A-Z0-9]{4}-[A-Z0-9]{4})/gm)].map(m => m[1]) : [];

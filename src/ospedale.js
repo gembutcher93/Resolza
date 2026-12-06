@@ -163,7 +163,7 @@ function ospDrawIntTop(I){if(!I.osp&&I.kind!=='pizzeria')return;ctx.textAlign='c
   for(const n of I.npcs)if(n.bub){ctx.font='600 5.5px Rubik, sans-serif';const L=wrapT(n.bub,96),ww=Math.max(...L.map(l=>ctx.measureText(l).width))+8,hh=L.length*7+5,x=clamp(n.x,ww/2+2,I.w-ww/2-2),y=n.y-20-hh/2;
     ctx.fillStyle='rgba(250,247,240,.95)';rrc(x-ww/2,y-hh/2,ww,hh,4);ctx.fillStyle='#1b1b1e';L.forEach((l,i)=>ctx.fillText(l,x,y-hh/2+6+i*7));}
   if(sqOpen()&&I===H3&&!sqFatte.moscone&&!QST)excl(MANUNTA.x,MANUNTA.y-22);
-  if(sqOpen()&&I.kind==='pizzeria'&&!sqFatte.origas&&!QST)excl(ALESSIA.x,ALESSIA.y-20);}
+  if(sqOpen()&&I.kind==='pizzeria'&&(!sqFatte.origas||!sqFatte.imbriagos)&&!QST)excl(ALESSIA.x,ALESSIA.y-20);}
 function excl(x,y){const b=Math.sin(time*4)*2;y+=b;ctx.fillStyle='#f2b632';ctx.beginPath();ctx.arc(x,y,6,0,6.283);ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='#111';ctx.font='900 9px Rubik, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',x,y+.5);}
 
 /* ---------- ascensore ---------- */
@@ -232,8 +232,9 @@ function ospQuestTick(dt){const q=QST;if(!q)return;
       furText();}
     else if(!INT&&Math.hypot(player.x-RAI.x,player.y-RAI.y)<80){QST=null;say(BT.rai.furbu_dopo.map(t=>['rai',fill(t)]),()=>sqDone('furbu',45,'Su furbu de sa sbarra'));}}
   else if(q.id==='moscone')moscTick(dt);
-  else if(q.id==='origas')origasTick(dt);}
-{const a=sqAbort;sqAbort=function(){const q=QST;if(q){if(q.id==='copuletas')removeItem('vassoio');if(q.id==='furbu'&&q.car)q.car.furbu=0;if(q.id==='moscone')HELI.cps=null;if(q.id==='origas'){origasEnd(true);return;}}a();};}
+  else if(q.id==='origas')origasTick(dt);
+  else if(q.id==='imbriagos')imbTick(dt);}
+{const a=sqAbort;sqAbort=function(){const q=QST;if(q){if(q.id==='imbriagos')removeItem('borsa');if(q.id==='copuletas')removeItem('vassoio');if(q.id==='furbu'&&q.car)q.car.furbu=0;if(q.id==='moscone')HELI.cps=null;if(q.id==='origas'){origasEnd(true);return;}}a();};}
 // radio in alto (non ferma il gioco)
 const radioEl=$('radio');
 function radio(who,t){radioEl.innerHTML='<b>📻 '+who+'</b>'+fill(t);radioEl.classList.add('show');clearTimeout(radioEl._t);radioEl._t=setTimeout(()=>radioEl.classList.remove('show'),5200);tone(1200,.05,'square',.04);}
@@ -313,7 +314,9 @@ const ALESSIA={x:30,y:112,a:Math.PI,look:ALE_LOOK,seated:true,name:'Alessia'};
 {const mp=makePizzeria;makePizzeria=function(p){const G=mp(p);G.name='Supio · Pizzeria Sanna';G.act=1;G.npcs.push(ALESSIA);const i=G.npcs.findIndex(n=>n.seated&&n!==ALESSIA&&n.x===30&&n.y===144);if(i>=0)G.goonSeat=G.npcs.splice(i,1)[0];return G;};}
 const CORVO_L=()=>({sex:'m',skin:(Math.random()*4)|0,hairHex:'#111',hs:pick(['rasato','sfumati','corti']),shirtHex:pick(['#2a2c30','#3a3d42','#1d1d1f']),top:'giubbotto',pants:0,width:1.1});
 const ORG={on:0,fun:70,sus:0,drunk:0,ph:null,done:0,phrases:[],ok:0,tot:0,wrong:[],nextT:4,cd:{},last:'',goons:[],aleT:0};
-function talkAlessia(){if(sqFatte.origas||!sqOpen()){say([['alessia',fill(pick(BT.alessia.saluto))]]);return;}if(SIDE||QST){banner('Hai già un lavoretto','Finisci prima quello',1800);return;}
+function talkAlessia(){if(QST&&QST.id==='imbriagos'&&QST.stage===3){removeItem('borsa');QST=null;say(BT.alessia.imbriagos_fine.map(t=>['alessia',fill(t)]),()=>sqDone('imbriagos',45,'Sos imbriagos'));return;}
+  if(sqFatte.origas&&sqOpen()&&!sqFatte.imbriagos){if(SIDE||QST){banner('Hai già un lavoretto','Finisci prima quello',1800);return;}return startImbriagos();}
+  if(sqFatte.origas||!sqOpen()){say([['alessia',fill(pick(sqFatte.imbriagos?BT.alessia.imbriagos_dopo:BT.alessia.saluto))]]);return;}if(SIDE||QST){banner('Hai già un lavoretto','Finisci prima quello',1800);return;}
   say(BT.alessia.saluto.slice(0,1).map(t=>['alessia',fill(t)]),()=>{const f=$('fade');$('fadetxt').textContent='Più tardi, da Supio…';f.style.display='flex';paused=true;
     setTimeout(()=>{f.style.display='none';paused=false;origasStart();},1400);});}
 function origasStart(){const I=INT;QST={id:'origas',stage:0};SIDE={demo:1,t:'Origas longas',text:'Divertiti e ascolta il tavolo in fondo',target:{x:0,y:0}};
@@ -359,6 +362,28 @@ function origasGemTick(){const q=QST;if(!q||q.id!=='origas'||q.stage!==1||INT!==
   const k=q.score>=.75?'bene':q.score>=.45?'medio':'male',fr=q.wrong.length?pick(q.wrong):'niente di strano',sc=q.score;QST=null;
   say([['tu','Gem, ero da Supio con Alessia. Al tavolo in fondo c\'erano quelli del Commendatore.']].concat(BT.gem_origas[k].map(t=>['gem',fill(t.replace('{frase}',fr))])),()=>sqDone('origas',40+Math.round(sc*60),'Origas longas · '+Math.round(sc*100)+'% delle parole'));}
 
+/* ---------- "Sos imbriagos" (Alessia, dopo Origas longas): due ubriachi inventati hanno preso la borsa dell'incasso
+   al fattorino di Supio durante una consegna, lontano dal locale. Si trovano dalle parti di via Volta, si stendono a pugni, si riporta la borsa. */
+Object.assign(ITEMS,{borsa:{n:'Borsa dell\'incasso',ic:'👜',d:'Del fattorino di Supio. Riportala ad Alessia.'}});
+const IMB_Z=M(30640,25290);
+function startImbriagos(){say(BT.alessia.imbriagos_inizio.map(t=>['alessia',fill(t)]),()=>{QST={id:'imbriagos',stage:0,g:[]};SIDE={demo:1,t:'Sos imbriagos',text:'Cerca i due ubriachi nei vicoli di via Volta',target:IMB_Z};});}
+function imbSpawn(q){const pts=edgePointsNear(IMB_Z.x,IMB_Z.y,0,260,E=>E.ped);q.g=[];
+  for(let t=0;t<30&&q.g.length<2&&pts.length;t++){const [e,k]=pick(pts),E=EDGES[e],kk=Math.max(1,Math.min(E.n-1,k)),p=makePed(E.p[2*kk],E.p[2*kk+1]);if(solidAt(p.x,p.y))continue;
+    Object.assign(p,{e,k:kk,dir:1,imb:1,temper:'rissoso',hp:42,max:42,sp:16});p.look.shirtHex=q.g.length?'#7a3b2a':'#3b5a2a';peds.push(p);q.g.push(p);}
+  return q.g.length===2;}
+function imbTick(dt){const q=QST;if(INT)return;
+  if(q.stage===0){if(Math.hypot(player.x-IMB_Z.x,player.y-IMB_Z.y)<650&&imbSpawn(q)){q.stage=1;SIDE.text='Stendili tutti e due a pugni e riprenditi la borsa';banner('Eccoli','Due ubriachi che cantano: la borsa ce l\'hanno loro',2200);}return;}
+  if(q.stage===1){for(const p of q.g)if(p.state==='ko'||p.state==='dead')p.down=1;
+    if(q.g.some(p=>!peds.includes(p)&&!p.down)){for(const p of q.g){const i=peds.indexOf(p);if(i>=0)peds.splice(i,1);}q.stage=0;SIDE.target=IMB_Z;SIDE.text='Li hai persi: torna nei vicoli di via Volta';return;}
+    // barcollano
+    for(const p of q.g)if(p.state==='walk'){const s=Math.sin(time*2.3+p.seed)*dt*14,nx=p.x-Math.sin(p.a)*s,ny=p.y+Math.cos(p.a)*s;if(freeCircle(nx,ny,6)){p.x=nx;p.y=ny;}}
+    const up=q.g.filter(p=>!p.down);if(up.length){SIDE.target=up.reduce((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)<Math.hypot(b.x-player.x,b.y-player.y)?a:b);return;}
+    const l=q.g[1];q.drop={x:l.x,y:l.y};q.stage=2;SIDE.target=q.drop;SIDE.text='Raccogli la borsa';sfx('pick');return;}
+  if(q.stage===2&&!player.inCar&&Math.hypot(player.x-q.drop.x,player.y-q.drop.y)<18){addItem('borsa');sfx('pick');q.stage=3;const p=POIS.find(p=>p.custom==='pizzeria');SIDE.target=p?doorOf(p)||p:IMB_Z;SIDE.text='Riporta la borsa ad Alessia, da Supio';banner('Borsa ripresa','Riportala ad Alessia',1800);}}
+function imbDraw(vis){const q=QST;if(!q||q.id!=='imbriagos'||INT)return;ctx.textAlign='center';ctx.textBaseline='middle';
+  if(q.stage===1)for(const p of q.g)if(!p.down&&vis(p)){ctx.font='800 7px Rubik, sans-serif';ctx.lineWidth=2.5;ctx.strokeStyle='rgba(0,0,0,.8)';const t=(time+p.seed)%5<2.5?'hic!':'♪';ctx.strokeText(t,p.x+8,p.y-14);ctx.fillStyle='#ffe9a8';ctx.fillText(t,p.x+8,p.y-14);}
+  if(q.stage===2&&vis(q.drop)){ctx.font='12px sans-serif';ctx.fillText('👜',q.drop.x,q.drop.y);}}
+
 /* ---------- arresto e pronto soccorso ---------- */
 function afterRespawn(text){const hOn=HELI.where==='volo'||HELI.where==='world';if(hOn){HELI.where='tetto';HELI.alt=0;HELI.fly=0;HELI.rpm=0;}
   if(M1.step>=3&&M1.step<5)return;// durante la stazione la missione 1 ha le sue regole
@@ -387,7 +412,7 @@ function ospAct(){if(dlgOpen)return false;const near=(x,y,r)=>Math.hypot(player.
     if(HELI.where==='world'&&near(HELI.x,HELI.y,70)){setAct('PILOTA',heliBoardWorld);return true;}}
   return false;}
 function ospDraw(vis){if(vis(RAI)){ctx.save();ctx.translate(RAI.x,RAI.y);ctx.rotate(RAI.a);drawPerson(ctx,RAI_LOOK,{walk:0,a:RAI.a});ctx.restore();}}
-function ospDrawTop(){drawHeliWorld();heliCps();ctx.textAlign='center';ctx.textBaseline='middle';
+function ospDrawTop(){drawHeliWorld();heliCps();imbDraw(p=>Math.abs(p.x-cam.x)<1400&&Math.abs(p.y-cam.y)<1400);ctx.textAlign='center';ctx.textBaseline='middle';
   if(sqOpen()&&!SIDE&&!QST&&(!sqFatte.copuletas||!sqFatte.furbu)&&Math.hypot(RAI.x-cam.x,RAI.y-cam.y)<900)excl(RAI.x,RAI.y-24);
   if(Math.hypot(RAI.x-cam.x,RAI.y-cam.y)<500){ctx.font='800 8px Rubik, sans-serif';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.8)';ctx.strokeText('Rai',RAI.x,RAI.y+16);ctx.fillStyle='#f0913f';ctx.fillText('Rai',RAI.x,RAI.y+16);}}
 // fumetto di Rai in coordinate dello schermo: stessa misura a ogni zoom, sempre dentro lo schermo
@@ -398,5 +423,5 @@ function ospDrawScreen(){if(INT||!RAI.bub)return;const z=cam.z,px=(RAI.x-cam.x)*
   ctx.fillStyle='#e8762c';ctx.font='800 10px Rubik, sans-serif';ctx.fillText('RAI',x-w/2+18,y-h/2+1);ctx.fillStyle='#1b1b1e';ctx.font='600 13px Rubik, sans-serif';L.forEach((l,i)=>ctx.fillText(l,x,y-h/2+14+i*17));ctx.globalAlpha=1;}
 function wrapT(t,maxW){const words=t.split(' '),out=[];let cur='';for(const w of words){const nx=cur?cur+' '+w:w;if(ctx.measureText(nx).width>maxW&&cur){out.push(cur);cur=w;}else cur=nx;}if(cur)out.push(cur);return out;}
 // segni "!" sulla minimappa e sulla mappa grande
-function ospMarks(){const m=[];if(!sqOpen())return m;if(!sqFatte.copuletas||!sqFatte.furbu)m.push(RAI);if(!sqFatte.moscone)m.push(OSP_DOOR);if(!sqFatte.origas){const p=POIS.find(p=>p.custom==='pizzeria');if(p)m.push(doorOf(p)||p);}return m;}
+function ospMarks(){const m=[];if(!sqOpen())return m;if(!sqFatte.copuletas||!sqFatte.furbu)m.push(RAI);if(!sqFatte.moscone)m.push(OSP_DOOR);if(!sqFatte.origas||!sqFatte.imbriagos){const p=POIS.find(p=>p.custom==='pizzeria');if(p)m.push(doorOf(p)||p);}return m;}
 if(OS.heli||sqFatte.moscone)HELI.where='tetto';

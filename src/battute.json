@@ -152,6 +152,19 @@
   "fine": [
    "Se ne vanno. Ajò, abbiamo sentito abbastanza.",
    "Corri da Gem e raccontagli tutto. Io finisco il mio bicchiere. Per la causa."
+  ],
+  "imbriagos_inizio": [
+   "{nome}, sai il ragazzo che fa le consegne per Supio? Stasera, mentre portava le pizze dalle parti di via Volta, due ubriachi gli hanno preso la borsa con l'incasso.",
+   "Non sono cattivi, sono solo sbronzi persi: barcollano su e giù per i vicoli cantando. Ma i soldi sono del ragazzo.",
+   "Trovali, falli ragionare con le buone... o con le mani, e riportami la borsa. Niente coltelli, eh."
+  ],
+  "imbriagos_fine": [
+   "La borsa! C'è tutto? C'è tutto. Sei un tesoro.",
+   "Il ragazzo ti offre una pizza a vita. Io ti offro un brindisi. Due. Tre, va'."
+  ],
+  "imbriagos_dopo": [
+   "Quei due stamattina sono passati a chiedere scusa. Con un mazzo di fiori e la faccia di chi ha dormito su una panchina.",
+   "Da quando c'eri tu, le consegne arrivano calde e con l'incasso dentro. Miracoli."
   ]
  },
  "gem_origas": {
