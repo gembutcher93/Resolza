@@ -385,6 +385,28 @@ async function prova026() {
     const p2 = makePed(HELI.x, HELI.y); p2.state = 'hang'; p2.ha = 0; peds.push(p2); heliLand(); for (let i = 0; i < 40 && HELI.fly; i++) { p2.x = HELI.x; p2.y = HELI.y; await sl(200); }
     r((ok1 ? 'ok sopra pedone e pecora: niente (' + p.state + ', ' + a.state + ')' : 'FAIL pedone ' + st0[0] + '→' + p.state + ', pecora ' + a.state) + ', ' + (HELI.fly ? 'FAIL non atterra' : (p2.state === 'ko' || p2.state === 'dead' ? 'ok atterrando sopra qualcuno lo schiacci (' + p2.state + ')' : 'FAIL atterrato, pedone sotto ' + p2.state))); })));
   await pg.evaluate(() => { heliExit(); HELI.where = 'tetto'; });
+  // aviosuperficie di Chilivani: aereo che decolla dalla pista, vola, torna e atterra; bordo della mappa
+  await pg.evaluate(() => { while (dlgOpen) nextLine(); player.inCar = null; document.body.classList.remove('incar'); player.x = AVIO.cx + AVIO.ux * 1150; player.y = AVIO.cy + AVIO.uy * 1150; cam.x = player.x; cam.y = player.y; });
+  await wait(2200); await shot('aviosuperficie-chilivani', 0.24);
+  console.log('aereo:', await pg.evaluate(() => new Promise(async r => { const sl = ms => new Promise(q => setTimeout(q, ms)); const out = [], P = PLANES[0];
+    // in testata pista, muso lungo la pista
+    P.x = AVIO.cx - AVIO.ux * (AVIO.L / 2 - 60); P.y = AVIO.cy - AVIO.uy * (AVIO.L / 2 - 60); P.a = AVIO.a; player.x = P.x + 40; player.y = P.y + 40; demoTick(0.016);
+    const l1 = ACT && ACT.label; if (ACT) ACT.fn(); out.push(player.inCar === P ? 'ok PILOTA' : 'FAIL ' + l1); demoTick(0.016); const l2 = ACT && ACT.label; if (ACT) ACT.fn();
+    for (let i = 0; i < 60 && !P.fly; i++) await sl(100); out.push(P.fly ? 'ok decollato dalla pista a ' + Math.round(P.sp * .36) + ' km/h' : 'FAIL ' + l2 + ' non decolla, vel ' + Math.round(P.sp) + ' su pista ' + onRunway(P.x, P.y));
+    await sl(2500); out.push(P.alt > .5 && P.sp >= PLV.min - 5 ? 'ok in volo (quota ' + P.alt.toFixed(2) + ', non sta fermo: ' + Math.round(P.sp * .36) + ' km/h)' : 'FAIL quota ' + P.alt.toFixed(2));
+    out.push(cam.z < baseZ * userZoom * .8 ? 'ok camera più alta' : 'FAIL camera ' + cam.z.toFixed(2));
+    const p = makePed(P.x + Math.cos(P.a) * 150, P.y + Math.sin(P.a) * 150); peds.push(p); await sl(800); out.push(p.state !== 'dead' && p.state !== 'ko' ? 'ok passa sopra un pedone senza toccarlo' : 'FAIL pedone ' + p.state);
+    // fuori pista non atterra
+    P.x = AVIO.cx + AVIO.nx * 3000; P.y = AVIO.cy + AVIO.ny * 3000; demoTick(0.016); planeLand(); out.push(!P.land ? 'ok rifiuta di atterrare nei campi' : 'FAIL atterra ovunque');
+    // torna in finale sulla pista e atterra
+    P.x = AVIO.cx - AVIO.ux * (AVIO.L / 2 + 400); P.y = AVIO.cy - AVIO.uy * (AVIO.L / 2 + 400); P.a = AVIO.a; P.alt = .2; const iv = setInterval(() => { if (P.fly && !P.land && onRunway(P.x, P.y, 40)) planeLand(); }, 50);
+    for (let i = 0; i < 120 && P.fly; i++) await sl(100); clearInterval(iv); for (let i = 0; i < 60 && P.sp > 5; i++) { keys.add('Space'); await sl(100); } keys.delete('Space');
+    out.push(!P.fly && onRunway(P.x, P.y, 80) ? 'ok atterrato sulla pista' : 'FAIL atterraggio (in volo ' + P.fly + ', pista ' + onRunway(P.x, P.y, 80) + ')');
+    toggleCar(); out.push(!player.inCar ? 'ok sceso' : 'FAIL non scende');
+    // bordo della mappa
+    planeBoard(PLANES[1]); const Q = PLANES[1]; Q.fly = 1; Q.alt = 1; Q.sp = 500; Q.x = 900; Q.y = WY / 2; Q.a = Math.PI; await sl(1200);
+    const msg = $('banner').textContent; out.push(/prossimi capitoli/.test(msg) && Math.cos(Q.a) > -0.9 ? 'ok bordo: "Il resto della Sardegna…" e vira' : 'FAIL bordo ' + msg + ' a ' + Q.a.toFixed(2));
+    Q.fly = 0; Q.alt = 0; Q.sp = 0; planeExit(); Q.x = Q.hx; Q.y = Q.hy; Q.a = Q.ha; r(out.join(', ')); })));
   { const { execFileSync } = await import('node:child_process'); const o = execFileSync(process.execPath, [join(ROOT, 'tools', 'strade.mjs'), '--ozieri'], { encoding: 'utf8' }).split(String.fromCharCode(10));
     const n = +((o.find(l => l.startsWith('Bloccate al centro')) || '').match(/: (\d+)/) || [0, -1])[1], m = +((o.find(l => l.startsWith('Bloccate sulla corsia')) || '').match(/: (\d+)/) || [0, -1])[1];
     console.log('strade di Ozieri:', (n <= 1 && m <= 1 ? 'ok ' : 'FAIL ') + o[0] + ', bloccate ' + n + ' (Panda) e ' + m + ' (traffico)'); }
