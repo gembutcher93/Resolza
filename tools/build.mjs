@@ -15,7 +15,7 @@ const GIOCO = 'FURO', CAPITOLO = 'Othieri';
 // MOSTRA_SPACCIATORI: gli spacciatori sulla minimappa e sulla mappa grande (per i test; false per toglierli)
 const CONFIG = { MOSTRA_SPACCIATORI: true };
 // ordine di caricamento: conta, perché i moduli usano const/let globali dei precedenti
-const MODULES = ['core.js', 'interior.js', 'shops.js', 'story.js', 'intro.js', 'people.js', 'life.js', 'demo.js', 'ospedale.js', 'ospstrade.js', 'notte.js', 'ritratti.js', 'oschiri.js', 'luciennn.js', 'aerei.js', 'codici.js', 'impostazioni.js', 'audio.js'];
+const MODULES = ['core.js', 'interior.js', 'shops.js', 'story.js', 'intro.js', 'people.js', 'life.js', 'demo.js', 'ospedale.js', 'ospstrade.js', 'notte.js', 'ritratti.js', 'oschiri.js', 'luciennn.js', 'aerei.js', 'paese.js', 'codici.js', 'impostazioni.js', 'audio.js'];
 
 // musica vera della radio: assets/radio/<stazione>/*.mp3|ogg (vedi docs/radio.md). Il gioco non può elencare le cartelle, quindi lo fa il build
 const RADIO_FILES = {}, RDIR = join(ROOT, 'assets', 'radio');

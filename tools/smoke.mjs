@@ -422,6 +422,15 @@ async function prova026() {
     const m = POIS.find(p => p.n === 'Manunta Sport Calzature').door; player.inCar = null; document.body.classList.remove('incar'); player.x = m.x + 30; player.y = m.y + 10; cam.x = player.x; cam.y = player.y;
     return out.join(', '); }));
   await shot('portici-manunta-armeria', 1.5);
+  // Testarossa ai portici: corre, si ferma a commentare una macchina rossa che passa, si può parlare
+  console.log('Testarossa:', await pg.evaluate(() => new Promise(async r => { const sl = ms => new Promise(q => setTimeout(q, ms)); while (dlgOpen) nextLine(); const out = [], s0 = TR.s;
+    player.inCar = null; document.body.classList.remove('incar'); player.x = TR.x + 60; player.y = TR.y + 20; cam.x = TR.x; cam.y = TR.y; await sl(800); out.push(Math.abs(TR.s - s0) > .5 || TR.st !== 'corri' ? 'ok corre sotto i portici' : 'FAIL fermo');
+    TR.st = 'corri'; TR.bub = null; const c = makeCar(TR.x + POR_O[0] * 60, TR.y + POR_O[1] * 60, Math.atan2(POR_U[1], POR_U[0]), 'traffic', '#c4161c'); c.vx = POR_U[0] * 200; c.vy = POR_U[1] * 200; c.keep = 1; cars.push(c); TR.seen.delete(c);
+    await sl(300); out.push(TR.st === 'guarda' && TR.bub ? 'ok si ferma e urla: «' + TR.bub + '»' : 'FAIL nessun commento'); window.__trc = c;
+    player.x = TR.x + 20; player.y = TR.y; demoTick(0.016); const lab = ACT && ACT.label; out.push(lab === 'PARLA' ? 'ok si parla' : 'FAIL ' + lab); r(out.join(', ')); })));
+  await wait(400); await shot('testarossa', 2.4);
+  await pg.evaluate(() => { ACT && ACT.fn(); }); await wait(600); await pg.screenshot({ path: join(OUT, 'testarossa-ritratto.png') }); await flush();
+  await pg.evaluate(() => { const i = cars.indexOf(__trc); if (i >= 0) cars.splice(i, 1); });
   { const { execFileSync } = await import('node:child_process'); const o = execFileSync(process.execPath, [join(ROOT, 'tools', 'strade.mjs'), '--ozieri'], { encoding: 'utf8' }).split(String.fromCharCode(10));
     const n = +((o.find(l => l.startsWith('Bloccate al centro')) || '').match(/: (\d+)/) || [0, -1])[1], m = +((o.find(l => l.startsWith('Bloccate sulla corsia')) || '').match(/: (\d+)/) || [0, -1])[1];
     console.log('strade di Ozieri:', (n <= 1 && m <= 1 ? 'ok ' : 'FAIL ') + o[0] + ', bloccate ' + n + ' (Panda) e ' + m + ' (traffico)'); }
