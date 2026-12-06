@@ -258,8 +258,8 @@ console.log('Sos imbriagos:', await pg.evaluate(() => new Promise(r => { sqFatte
   setTimeout(() => r((n === 2 ? 'ok 2 ubriachi' : 'FAIL ' + n + ' ubriachi') + ', ' + (borsa ? 'ok borsa ripresa' : 'FAIL borsa') + ', ' + (sqFatte.imbriagos ? 'ok completata' : 'FAIL non completata')), 300); })));
 // 0.25: strade dell'ospedale. La sbarra di Rai ferma la macchina finché non ti fermi e si alza; a piedi si passa dal pedonale; il parcheggio grande scala i soldi
 await pg.evaluate(() => { if (INT) exitInterior(); while (dlgOpen) nextLine(); QST = null; SIDE = null; player.inCar = null; document.body.classList.remove('incar'); });
-console.log('sbarra di Rai:', await pg.evaluate(() => new Promise(async r => { const sl = ms => new Promise(q => setTimeout(q, ms)); const c = makeCar(30497 * 10, 25745.5 * 10, Math.PI, null, '#2f6fd6'); c.vx = -260; cars.push(c); player.inCar = c; c.ai = null; SB.open = 0; SB.wait = 0;
-  keys.add('KeyW'); await sl(350); const x1 = c.x / 10, o1 = SB.open; await sl(1300); keys.delete('KeyW'); await sl(1500); const o2 = SB.open; keys.add('KeyW'); await sl(1500); keys.delete('KeyW'); const x2 = c.x / 10;
+console.log('sbarra di Rai:', await pg.evaluate(() => new Promise(async r => { const sl = ms => new Promise(q => setTimeout(q, ms)); for (let i = cars.length - 1; i >= 0; i--) if (cars[i].ai) cars.splice(i, 1); const c = makeCar(30497 * 10, 25745.5 * 10, Math.PI, null, '#2f6fd6'); c.vx = -260; cars.push(c); player.inCar = c; c.ai = null; SB.open = 0; SB.wait = 0;
+  keys.add('KeyW'); await sl(350); const x1 = c.x / 10, o1 = SB.open; keys.delete('KeyW'); await sl(3000); const o2 = SB.open; keys.add('KeyW'); await sl(2500); keys.delete('KeyW'); const x2 = c.x / 10;
   player.inCar = null; c.x = 30440 * 10; c.y = 25760 * 10; c.vx = c.vy = 0; SB.open = 0; await sl(300); player.x = 30484 * 10; player.y = 25746 * 10; keys.add('KeyA'); await sl(800); keys.delete('KeyA'); const f1 = player.x / 10;
   player.x = 30475.2 * 10; player.y = 25736.5 * 10; keys.add('KeyS'); await sl(900); keys.delete('KeyS'); keys.add('KeyA'); await sl(1200); keys.delete('KeyA'); const f2 = player.x / 10;
   r((x1 > 30480 && o1 < .7 ? 'ok la macchina si ferma alla sbarra' : 'FAIL passa (x ' + x1.toFixed(1) + ', sbarra ' + o1.toFixed(2) + ')') + ', ' + (o2 > .7 ? 'ok si alza dopo la sosta' : 'FAIL resta giù') + ', ' + (x2 < 30470 ? 'ok poi si passa' : 'FAIL non passa ' + x2.toFixed(1)) +
@@ -267,9 +267,24 @@ console.log('sbarra di Rai:', await pg.evaluate(() => new Promise(async r => { c
 await pg.evaluate(() => { player.x = 30478 * 10; player.y = 25747 * 10; cam.x = player.x; cam.y = player.y; }); await shot('osp-sbarra-muri', 2.4);
 await pg.evaluate(() => { player.x = 30452 * 10; player.y = 25742 * 10; cam.x = player.x; cam.y = player.y; }); await shot('osp-muraglione-parcheggi', 1.1);
 await pg.evaluate(() => { player.x = 30386 * 10; player.y = 25742 * 10; cam.x = player.x; cam.y = player.y; }); await shot('osp-piazzetta-chiesetta', 1.2);
-console.log('parcheggio a pagamento:', await pg.evaluate(() => new Promise(async r => { const sl = ms => new Promise(q => setTimeout(q, ms)); player.money = 10; const k = makeCar(30490 * 10, 25793.5 * 10, 0, null, '#d23c3c'); k.vx = 200; cars.push(k); player.inCar = k; k.ai = null; PB.open = 0;
-  keys.add('KeyW'); await sl(700); keys.delete('KeyW'); const x1 = k.x / 10, m1 = player.money; await sl(1800); const m2 = player.money; keys.add('KeyW'); await sl(1200); keys.delete('KeyW'); const x2 = k.x / 10; player.inCar = null;
+console.log('parcheggio a pagamento:', await pg.evaluate(() => new Promise(async r => { const sl = ms => new Promise(q => setTimeout(q, ms)); for (let i = cars.length - 1; i >= 0; i--) if (cars[i].ai) cars.splice(i, 1); player.money = 10; const k = makeCar(30490 * 10, 25793.5 * 10, 0, null, '#d23c3c'); k.vx = 200; cars.push(k); player.inCar = k; k.ai = null; PB.open = 0;
+  keys.add('KeyW'); await sl(700); keys.delete('KeyW'); const x1 = k.x / 10, m1 = player.money; await sl(3000); const m2 = player.money; keys.add('KeyW'); await sl(2200); keys.delete('KeyW'); const x2 = k.x / 10; player.inCar = null;
   r((x1 < 30508 ? 'ok ferma alla sbarra' : 'FAIL passa ' + x1.toFixed(1)) + ', ' + (m2 === m1 - P_PARK ? 'ok scalati ' + P_PARK + ' €' : 'FAIL soldi ' + m1 + '→' + m2) + ', ' + (x2 > 30515 ? 'ok entrata' : 'FAIL non entra ' + x2.toFixed(1))); })));
+// 0.25: elicottero senza missione. Senza chiavi non parte; chiavi dietro la porta del laboratorio; scale fino al tetto; PILOTA, DECOLLA, volo, ATTERRA
+console.log('elicottero con le chiavi:', await pg.evaluate(() => new Promise(async r => { const sl = ms => new Promise(q => setTimeout(q, ms)), lab = () => { demoTick(0.016); return ACT ? ACT.label : 'nessuno'; };
+  if (player.inCar) player.inCar = null; document.body.classList.remove('incar'); removeItem('chiavi', 9); delete sqFatte.moscone; QST = null; SIDE = null; HELI.where = 'tetto'; HELI.alt = 0; HELI.fly = 0;
+  player.x = OSP_DOOR.x; player.y = OSP_DOOR.y; enterDoor(nearDoor()); INT = ROOF; player.x = 130; player.y = 150; const l0 = lab(); ACT && ACT.fn(); const no = player.inCar !== HELI; while (dlgOpen) nextLine();
+  INT = H3; player.x = H3.studioDoor.x - 12; player.y = H3.studioDoor.y; const l1 = lab(); ACT && ACT.fn(); await sl(500); while (dlgOpen) nextLine(); const inLab = INT === LAB;
+  player.x = KEYHOOK.x; player.y = KEYHOOK.y + 8; const l2 = lab(); ACT && ACT.fn(); const k = hasItem('chiavi');
+  INT = H3; player.x = 16; player.y = 14; await sl(600); const up = INT === ROOF; player.x = 130; player.y = 150; const l3 = lab(); ACT && ACT.fn(); const on = player.inCar === HELI;
+  const l4 = lab(); ACT && ACT.fn(); await sl(3200); const alt = HELI.alt; keys.add('KeyD'); await sl(700); keys.delete('KeyD'); const dx = Math.round((HELI.x - PAD.x) / PXM);
+  window.__heli = [no, l0, l1, inLab, l2, k, up, l3, on, l4, alt, dx]; r('ok'); })));
+await pg.evaluate(() => { HELI.vx = HELI.vy = 0; userZoom = 0.8 / (baseZ * 0.63); cam.z = 0.8; }); await wait(1500); await pg.screenshot({ path: join(OUT, 'osp-tetto-h.png') });
+console.log('  ', await pg.evaluate(() => new Promise(async r => { const sl = ms => new Promise(q => setTimeout(q, ms)); const [no, l0, l1, inLab, l2, k, up, l3, on, l4, alt, dx] = __heli;
+  HELI.vx = HELI.vy = 0; HELI.x = PAD.x; HELI.y = PAD.y; demoTick(0.016); const l5 = ACT && ACT.label; ACT && ACT.fn(); await sl(3500); while (dlgOpen) nextLine();
+  r((no ? 'ok senza chiavi non parte (' + l0 + ')' : 'FAIL parte senza chiavi') + ', ' + (inLab && l1 === 'STUDIO' ? 'ok laboratorio' : 'FAIL laboratorio ' + l1) + ', ' + (l2 === 'PRENDI' && k ? 'ok chiavi prese' : 'FAIL chiavi ' + l2) + ', ' +
+    (up ? 'ok scale fino al tetto' : 'FAIL scale') + ', ' + (on ? 'ok ' + l3 : 'FAIL non sale ' + l3) + ', ' + (l4 === 'DECOLLA' && alt > .5 ? 'ok decollo quota ' + alt.toFixed(2) : 'FAIL decollo ' + l4 + ' ' + alt.toFixed(2)) + ', volato ' + dx + ' m, ' +
+    (l5 === 'ATTERRA' && INT === ROOF && HELI.where === 'tetto' ? 'ok atterrato sulla H' : 'FAIL atterraggio ' + l5 + ' ' + HELI.where)); })));
 // 0.23: codici dal vero (i codici in chiaro stanno solo in build/qr/codici.txt, fuori da GitHub: senza quel file le due prove si saltano)
 { const fs = await import('node:fs'), f = join(ROOT, 'build', 'qr', 'codici.txt');
   const cods = fs.existsSync(f) ? [...fs.readFileSync(f, 'utf8').matchAll(/^\d+\s+([A-Z0-9]{4}-[A-Z0-9]{4})/gm)].map(m => m[1]) : [];

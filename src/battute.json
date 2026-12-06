@@ -98,6 +98,11 @@
   ],
   "porta": "Cosa c'è dietro quella porta? Il futuro. Chiuso a chiave, come tutti i futuri seri.",
   "forgia": "Quella è la mia forgia. Ci costruirò cose che nei negozi non trovi. Per ora ti basta sapere che esiste. E che scotta.",
+  "chiavi": [
+   "Quelle chiavi in tasca... sono del moscone? Le avevo appese dietro la porta apposta: chi le trova se le merita. Il pieno però lo fai tu.",
+   "Ah, hai trovato le chiavi. Ottimo spirito d'osservazione. Pessimo senso della proprietà. Vola basso, ma non troppo: ci sono i fili della luce.",
+   "Le chiavi del moscone! Regola numero uno: si atterra sulla H. Regola numero due: se non trovi la H, si atterra comunque. Possibilmente non sul tetto del Comune."
+  ],
   "moscone_inizio": [
    "Ho un prototipo sul tetto. Un elicottero. L'ho chiamato Su moscone, perché ronza e nessuno lo ama.",
    "Non è quello dell'elisoccorso, è mio: l'ho montato io, nei ritagli di tempo. Collaudalo.",
