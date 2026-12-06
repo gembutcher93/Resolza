@@ -481,7 +481,8 @@ async function prova027() {
     for (let f = 0; f < 900; f++) { manageSpawns(); for (const p of peds) updatePed(p, 1 / 30); }
     let bd = 1e9; for (const E of EDGES) if (E.drive) for (let k = 0; k < E.n; k++) { const d = Math.hypot(E.p[2 * k] - lb.x, E.p[2 * k + 1] - lb.y - 300); if (d < bd && !solidAt(E.p[2 * k], E.p[2 * k + 1])) { bd = d; player.x = E.p[2 * k]; player.y = E.p[2 * k + 1]; } }
     return (dentro === 0 && natiDentro === 0 && fermi < 25 ? 'ok ' : 'FAIL ') + 'nati ' + nati + ' (dentro una casa ' + natiDentro + '), campioni ' + tot + ', dentro una casa ' + dentro + ' (' + (100 * dentro / tot).toFixed(1) + '%), in strada allo scoperto ' + (100 * strada / tot).toFixed(1) + '% (nella 0.26 il 64%), fermi per 5 s ' + fermi + ' su ~400 (nella 0.26 9)'; }));
-  await shot('strada-con-gente', 1.0);
+  await pg.evaluate(() => { for (let f = 0; f < 900; f++) update(1 / 30); cam.x = player.x; cam.y = player.y; const n = peds.filter(p => Math.abs(p.x - player.x) < 330 && Math.abs(p.y - player.y) < 650).length; console.log('in vista ' + n); });
+  await shot('strada-con-gente', 0.5);
   await prova027camera();
   await prova027risvegli();
   await prova027cantaro();
