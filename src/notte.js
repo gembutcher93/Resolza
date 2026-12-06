@@ -152,7 +152,7 @@ const TRAIL=document.createElement('canvas');let trailOk=false;
 const HANG_B=(()=>{const x=28965*PXM,y=22670*PXM;for(const f of bgrid[Math.floor(y/BCS)*BGW+Math.floor(x/BCS)])if(f.L===4&&pip(f.p,x,y))return f;return null;})();
 const HANG=(()=>{const f=HANG_B,cx=f?f.cx:28965*PXM,cy=f?f.cy:22670*PXM,ang=f?f.ang:-.44,ux=Math.cos(ang),uy=Math.sin(ang);let nx=Math.sin(ang),ny=-Math.cos(ang);if(ny>0){nx=-nx;ny=-ny;}// lato verso la strada (nord)
   const door=wallDoor((cx+nx*(f?f.hw+40:140))/PXM,(cy+ny*(f?f.hw+40:140))/PXM,-nx,-ny);return{cx,cy,ang,ux,uy,nx,ny,door};})();
-const pHangar={i:9000+POIS.length,c:0,n:'Hangar',t:'nightclub',custom:'hangar',x:HANG.cx,y:HANG.cy,door:HANG.door};POIS.push(pHangar);
+const pHangar={i:9000+POIS.length,c:0,n:'Hangar 07014',t:'nightclub',custom:'hangar',x:HANG.cx,y:HANG.cy,door:HANG.door};POIS.push(pHangar);
 // fuori: la fila davanti alla porta e le macchine parcheggiate nel piazzale
 const QUEUE=[];for(let k=0;k<9;k++){const s=k*13+18;QUEUE.push({x:HANG.door.x+HANG.nx*18+HANG.ux*s,y:HANG.door.y+HANG.ny*18+HANG.uy*s,a:Math.atan2(-HANG.uy,-HANG.ux)+(Math.random()-.5)*.6,look:randomLook(pick(HAIR),pick(SHIRTS)),bub:null,bt:0});}
 for(let k=0;k<6;k++){const p=freeSpotNear(HANG.door.x+HANG.nx*(95+(k%2)*55)+HANG.ux*((k>>1)*55-55),HANG.door.y+HANG.ny*(95+(k%2)*55)+HANG.uy*((k>>1)*55-55));const c=makeCar(p.x,p.y,HANG.ang+(k%2?Math.PI:0)+Math.PI/2,null,pick(CARCOLS));c.model=pick(['panda','berlina','berlina','pickup']);c.keep=1;cars.push(c);}
@@ -161,10 +161,10 @@ if(HANG_B)HANG_B.flat=function(f){ctx.fillStyle='#4f545b';ctx.fill(f.P);ctx.save
   ctx.fillStyle='#2f4058';for(let u=-f.hl+8;u<f.hl-8;u+=22)for(let v=-f.hw+8;v<f.hw-14;v+=34)ctx.fillRect(u,v,19,30);ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=1;
   for(let u=-f.hl+8;u<f.hl-8;u+=22)for(let v=-f.hw+8;v<f.hw-14;v+=34)ctx.strokeRect(u,v,19,30);ctx.restore();
   ctx.save();ctx.translate(f.cx,f.cy);ctx.rotate(f.ang);ctx.font='900 46px Bungee, Impact, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const p=.75+.25*Math.sin(time*3);
-  ctx.lineWidth=9;ctx.strokeStyle=`rgba(255,60,210,${.35*p})`;ctx.strokeText('HANGAR',0,f.hw-30);ctx.lineWidth=3;ctx.strokeStyle='#ff5fd2';ctx.strokeText('HANGAR',0,f.hw-30);ctx.fillStyle=`rgba(255,235,250,${p})`;ctx.fillText('HANGAR',0,f.hw-30);ctx.restore();};
+  for(const [t,y,fs] of[['HANGAR',f.hw-48,46],['07014',f.hw-14,26]]){ctx.font='900 '+fs+'px Bungee, Impact, sans-serif';ctx.lineWidth=9;ctx.strokeStyle=`rgba(255,60,210,${.35*p})`;ctx.strokeText(t,0,y);ctx.lineWidth=3;ctx.strokeStyle='#ff5fd2';ctx.strokeText(t,0,y);ctx.fillStyle=`rgba(255,235,250,${p})`;ctx.fillText(t,0,y);}ctx.restore();};// HANGAR 07014: 07014 è il CAP di Ozieri
 // dentro: pista con le luci, DJ, bancone (si beve come negli altri bar), divanetti, gente che balla
 const DF=[78,46,144,112];// pista da ballo
-function makeHangar(p){const I={name:'Hangar',kind:'hangar',w:300,h:250,act:1,floors:[{r:[0,0,300,250],c:'#141219',tile:20}],walls:[],solids:[],chairs:[],npcs:[],svc:[],stairs:[],door:{x:150,w:44},spawn:[150,232]};
+function makeHangar(p){const I={name:'Hangar 07014',kind:'hangar',w:300,h:250,act:1,floors:[{r:[0,0,300,250],c:'#141219',tile:20}],walls:[],solids:[],chairs:[],npcs:[],svc:[],stairs:[],door:{x:150,w:44},spawn:[150,232]};
   const S=(r,k,l,o)=>I.solids.push(Object.assign({r,k,l},o||{}));
   S([118,20,64,20],'dj','DJ');S([88,6,24,26],'cassa');S([188,6,24,26],'cassa');S([0,40,10,150],'bottiglie');S([22,40,20,150],'banco','Bancone');
   for(const y of[52,112,172])S([264,y,32,34],'divano',null,{c:'#5a2346'});for(const y of[69,129,189])S([244,y-8,14,16],'tavolo');
@@ -180,7 +180,7 @@ function makeHangar(p){const I={name:'Hangar',kind:'hangar',w:300,h:250,act:1,fl
   ctx.save();ctx.translate(cx,y+h/2);ctx.rotate(time*4);ctx.fillStyle='#ff5fd2';ctx.fillRect(-1,-6,2,4);ctx.restore();}ctx.fillStyle='#7be3ff';for(let i=0;i<6;i++)ctx.fillRect(x+26+i*2,y+4,1.2,4+((Math.sin(time*9+i)*.5+.5)*8));return true;}return f0(o);};}
 {const d0=ospDrawInt;ospDrawInt=function(I){d0(I);if(I.kind!=='hangar')return;const [x,y,w,h]=DF;
   for(let i=0;i*16<w;i++)for(let j=0;j*16<h;j++){const k=(i*37+j*53+((time*6)|0)*17)%360;ctx.fillStyle=`hsla(${k},85%,55%,${.32+.22*Math.sin(time*5+i+j)})`;ctx.fillRect(x+i*16+1,y+j*16+1,14,14);}
-  ctx.font='900 12px Bungee, Impact, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ff5fd2';ctx.fillText('HANGAR',150,I.h-26);};}
+  ctx.font='900 12px Bungee, Impact, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ff5fd2';ctx.fillText('HANGAR 07014',150,I.h-26);};}
 {const d0=ospDrawIntTop;ospDrawIntTop=function(I){d0(I);if(I.kind!=='hangar')return;ctx.save();ctx.globalCompositeOperation='lighter';
   for(let k=0;k<4;k++){const a=Math.PI/2+Math.sin(time*(.7+k*.23)+k*1.7)*.9,c=['255,80,210','80,200,255','255,210,80','120,255,140'][k],ox=110+k*27,g=ctx.createRadialGradient(ox,30,4,ox,30,190);
     g.addColorStop(0,`rgba(${c},.35)`);g.addColorStop(1,`rgba(${c},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(ox,30);ctx.lineTo(ox+Math.cos(a-.13)*200,30+Math.sin(a-.13)*200);ctx.lineTo(ox+Math.cos(a+.13)*200,30+Math.sin(a+.13)*200);ctx.closePath();ctx.fill();}
@@ -214,12 +214,12 @@ function danceEnd(){if(!DN.on)return;DN.on=0;DANCE.style.display='none';paused=f
 {const d0=ospDraw;ospDraw=function(vis){d0(vis);if(!INT)for(const q of QUEUE){if(!vis(q))continue;ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.a);drawPerson(ctx,q.look,{walk:0,a:q.a});ctx.restore();}};}
 {const d0=ospDrawTop;ospDrawTop=function(){d0();if(INT)return;for(const q of QUEUE)if(q.bub)bubble(q.x,q.y-20,q.bub);
   if(Math.hypot(HANG.door.x-cam.x,HANG.door.y-cam.y)<900){ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='800 9px Rubik, sans-serif';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.8)';
-    ctx.strokeText('Hangar',HANG.door.x,HANG.door.y-HANG.ny*14);ctx.fillStyle='#ff8fe0';ctx.fillText('Hangar',HANG.door.x,HANG.door.y-HANG.ny*14);}};}
+    ctx.strokeText('Hangar 07014',HANG.door.x,HANG.door.y-HANG.ny*14);ctx.fillStyle='#ff8fe0';ctx.fillText('Hangar 07014',HANG.door.x,HANG.door.y-HANG.ny*14);}};}
 
 /* ==[8]== il 46 e Pattada sulla mappa grande ========== */
 {const i=POIS.findIndex(p=>p.n==='bar 46');if(i>=0)POIS.splice(i,1);}// in OSM il Bar 46 c'è due volte: ne resta uno
 DIST.push({t:'PATTADA',x:39650*PXM,y:25560*PXM,r:900*PXM});
-const BIGLBL=[{t:'Il 46',x:30778*PXM,y:25632*PXM,a:-.67}];if(typeof HANG!=='undefined')BIGLBL.push({t:'Hangar',x:HANG.cx,y:HANG.cy-180,a:0});
+const BIGLBL=[{t:'Il 46',x:30778*PXM,y:25632*PXM,a:-.67}];if(typeof HANG!=='undefined')BIGLBL.push({t:'Hangar 07014',x:HANG.cx,y:HANG.cy-180,a:0});
 {const b0=demoBig;demoBig=function(c,X,Y,s){b0(c,X,Y,s);if(s<bW/40000)return;c.save();c.font='400 15px Bungee, Impact, sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
   for(const l of BIGLBL){const x=X(l.x),y=Y(l.y);if(x<-80||y<-30||x>bW+80||y>bH+30)continue;c.save();c.translate(x,y);c.rotate(l.a);c.lineWidth=5;c.strokeStyle='rgba(0,0,0,.75)';c.strokeText(l.t,0,0);
-    c.fillStyle=l.t==='Hangar'?'#ff8fe0':'#ffe9a8';c.fillText(l.t,0,0);c.restore();}c.restore();};}
+    c.fillStyle=l.t.startsWith('Hangar')?'#ff8fe0':'#ffe9a8';c.fillText(l.t,0,0);c.restore();}c.restore();};}

@@ -360,4 +360,17 @@ async function prova026() {
     r((player.inCar ? 'ok in macchina' : 'FAIL a piedi') + ', ' + (a === 'nuraghe' && b2 === 'bassa' ? 'ok cambia stazione (' + a + ' → ' + b2 + ')' : 'FAIL ' + a + ' → ' + b2) + ', nome: ' + nm + ', ' + (off === null ? 'ok si spegne' : 'FAIL resta ' + off) + ', ' + (locked ? 'ok Radio Hangar bloccata' : 'FAIL Radio Hangar già aperta') + ', salvata ' + JSON.stringify(lsGet(LS_RADIO, {}))); })));
   await pg.evaluate(() => { RADIO.talkT = 0; }); await wait(900); await pg.screenshot({ path: join(OUT, 'radio.png') });
   await pg.evaluate(() => { toggleCar(); });
+  // Luciennn in consolle all'Hangar 07014 e la missione "Sa consolle" (a salti con consolleDebug)
+  console.log('Hangar 07014:', await pg.evaluate(() => { if (INT) exitInterior(); while (dlgOpen) nextLine(); player.inCar = null; document.body.classList.remove('incar'); M1.step = Math.max(M1.step, 6);
+    const p = pHangar; player.x = p.door.x; player.y = p.door.y; player.money = 20; const m0 = player.money; enterDoor(nearDoor()); let n = 0; while (dlgOpen && n++ < 20) nextLine();
+    const l = INT && INT.npcs.find(n => n.luc); return (INT && INT.name === 'Hangar 07014' ? 'ok dentro' : 'FAIL ' + (INT && INT.name)) + ', ingresso ' + (m0 - player.money) + ' €, ' + (l ? 'ok Luciennn in consolle' : 'FAIL niente Luciennn'); }));
+  await pg.evaluate(() => { while (dlgOpen) nextLine(); player.x = LUC.tx; player.y = LUC.ty; player.a = -Math.PI / 2; cam.x = LUC.x; cam.y = LUC.y + 50; cam.z = userZoom = 4; }); await wait(900); await pg.screenshot({ path: join(OUT, 'luciennn-consolle.png') }); 
+  await flush(); await pg.evaluate(() => { userZoom = 1; demoTick(0.016); ACT && ACT.fn(); }); await wait(700); await pg.screenshot({ path: join(OUT, 'luciennn-ritratto.png') });
+  console.log('Sa consolle:', await pg.evaluate(() => new Promise(async r0 => { const r = x => r0(x); window.onerror = null; try { await (async () => { const sl = ms => new Promise(q => setTimeout(q, ms)); let n = 0; while (dlgOpen && n++ < 20) nextLine(); await sl(100);
+    const q = QST, out = []; out.push(q && q.id === 'consolle' ? 'ok missione partita' : 'FAIL ' + (q && q.id)); exitInterior(); consolleDebug(1); demoTick(0.016); const lab = ACT && ACT.label; out.push(lab === 'CARICA' ? 'ok CARICA al furgone in panne' : 'FAIL pulsante ' + lab);
+    if (ACT) ACT.fn(); await sl(2600); out.push(q.st === 3 && SIDE && SIDE.timer > 0 ? 'ok caricato, timer ' + Math.round(SIDE.timer) + ' s' : 'FAIL st ' + q.st + ' QST ' + (QST && QST.id) + ' banner ' + $('banner').textContent); if (QST !== q) return r(out.join(', '));
+    consolleDebug(4); await sl(400); n = 0; while (dlgOpen && n++ < 20) { nextLine(); await sl(20); } await sl(200);
+    out.push(sqFatte.consolle ? 'ok missione compiuta' : 'FAIL non finita st ' + (QST && QST.st)); out.push(stazioni().some(s => s.id === 'hangar') ? 'ok Radio Hangar sbloccata' : 'FAIL Radio Hangar');
+    out.push(hangVip() ? 'ok ingresso gratis' : 'FAIL ingresso'); r(out.join(', ')); })(); } catch (e) { r0('FAIL eccezione ' + e.message); } })));
+  await pg.evaluate(() => { player.inCar = null; document.body.classList.remove('incar'); player.x = HANG.door.x + HANG.nx * 60; player.y = HANG.door.y + HANG.ny * 60; cam.x = HANG.cx; cam.y = HANG.cy; }); await shot('hangar-07014-fuori', 1.0);
 }

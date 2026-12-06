@@ -7,7 +7,7 @@
 const PS=4,PBOX=28,OUTL='rgba(30,19,12,.92)',SILVER='#dfe4ea';
 const pCache=new Map();let pBudget=0;
 function lookKey(L){return L._k||(L._k=[L.sex,L.skin,L.skinHex,L.hair,L.hairHex,L.hs,L.style,L.beard,L.glasses,L.septum,L.plugs,L.lip,L.nose,L.rings,L.forehead,L.tattoo,
-  L.top,L.shirt,L.shirtHex,L.print,L.jersey,L.trim,L.bottom,L.pants,L.pantsHex,L.gloves,L.width,L.arm,L.mask,L.badge,L.sides,L.cap,L.capHex,L.scrub].join('|'));}
+  L.top,L.shirt,L.shirtHex,L.print,L.jersey,L.trim,L.bottom,L.pants,L.pantsHex,L.gloves,L.width,L.arm,L.mask,L.badge,L.sides,L.cap,L.capHex,L.scrub,L.bag].join('|'));}
 function lookChanged(L){delete L._k;}
 // fotogrammi: 0-7 camminata, 8 fermo, 9-12 colpo, 13 sdraiato, 14 seduto
 function pFrame(o){if(o.lying)return 13;if(o.sit)return 14;if(o.atk>0)return 9+Math.min(3,(Math.sin(Math.min(1,o.atk)*Math.PI)*4)|0);
@@ -75,6 +75,7 @@ function paintPerson(g,L,f,band){
   else{pTorso(g,dp,sh);pFill(g,shirt,0,0,sh,1.1);}
   pBack(g,dp,sh,top==='canotta'?'rgba(0,0,0,.18)':shade(shirt,-.35));
   // divisa da vigilanza (scudetto sulla spalla) e divisa verde sotto il camice
+  if(L.bag){g.strokeStyle=L.bag;g.lineWidth=.7;g.beginPath();g.moveTo(-dp*.6,-sh*.75);g.lineTo(dp*.75,sh*.55);g.stroke();g.fillStyle=L.bag;g.fillRect(dp*.45,sh*.35,2.2,2.6);g.strokeStyle=OUTL;g.lineWidth=.3;g.strokeRect(dp*.45,sh*.35,2.2,2.6);}// borsello a tracolla
   if(L.badge){g.fillStyle='#e2c35a';g.fillRect(-1.3,-sh+.9,2.6,1.7);g.strokeStyle=OUTL;g.lineWidth=.3;g.strokeRect(-1.3,-sh+.9,2.6,1.7);g.fillStyle='#1b2a44';g.fillRect(-.6,-sh+1.4,1.2,.7);}
   if(L.scrub){g.fillStyle=L.scrub;g.beginPath();g.moveTo(dp*.98,-2);g.lineTo(dp*.15,0);g.lineTo(dp*.98,2);g.closePath();g.fill();g.strokeStyle=OUTL;g.lineWidth=.3;g.stroke();}
   if(fem){for(const s of[-1,1]){g.beginPath();g.ellipse(dp*.72,s*sh*.32,2.3,2,0,0,6.2832);pFill(g,shirt,dp*.72+.3,s*sh*.32,2.5,1.3,.45);}}

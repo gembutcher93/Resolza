@@ -54,6 +54,13 @@ function paintRit(g,d,ex){
       g.fillStyle=va;g.fillRect(cx+20*S,nY+12,24,14);g.fillStyle=vc;g.font='800 4.6px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(v.scritta||'',cx+20*S+12,nY+19.5);}
     else if(t==='camice'){g.fillStyle=va;g.beginPath();g.moveTo(cx-20,nY);g.lineTo(cx,nY+36);g.lineTo(cx+20,nY);g.fill();g.fillStyle=sh(va,-.15);g.beginPath();g.moveTo(cx-10,nY);g.lineTo(cx,nY+14);g.lineTo(cx+10,nY);g.fill();
       g.strokeStyle=sh(vc,-.18);g.lineWidth=1.2;g.beginPath();g.moveTo(cx-20,nY);g.lineTo(cx-6,128);g.moveTo(cx+20,nY);g.lineTo(cx+6,128);g.stroke();g.fillStyle='#2c5aa0';g.fillRect(cx+22,nY+16,3,12);g.fillStyle='#c0392b';g.fillRect(cx+27,nY+16,3,10);}
+    // giacca da pilota racing (0.26, Luciennn): rossa con fianchi neri, righe e numero inventati, canottiera nera sotto, tracolla del borsello
+    else if(t==='racing'){g.fillStyle='#111';g.beginPath();g.moveTo(cx-14,nY);g.lineTo(cx,nY+34);g.lineTo(cx+14,nY);g.fill();E(cx,nY+1,10,5,skD);
+      g.fillStyle=va;for(const s of[-1,1]){g.beginPath();g.moveTo(cx+s*30*S,128);g.lineTo(cx+s*44*S,104);g.lineTo(cx+s*56*S,128);g.closePath();g.fill();}
+      g.fillStyle='#f3f1ec';for(const s of[-1,1]){g.beginPath();g.moveTo(cx+s*14,nY);g.lineTo(cx+s*18,nY);g.lineTo(cx+s*8,128);g.lineTo(cx+s*4,128);g.closePath();g.fill();}
+      g.fillStyle=sh(vc,.14);for(const s of[-1,1]){g.beginPath();g.moveTo(cx+s*12,nY-1);g.lineTo(cx+s*22,nY+3);g.lineTo(cx+s*10,nY+20);g.closePath();g.fill();}
+      if(v.scritta){g.fillStyle='#f3f1ec';g.font='900 9px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(v.scritta,cx-30*S,116);}
+      g.strokeStyle='#2a221c';g.lineWidth=3.2;g.beginPath();g.moveTo(cx+30*S,nY+4);g.lineTo(cx-26*S,128);g.stroke();g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=1;g.stroke();}
     else if(t==='giubbotto'||t==='giacca'){g.fillStyle=t==='giacca'?'#efece4':sh(vc,-.25);g.beginPath();g.moveTo(cx-11,nY);g.lineTo(cx,nY+30);g.lineTo(cx+11,nY);g.fill();
       if(t==='giacca'){g.fillStyle=va;g.beginPath();g.moveTo(cx-3,nY+3);g.lineTo(cx+3,nY+3);g.lineTo(cx+4,nY+28);g.lineTo(cx,nY+33);g.lineTo(cx-4,nY+28);g.fill();}
       g.fillStyle=sh(vc,.14);for(const s of[-1,1]){g.beginPath();g.moveTo(cx+s*11,nY-1);g.lineTo(cx+s*24,nY+4);g.lineTo(cx+s*8,nY+34);g.closePath();g.fill();}
@@ -131,7 +138,9 @@ function paintRit(g,d,ex){
   if(seg.has('labbro')){E(cx-5,my+3,1,1,'#d8dde2');E(cx+5,my+3,1,1,'#d8dde2');}
   // occhiali
   const o=d.occhiali;if(o){const oc=hex6(o.colore||'#111');
-    if(o.tipo==='fronte'){g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=1;g.fillStyle='rgba(200,230,245,.4)';for(const s of[-1,1]){g.beginPath();g.ellipse(cx+s*11,cy-ry*.62,9,6,0,0,6.2832);g.fill();g.stroke();}g.strokeStyle='#d0d3d8';g.beginPath();g.moveTo(cx-4,cy-ry*.62);g.lineTo(cx+4,cy-ry*.62);g.stroke();}
+    if(o.tipo==='scuri'){g.fillStyle='rgba(12,12,16,.9)';g.strokeStyle=oc;g.lineWidth=1.2;for(const s of[-1,1]){const x=cx+s*exo;g.beginPath();g.rect(x-9,ey-4.5,18,9);g.fill();g.stroke();g.fillStyle='rgba(255,255,255,.28)';g.fillRect(x-6,ey-3,5,1.2);g.fillStyle='rgba(12,12,16,.9)';}
+      g.beginPath();g.moveTo(cx-exo+9,ey-1);g.lineTo(cx+exo-9,ey-1);g.moveTo(cx-exo-9,ey-2);g.lineTo(cx-rx,ey-3);g.moveTo(cx+exo+9,ey-2);g.lineTo(cx+rx,ey-3);g.stroke();}
+    else if(o.tipo==='fronte'){g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=1;g.fillStyle='rgba(200,230,245,.4)';for(const s of[-1,1]){g.beginPath();g.ellipse(cx+s*11,cy-ry*.62,9,6,0,0,6.2832);g.fill();g.stroke();}g.strokeStyle='#d0d3d8';g.beginPath();g.moveTo(cx-4,cy-ry*.62);g.lineTo(cx+4,cy-ry*.62);g.stroke();}
     else{g.strokeStyle=oc;g.lineWidth=o.tipo==='tondi'?3:o.tipo==='squadrati'?2.6:o.tipo==='goccia'?1.6:1.8;g.fillStyle=o.tipo==='goccia'?'rgba(210,190,130,.22)':'rgba(150,180,200,.2)';
       for(const s of[-1,1]){const x=cx+s*exo;g.beginPath();if(o.tipo==='tondi')g.arc(x,ey,8.5,0,6.2832);else if(o.tipo==='goccia'){g.moveTo(cx+s*3,ey-6);g.bezierCurveTo(cx+s*(exo+11),ey-12,cx+s*(exo+13),ey-2,cx+s*(exo+9),ey+6);g.bezierCurveTo(cx+s*(exo+5),ey+12,cx+s*(exo-5),ey+8,cx+s*3,ey-2);g.closePath();}
         else if(g.roundRect)g.roundRect(x-8,ey-5.5,16,11,o.tipo==='squadrati'?2:4);else g.rect(x-8,ey-5.5,16,11);g.fill();g.stroke();

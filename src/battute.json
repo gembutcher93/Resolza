@@ -719,5 +719,127 @@
    "Ehm... hai tempo per migliorare.",
    "Coraggio, nessuno ti ha visto. Quasi nessuno."
   ]
+ },
+ "luciennn": {
+  "_nota": "Luciennn (persona vera, artista di Ozieri, il DJ dell'Hangar 07014): solo in positivo. Tranquillo, sicuro di sé, gentile con tutti, ama il paese. Gem le rivede con lui.",
+  "saluto": [
+   [
+    "luciennn",
+    "Ehi, {nome}. Benvenuto all'Hangar 07014. Stasera è una serata speciale, sai?"
+   ]
+  ],
+  "consolle_inizio": [
+   [
+    "luciennn",
+    "[sorpreso] {nome}, mi serve una mano. È la sera dell'apertura e la mia attrezzatura non è arrivata."
+   ],
+   [
+    "luciennn",
+    "Consolle, casse e la borsa dei vinili: sono in un furgone rimasto in panne dall'altra parte del paese."
+   ],
+   [
+    "luciennn",
+    "Qua fuori c'è il furgoncino di un amico, prendi quello. Carica tutto e torna prima che aprano le porte."
+   ],
+   [
+    "luciennn",
+    "[ride] Piano con le curve, eh. Quelle casse hanno fatto ballare mezza Sardegna."
+   ]
+  ],
+  "mezzo": [
+   [
+    "narr",
+    "Il furgoncino dell'amico di Luciennn: chiavi nel cruscotto e un adesivo «07014» sul vetro."
+   ]
+  ],
+  "furgone_trovato": [
+   [
+    "narr",
+    "Il furgone in panne, con le quattro frecce accese. Dentro c'è tutto: consolle, casse, la borsa dei vinili. Fermati accanto e carica."
+   ]
+  ],
+  "carico_ok": [
+   [
+    "luciennn",
+    "[radio] Hai tutto? Grande. Ora vieni piano ma deciso: la gente è già in fila."
+   ]
+  ],
+  "scagnozzi": [
+   [
+    "luciennn",
+    "[radio] Occhio, {nome}: due macchine scure ti stanno dietro. Vogliono il furgone. Non fermarti."
+   ]
+  ],
+  "fine": [
+   [
+    "luciennn",
+    "[ride] Eccola! Ce l'hai fatta, {nome}. Senza di te stasera si ballava con la radio della macchina."
+   ],
+   [
+    "luciennn",
+    "Monto tutto in due minuti. Tu stai qui davanti: questa serata è anche tua."
+   ],
+   [
+    "narr",
+    "Le luci si accendono, Luciennn alza il primo pezzo e l'Hangar si riempie in un attimo."
+   ],
+   [
+    "luciennn",
+    "Da stasera per te l'ingresso è sempre gratis. E in macchina cerca Radio Hangar: ci sono io."
+   ]
+  ],
+  "dopo": [
+   "Ozieri ha la musica dentro. Io la metto solo in fila.",
+   "Tutto bene, {nome}? Stasera la pista è tua.",
+   "Questo pezzo l'ho finito ieri notte. Dimmi tu se funziona.",
+   "Grazie ancora per la consolle. Te lo dico ogni volta, lo so.",
+   "Quando suono qui mi sembra di suonare per tutto il paese.",
+   "Se ti stanchi, divanetti a destra. Se non ti stanchi, pista al centro."
+  ],
+  "ingresso": [
+   "Ingresso 5 €. Stasera suona Luciennn!",
+   "Cinque euro e sei dentro. Musica fino a tardi."
+  ],
+  "ingresso_vip": [
+   "Tu sei quello della consolle! Entra, entra.",
+   "Per te è sempre gratis, ordine di Luciennn."
+  ]
+ },
+ "testarossa": {
+  "_nota": "Testarossa: un signore vero del paese, appassionato di macchine sportive. Con affetto e rispetto: fa sorridere, mai ridere di lui. Niente marchi né modelli veri: ama 'le rosse veloci'. Gem le rivede.",
+  "urla": [
+   "Vai, vai! Più giù quella marcia!",
+   "Questa sì che è una macchina!",
+   "Rossa doveva essere, rossa!",
+   "Che motore! Si sente da qui!",
+   "Piano, ragazzo, che le curve non scappano!",
+   "Ai miei tempi questa curva la facevamo in terza!",
+   "Bella, bella! Ma una rossa è un'altra cosa.",
+   "Ascolta che suono… musica!"
+  ],
+  "rossa": [
+   "UNA ROSSA! Hai visto che linea? Hai visto?",
+   "Rossa e veloce: il paradiso esiste.",
+   "Fermati, fammela guardare un attimo! …No, vai, vai, che è bella anche quando corre."
+  ],
+  "parla": [
+   [
+    "testarossa",
+    "[ride] Ehi, giovane! Lo sai qual è la macchina più bella del mondo? Quella rossa che passa veloce."
+   ],
+   [
+    "testarossa",
+    "Io qui sotto i portici le vedo passare tutte. Le sento da lontano, dal motore."
+   ],
+   [
+    "testarossa",
+    "Un giorno ne guido una anch'io. Intanto corro: le gambe vanno ancora come un motore buono!"
+   ]
+  ],
+  "dopo": [
+   "Oggi ne sono passate tre di rosse. Giornata buona!",
+   "Senti questo vento: è il vento delle macchine veloci.",
+   "Tienila bene la tua macchina, eh. Le macchine si vogliono bene."
+  ]
  }
 }
