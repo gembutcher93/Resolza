@@ -296,6 +296,11 @@ console.log('bere al bar:', await pg.evaluate(() => new Promise(async r => { con
 console.log('svenire:', await pg.evaluate(() => new Promise(async r => { const sl = ms => new Promise(q => setTimeout(q, ms)); const s = INT.svc.find(v => v.drink); player.money = 60; for (let i = 0; i < 4; i++) useService(s); const l = alcLvl(); await sl(5200); let n = 0; while (dlgOpen && n++ < 20) nextLine();
   r('livello ' + l + ', ' + (INT === PSI ? 'ok risveglio al pronto soccorso' : 'FAIL ' + (INT && INT.name)) + ', Rai: ' + (RAI.fromPS && RAI.fromDrink ? 'ok ti prende in giro alla sbarra' : 'FAIL')); })));
 await pg.evaluate(() => { if (INT) exitInterior(); NT.alc = 0; RAI.fromPS = 0; RAI.fromDrink = 0; wanted = 0; });
+console.log('fumo:', await pg.evaluate(() => new Promise(async r => { const sl = ms => new Promise(q => setTimeout(q, ms)); const D = DEALERS[1], s = dealerSpot(D); player.x = s.x + 16; player.y = s.y; cam.x = player.x; cam.y = player.y; player.money = 30;
+  for (let i = cars.length - 1; i >= 0; i--) if (cars[i].ai === 'police') cars.splice(i, 1); demoTick(0.016); const lab = ACT && ACT.label; const rnd = Math.random; Math.random = () => .9; ACT && ACT.fn(); let n = 0; while (dlgOpen && n++ < 20) nextLine(); await sl(200); n = 0; while (dlgOpen && n++ < 20) nextLine(); Math.random = rnd;
+  await sl(5000); const h = spawnHall('nuraghe'); h.x = player.x + 30; h.y = player.y - 105; h.t = 1.6; const h2 = spawnHall('pesce'); h2.x = player.x - 60; h2.y = player.y + 85; h2.vx = 20; h2.vy = 0; h2.t = 1.6; await sl(300);
+  r((lab === 'PARLA' ? 'ok spacciatore' : 'FAIL pulsante ' + lab) + ', soldi 30 → ' + player.money + ' €, fumo ' + Math.round(NT.fumo) + ' s, ' + (NT.seen >= 1 && HALL.length ? 'ok allucinazioni: ' + HALL.map(h => h.k).join(', ') : 'FAIL nessuna allucinazione')); })));
+await pg.screenshot({ path: join(OUT, 'notte-allucinazione.png') });
 // 0.23: codici dal vero (i codici in chiaro stanno solo in build/qr/codici.txt, fuori da GitHub: senza quel file le due prove si saltano)
 { const fs = await import('node:fs'), f = join(ROOT, 'build', 'qr', 'codici.txt');
   const cods = fs.existsSync(f) ? [...fs.readFileSync(f, 'utf8').matchAll(/^\d+\s+([A-Z0-9]{4}-[A-Z0-9]{4})/gm)].map(m => m[1]) : [];
