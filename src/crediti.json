@@ -10,6 +10,11 @@
   {"cosa": "Altitudine e rilievo", "dicitura": "Rilievo: Tangram Heightmapper (Nextzen) – dati di altitudine Mapzen Terrain Tiles, fonti SRTM (NASA) e altre", "licenza": ""},
   {"cosa": "Caratteri", "dicitura": "Rubik (Hubert & Fischer) e Bungee (David Jonathan Ross), da Google Fonts", "licenza": "SIL Open Font License 1.1"}
  ],
- "strumenti": ["Fatto con l'aiuto di Claude (Anthropic)"],
+ "collaborato_titolo": "Cumpanzos de traballu – Hanno collaborato",
+ "collaborato": ["Claude – storia, personaggi e progetto", "Claude Code – programmazione"],
+ "collaborato_nota": "(di Anthropic)",
+ "_musica": "Artisti della radio: un nome per riga, solo con il loro permesso (vedi docs/radio.md). Finché è vuota compare la riga 'musica_vuota'.",
+ "musica": [],
+ "musica_vuota": "Musica originale generata per FURO",
  "link": "furo.gembutcher.com"
 }

@@ -372,6 +372,9 @@ async function prova026() {
     consolleDebug(4); await sl(400); n = 0; while (dlgOpen && n++ < 20) { nextLine(); await sl(20); } await sl(200);
     out.push(sqFatte.consolle ? 'ok missione compiuta' : 'FAIL non finita st ' + (QST && QST.st)); out.push(stazioni().some(s => s.id === 'hangar') ? 'ok Radio Hangar sbloccata' : 'FAIL Radio Hangar');
     out.push(hangVip() ? 'ok ingresso gratis' : 'FAIL ingresso'); r(out.join(', ')); })(); } catch (e) { r0('FAIL eccezione ' + e.message); } })));
+  console.log('crediti 0.26:', await pg.evaluate(async () => { openCredits(); await new Promise(r => setTimeout(r, 400)); crAuto = 0; const t = $('crtext').textContent; const sc = $('crscroll'); const h = [...$('crtext').querySelectorAll('h4')].find(h => /Cumpanzos/.test(h.textContent)); if (h) sc.scrollTop = h.offsetTop - 60;
+    return (/Cumpanzos de traballu – Hanno collaborato/.test(t) && /Claude – storia, personaggi e progetto/.test(t) && /Claude Code – programmazione/.test(t) && /\(di Anthropic\)/.test(t) ? 'ok Hanno collaborato' : 'FAIL collaborato') + ', ' + (/Musica originale generata per FURO/.test(t) ? 'ok sezione Musica' : 'FAIL musica'); }));
+  await wait(300); await pg.screenshot({ path: join(OUT, 'crediti-collaborato.png') }); await pg.evaluate(() => { $('crclose').click(); $('settings').style.display = 'none'; });
   // spacciatori sulla mappa (MOSTRA_SPACCIATORI) e acquisto vero
   console.log('spacciatori:', await pg.evaluate(() => new Promise(async r => { const sl = ms => new Promise(q => setTimeout(q, ms)); while (dlgOpen) nextLine(); player.inCar = null; document.body.classList.remove('incar');
     const D = DEALERS[2], s = dealerSpot(D); player.x = s.x + 16; player.y = s.y; cam.x = player.x; cam.y = player.y; player.money = 30; NT.fumo = 0; wanted = 0;
