@@ -256,6 +256,20 @@ console.log('Sos imbriagos:', await pg.evaluate(() => new Promise(r => { sqFatte
   inSupio(); const q = QST; if (!q || q.id !== 'imbriagos') return r('FAIL non parte'); exitInterior(); player.x = IMB_Z.x; player.y = IMB_Z.y; demoTick(0.016); const n = q.g.length;
   for (const g of q.g) { g.hp = 0; g.state = 'ko'; g.t = 20; } demoTick(0.016); player.x = q.drop.x; player.y = q.drop.y; demoTick(0.016); const borsa = hasItem('borsa'); inSupio();
   setTimeout(() => r((n === 2 ? 'ok 2 ubriachi' : 'FAIL ' + n + ' ubriachi') + ', ' + (borsa ? 'ok borsa ripresa' : 'FAIL borsa') + ', ' + (sqFatte.imbriagos ? 'ok completata' : 'FAIL non completata')), 300); })));
+// 0.25: strade dell'ospedale. La sbarra di Rai ferma la macchina finché non ti fermi e si alza; a piedi si passa dal pedonale; il parcheggio grande scala i soldi
+await pg.evaluate(() => { if (INT) exitInterior(); while (dlgOpen) nextLine(); QST = null; SIDE = null; player.inCar = null; document.body.classList.remove('incar'); });
+console.log('sbarra di Rai:', await pg.evaluate(() => new Promise(async r => { const sl = ms => new Promise(q => setTimeout(q, ms)); const c = makeCar(30497 * 10, 25745.5 * 10, Math.PI, null, '#2f6fd6'); c.vx = -260; cars.push(c); player.inCar = c; c.ai = null; SB.open = 0; SB.wait = 0;
+  keys.add('KeyW'); await sl(350); const x1 = c.x / 10, o1 = SB.open; await sl(1300); keys.delete('KeyW'); await sl(1500); const o2 = SB.open; keys.add('KeyW'); await sl(1500); keys.delete('KeyW'); const x2 = c.x / 10;
+  player.inCar = null; c.x = 30440 * 10; c.y = 25760 * 10; c.vx = c.vy = 0; SB.open = 0; await sl(300); player.x = 30484 * 10; player.y = 25746 * 10; keys.add('KeyA'); await sl(800); keys.delete('KeyA'); const f1 = player.x / 10;
+  player.x = 30475.2 * 10; player.y = 25736.5 * 10; keys.add('KeyS'); await sl(900); keys.delete('KeyS'); keys.add('KeyA'); await sl(1200); keys.delete('KeyA'); const f2 = player.x / 10;
+  r((x1 > 30480 && o1 < .7 ? 'ok la macchina si ferma alla sbarra' : 'FAIL passa (x ' + x1.toFixed(1) + ', sbarra ' + o1.toFixed(2) + ')') + ', ' + (o2 > .7 ? 'ok si alza dopo la sosta' : 'FAIL resta giù') + ', ' + (x2 < 30470 ? 'ok poi si passa' : 'FAIL non passa ' + x2.toFixed(1)) +
+    ', a piedi: ' + (f1 > 30480 ? 'ok la sbarra ferma' : 'FAIL passa sotto') + ', ' + (f2 < 30470 ? 'ok passaggio pedonale' : 'FAIL pedonale chiuso ' + f2.toFixed(1))); })));
+await pg.evaluate(() => { player.x = 30478 * 10; player.y = 25747 * 10; cam.x = player.x; cam.y = player.y; }); await shot('osp-sbarra-muri', 2.4);
+await pg.evaluate(() => { player.x = 30452 * 10; player.y = 25742 * 10; cam.x = player.x; cam.y = player.y; }); await shot('osp-muraglione-parcheggi', 1.1);
+await pg.evaluate(() => { player.x = 30386 * 10; player.y = 25742 * 10; cam.x = player.x; cam.y = player.y; }); await shot('osp-piazzetta-chiesetta', 1.2);
+console.log('parcheggio a pagamento:', await pg.evaluate(() => new Promise(async r => { const sl = ms => new Promise(q => setTimeout(q, ms)); player.money = 10; const k = makeCar(30490 * 10, 25793.5 * 10, 0, null, '#d23c3c'); k.vx = 200; cars.push(k); player.inCar = k; k.ai = null; PB.open = 0;
+  keys.add('KeyW'); await sl(700); keys.delete('KeyW'); const x1 = k.x / 10, m1 = player.money; await sl(1800); const m2 = player.money; keys.add('KeyW'); await sl(1200); keys.delete('KeyW'); const x2 = k.x / 10; player.inCar = null;
+  r((x1 < 30508 ? 'ok ferma alla sbarra' : 'FAIL passa ' + x1.toFixed(1)) + ', ' + (m2 === m1 - P_PARK ? 'ok scalati ' + P_PARK + ' €' : 'FAIL soldi ' + m1 + '→' + m2) + ', ' + (x2 > 30515 ? 'ok entrata' : 'FAIL non entra ' + x2.toFixed(1))); })));
 // 0.23: codici dal vero (i codici in chiaro stanno solo in build/qr/codici.txt, fuori da GitHub: senza quel file le due prove si saltano)
 { const fs = await import('node:fs'), f = join(ROOT, 'build', 'qr', 'codici.txt');
   const cods = fs.existsSync(f) ? [...fs.readFileSync(f, 'utf8').matchAll(/^\d+\s+([A-Z0-9]{4}-[A-Z0-9]{4})/gm)].map(m => m[1]) : [];

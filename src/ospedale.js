@@ -187,9 +187,7 @@ const notte=()=>{const h=new Date().getHours();return h>=21||h<6;};
 function raiTick(dt){RAI.cd-=dt;if(RAI.bubT>0&&(RAI.bubT-=dt)<=0)RAI.bub=null;if(INT)return;
   const o=player.inCar||player,d=Math.hypot(o.x-RAI.x,o.y-RAI.y),c=player.inCar&&!player.inCar.heli?player.inCar:null,sp=c?Math.hypot(c.vx,c.vy):0;
   RAI.a=Math.atan2(o.y-RAI.y,o.x-RAI.x);
-  // la sbarra si alza quando arriva una macchina, poi si riabbassa
-  let carNear=false;for(const k of cars){if(Math.abs(k.x-SB.x)<260&&Math.abs(k.y-SB.y)<260&&Math.hypot(k.x-SB.x,k.y-SB.y)<170){carNear=true;break;}}
-  SB.open+=((carNear?1:0)-SB.open)*Math.min(1,dt*(carNear?3:1.2));
+  // la sbarra la muove sbTick (ospstrade.js): si alza per chi si ferma davanti
   if(c&&d<260){if(RAI.lastSp-sp>140&&RAI.cd<6){raiSay('botta');sfx('hit');}RAI.lastSp=sp;}else RAI.lastSp=0;
   if(d<150&&!RAI.near){RAI.near=1;if(RAI.cd<=0){if(RAI.fromPS){RAI.fromPS=0;raiSay('prontosoccorso');}else if(c)raiSay(sp>230?'veloce':'macchina');else raiSay(notte()&&Math.random()<.6?'notte':'piedi');}}
   else if(d>240)RAI.near=0;}
