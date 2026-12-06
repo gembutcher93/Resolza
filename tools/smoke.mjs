@@ -307,6 +307,11 @@ console.log('Hangar:', await pg.evaluate(() => { const d = nearDoor(); if (!d) r
 await wait(1800); await pg.screenshot({ path: join(OUT, 'hangar-dentro.png') });
 console.log('ballo:', await pg.evaluate(() => new Promise(async r => { player.x = 150; player.y = DF[1] + DF[3] + 14; const s = nearService(); useService(s); const on = DN.on; for (let b = 0; b < DN.n; b++) danceTap(b * DN.B + .03); const sc = DN.sc; danceEnd();
   await new Promise(q => setTimeout(q, 900)); let n = 0; while (dlgOpen && n++ < 20) nextLine(); r((s && s.label === 'BALLA' ? 'ok pulsante BALLA' : 'FAIL ' + (s && s.label)) + ', ' + (on ? 'ok minigioco' : 'FAIL') + ', punti ' + sc + '/' + DN.n * 2 + ', ' + (NT.alc > 0 ? 'ok qualcuno ti offre da bere' : 'FAIL niente da bere')); })));
+await pg.evaluate(() => { exitInterior(); NT.alc = 0; fxApply(); toggleBig(); bv.cx = 37500 * PXM; bv.cy = 25600 * PXM; bv.s = bW / 120000; bigClamp(); }); await wait(900);
+console.log('Pattada:', await pg.evaluate(() => { const L = astar(nearestDriveNode(30738 * 10, 25656 * 10), nearestDriveNode(39650 * 10, 25600 * 10)), f = STOPS.find(s => /Guardia Di Finanza/i.test(s.n)); openBus(f); const n = [...$('buslist').children].filter(b => /^Pattada/.test(b.textContent)).length; $('busclose').click();
+  return (DIST.some(d => d.t === 'PATTADA') ? 'ok nome sulla mappa' : 'FAIL nome') + ', ' + (L ? 'ok ci si arriva in macchina dal 46' : 'FAIL strada') + ', bus ARST dal 46 (Guardia di Finanza): ' + n + ' fermate di Pattada'; }));
+await pg.screenshot({ path: join(OUT, 'mappa-pattada.png') });
+await pg.evaluate(() => { bv.cx = 30780 * PXM; bv.cy = 25560 * PXM; bv.s = bW / 3500; bigClamp(); }); await wait(700); await pg.screenshot({ path: join(OUT, 'mappa-il-46.png') }); await pg.evaluate(() => toggleBig());
 // 0.23: codici dal vero (i codici in chiaro stanno solo in build/qr/codici.txt, fuori da GitHub: senza quel file le due prove si saltano)
 { const fs = await import('node:fs'), f = join(ROOT, 'build', 'qr', 'codici.txt');
   const cods = fs.existsSync(f) ? [...fs.readFileSync(f, 'utf8').matchAll(/^\d+\s+([A-Z0-9]{4}-[A-Z0-9]{4})/gm)].map(m => m[1]) : [];

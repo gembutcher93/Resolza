@@ -215,3 +215,11 @@ function danceEnd(){if(!DN.on)return;DN.on=0;DANCE.style.display='none';paused=f
 {const d0=ospDrawTop;ospDrawTop=function(){d0();if(INT)return;for(const q of QUEUE)if(q.bub)bubble(q.x,q.y-20,q.bub);
   if(Math.hypot(HANG.door.x-cam.x,HANG.door.y-cam.y)<900){ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='800 9px Rubik, sans-serif';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.8)';
     ctx.strokeText('Hangar',HANG.door.x,HANG.door.y-HANG.ny*14);ctx.fillStyle='#ff8fe0';ctx.fillText('Hangar',HANG.door.x,HANG.door.y-HANG.ny*14);}};}
+
+/* ==[8]== il 46 e Pattada sulla mappa grande ========== */
+{const i=POIS.findIndex(p=>p.n==='bar 46');if(i>=0)POIS.splice(i,1);}// in OSM il Bar 46 c'è due volte: ne resta uno
+DIST.push({t:'PATTADA',x:39650*PXM,y:25560*PXM,r:900*PXM});
+const BIGLBL=[{t:'Il 46',x:30778*PXM,y:25632*PXM,a:-.67}];if(typeof HANG!=='undefined')BIGLBL.push({t:'Hangar',x:HANG.cx,y:HANG.cy-180,a:0});
+{const b0=demoBig;demoBig=function(c,X,Y,s){b0(c,X,Y,s);if(s<bW/40000)return;c.save();c.font='400 15px Bungee, Impact, sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
+  for(const l of BIGLBL){const x=X(l.x),y=Y(l.y);if(x<-80||y<-30||x>bW+80||y>bH+30)continue;c.save();c.translate(x,y);c.rotate(l.a);c.lineWidth=5;c.strokeStyle='rgba(0,0,0,.75)';c.strokeText(l.t,0,0);
+    c.fillStyle=l.t==='Hangar'?'#ff8fe0':'#ffe9a8';c.fillText(l.t,0,0);c.restore();}c.restore();};}
