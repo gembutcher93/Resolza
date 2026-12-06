@@ -1,7 +1,7 @@
 {
  "_nota": "Ritratti dei dialoghi. Ogni personaggio è descritto a parole-chiave e il gioco lo disegna in vettoriale. Se esiste assets/ritratti/<id>_<espressione>.png (512x512, sfondo trasparente) si usa quello. Elenco dei file in docs/ritratti.md. 'base' = parte da un altro personaggio e cambia solo quello che scrivi.",
  "personaggi": {
-  "luciennn": {"nome": "Luciennn", "soprannome": "il DJ dell'Hangar", "sfondo": ["#4a0f2e", "#12060d"], "sesso": "m", "viso": "ovale", "pelle": "#e3b48e", "capelli": {"stile": "ricci", "colore": "#120c08"}, "occhiali": {"tipo": "scuri", "colore": "#050505"}, "vestiti": {"tipo": "racing", "colore": "#c4161c", "accento": "#121212", "scritta": "07"}, "spalle": 1.0, "bocca": "sorriso"},
+  "luciennn": {"nome": "Luciennn", "sfondo": ["#4a0f2e", "#12060d"], "sesso": "m", "viso": "ovale", "pelle": "#e3b48e", "capelli": {"stile": "ricci", "colore": "#120c08"}, "occhiali": {"tipo": "scuri", "colore": "#050505"}, "vestiti": {"tipo": "racing", "colore": "#c4161c", "accento": "#121212", "scritta": "07"}, "spalle": 1.0, "bocca": "sorriso"},
   "testarossa": {"nome": "Testarossa", "soprannome": "quello delle rosse veloci", "sfondo": ["#5a1010", "#1a0606"], "sesso": "m", "viso": "lungo", "pelle": "#e8c1a0", "capelli": {"stile": "corti", "colore": "#d8d6d0"}, "sopracciglia": {"colore": "#bdb9b0"}, "segni": ["rughe"], "vestiti": {"tipo": "giubbotto", "colore": "#b3261e"}, "spalle": 0.92, "bocca": "sorriso"},
   "gem": {"nome": "Gem", "soprannome": "GemButcher", "sfondo": ["#3a2f12", "#15110a"], "sesso": "m", "viso": "lungo", "pelle": "#ecc6a4",
    "capelli": {"stile": "tirati", "colore": "#0b0909"}, "barba": {"tipo": "corta", "colore": "#0b0909"}, "occhiali": {"tipo": "sottili", "colore": "#101010"},

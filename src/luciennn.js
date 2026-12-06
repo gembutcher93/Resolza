@@ -65,7 +65,7 @@ function lucEnd(q){for(const c of q.goons||[]){const i=cars.indexOf(c);if(i>=0)c
   const q=QST;if(q&&q.id==='consolle'&&q.st<3){ctx.font='800 8px Rubik, sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.8)';ctx.strokeText('Attrezzatura di Luciennn',b.x,b.y-26);ctx.fillStyle='#ff8fe0';ctx.fillText('Attrezzatura di Luciennn',b.x,b.y-26);}};}
 // fumetto sopra la consolle: "!" se la missione è da fare
 {const d0=ospDrawIntTop;ospDrawIntTop=function(I){d0(I);if(I.kind!=='hangar')return;ctx.textAlign='center';ctx.textBaseline='middle';
-  if(sqOpen()&&!QST&&!lucDone())excl(LUC.x+26,LUC.y+2);ctx.font='800 7px Rubik, sans-serif';ctx.lineWidth=2.5;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText('Luciennn',LUC.x,LUC.y+38);ctx.fillStyle='#ff8fe0';ctx.fillText('Luciennn',LUC.x,LUC.y+38);};}
+  if(sqOpen()&&!QST&&!lucDone())excl(LUC.x+26,LUC.y+2);};}// il nome lo scrive già l'interno, in giallo, come per tutti
 // per lo smoke test e per provare: salta a un passo della missione
 function consolleDebug(st){if(!QST||QST.id!=='consolle')return;const q=QST,v=q.van;if(st===1){q.st=1;const b=lucBroken();lucLeg(b,'Vai al furgone in panne');if(player.inCar!==v){const i=cars.indexOf(v);if(i>=0)cars.splice(i,1);cars.push(v);player.inCar=v;document.body.classList.add('incar');}
     const p=freeSpotNear(b.x+50,b.y+30);v.x=p.x;v.y=p.y;v.vx=v.vy=0;player.x=v.x;player.y=v.y;cam.x=v.x;cam.y=v.y;q.met=1;}
