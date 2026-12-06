@@ -484,6 +484,7 @@ async function prova027() {
   await shot('strada-con-gente', 1.0);
   await prova027camera();
   await prova027risvegli();
+  await prova027cantaro();
 }
 async function prova027camera() {
   // camera negli interni: appena entrati è già sul personaggio; con lo zoom al massimo e il personaggio negli angoli resta sempre a schermo
@@ -519,4 +520,24 @@ async function prova027risvegli() {
     return (ok === 20 && bfsOk === 20 ? 'ok ' : 'FAIL ') + 'usciti a piedi ' + ok + '/20, punto libero con strada per l\'uscita ' + bfsOk + '/20' + (bad.length ? ' — ' + bad.slice(0, 4).join('; ') : ''); }));
   await pg.evaluate(() => { afterRespawn('FATTO FUORI'); setZoom(1); }); await wait(900); await pg.screenshot({ path: join(OUT, 'pronto-soccorso-risveglio.png') });
   await pg.evaluate(() => { while (dlgOpen) nextLine(); exitInterior(); });
+}
+async function prova027cantaro() {
+  console.log('Parco del Cantaro:', await pg.evaluate(() => { const out = [], inP = c => pip(PARKP, c.x, c.y) || pip(VALP, c.x, c.y); if (INT) exitInterior(); while (dlgOpen) nextLine(); player.inCar = null; document.body.classList.remove('incar'); wanted = 0;
+    // traffico per 60 s intorno al parco
+    player.x = 30180 * PXM; player.y = 25266 * PXM; let dentro = 0, viste = 0; for (let f = 0; f < 1800; f++) { update(1 / 30); for (const c of cars) { viste++; if (inP(c)) dentro++; } }
+    out.push((dentro ? 'FAIL ' : 'ok ') + 'traffico 60 s: ' + dentro + ' macchine dentro su ' + viste + ' campioni');
+    // con la macchina dritti contro il parco e contro la valle, da tutti i lati
+    let entr = 0; for (const [x, y, a] of [[30180, 25266, Math.PI / 2], [30180, 25266, -Math.PI / 2], [30140, 25352, -1.2], [30216, 25300, Math.PI], [30138, 25300, .7], [30200, 25350, -2.2]]) {
+      const c = makeCar(x * PXM, y * PXM, a, null); cars.push(c); player.inCar = c; player.x = c.x; player.y = c.y; for (let f = 0; f < 150; f++) { keys.clear(); keys.add('KeyW'); update(1 / 30); if (inP(c)) entr++; } keys.clear(); player.inCar = null; cars.splice(cars.indexOf(c), 1); }
+    out.push((entr ? 'FAIL ' : 'ok ') + 'a tutto gas contro parco e valle da 6 lati: ' + (entr ? 'entrata ' + entr + ' fotogrammi' : 'non entra'));
+    // a piedi: il muretto ferma, il varco fa entrare, dalla scarpata si scivola giù
+    const walk = (x, y, kx, n) => { player.x = x * PXM; player.y = y * PXM; for (let f = 0; f < n; f++) { keys.clear(); for (const k of kx) keys.add(k); update(1 / 30); } keys.clear(); };
+    walk(30160, 25345, ['KeyW'], 60); const mur = !pip(PARKP, player.x, player.y); walk(30174.7, 25343, ['KeyW'], 60); const varco = pip(PARKP, player.x, player.y);
+    player.hp = 100; walk(30128, 25322, ['KeyA'], 90); const scivola = !pip(PARKP, player.x, player.y) && player.hp < 100;
+    out.push((mur ? 'ok' : 'FAIL') + ' il muretto ferma, ' + (varco ? 'ok' : 'FAIL') + ' dal varco si entra, ' + (scivola ? 'ok dalla scarpata scivoli giù (salute ' + Math.round(player.hp) + ')' : 'FAIL scarpata ' + Math.round(player.hp)));
+    out.push(CNT.cars.length ? 'ok ' + CNT.cars.length + ' macchine parcheggiate a spina di pesce' : 'FAIL nessuna macchina parcheggiata');
+    const st = EDGES.filter(E => E.cls === 'steps' && Math.hypot(E.p[0] - 30225 * PXM, E.p[1] - 25262 * PXM) < 30); out.push(st.length ? 'ok gradinata' : 'FAIL gradinata');
+    return out.join(', '); }));
+  await pg.evaluate(() => { player.hp = 100; player.x = 30172 * PXM; player.y = 25266 * PXM; cam.x = player.x; cam.y = player.y + 250; }); await shot('cantaro-dall-alto', 0.33);
+  await pg.evaluate(() => { player.x = 30160 * PXM; player.y = 25318 * PXM; cam.x = player.x; cam.y = player.y; }); await shot('cantaro-a-piedi', 1.1);
 }
