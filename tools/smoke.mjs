@@ -375,6 +375,9 @@ async function prova026() {
   console.log('crediti 0.26:', await pg.evaluate(async () => { openCredits(); await new Promise(r => setTimeout(r, 400)); crAuto = 0; const t = $('crtext').textContent; const sc = $('crscroll'); const h = [...$('crtext').querySelectorAll('h4')].find(h => /Cumpanzos/.test(h.textContent)); if (h) sc.scrollTop = h.offsetTop - 60;
     return (/Cumpanzos de traballu – Hanno collaborato/.test(t) && /Claude – storia, personaggi e progetto/.test(t) && /Claude Code – programmazione/.test(t) && /\(di Anthropic\)/.test(t) ? 'ok Hanno collaborato' : 'FAIL collaborato') + ', ' + (/Musica originale generata per FURO/.test(t) ? 'ok sezione Musica' : 'FAIL musica'); }));
   await wait(300); await pg.screenshot({ path: join(OUT, 'crediti-collaborato.png') }); await pg.evaluate(() => { $('crclose').click(); $('settings').style.display = 'none'; });
+  { const { execFileSync } = await import('node:child_process'); const o = execFileSync(process.execPath, [join(ROOT, 'tools', 'strade.mjs'), '--ozieri'], { encoding: 'utf8' }).split(String.fromCharCode(10));
+    const n = +((o.find(l => l.startsWith('Bloccate al centro')) || '').match(/: (\d+)/) || [0, -1])[1], m = +((o.find(l => l.startsWith('Bloccate sulla corsia')) || '').match(/: (\d+)/) || [0, -1])[1];
+    console.log('strade di Ozieri:', (n <= 1 && m <= 1 ? 'ok ' : 'FAIL ') + o[0] + ', bloccate ' + n + ' (Panda) e ' + m + ' (traffico)'); }
   // spacciatori sulla mappa (MOSTRA_SPACCIATORI) e acquisto vero
   console.log('spacciatori:', await pg.evaluate(() => new Promise(async r => { const sl = ms => new Promise(q => setTimeout(q, ms)); while (dlgOpen) nextLine(); player.inCar = null; document.body.classList.remove('incar');
     const D = DEALERS[2], s = dealerSpot(D); player.x = s.x + 16; player.y = s.y; cam.x = player.x; cam.y = player.y; player.money = 30; NT.fumo = 0; wanted = 0;

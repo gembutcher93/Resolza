@@ -1551,9 +1551,10 @@ function porticoAt(x,y){for(const P of PORTICI){if(Math.abs(x-P.cx)>P.r||Math.ab
   if(Math.abs(PU)<P.hl&&Math.abs(PV)<P.hw)return P;}return null;}
 const pillarHit=P=>PV>P.hw-7&&Math.abs(((PU+P.hl)%P.sp)-P.sp/2)<3.5;
 // car=1: per le auto i corridoi pedonali non valgono (tra le case e sulle scale non passano)
-function solidAt(x,y,car){if(!(x>20&&y>20&&x<WX-20&&y<WY-20))return true;{const P=PORTICI.length?porticoAt(x,y):null;if(P)return car?true:pillarHit(P);}
+let SOLID_HARD=0;// l'ultimo solidAt ha toccato un ostacolo duro (muro, ringhiera, portico) e non solo un edificio
+function solidAt(x,y,car){SOLID_HARD=1;if(!(x>20&&y>20&&x<WX-20&&y<WY-20))return true;{const P=PORTICI.length?porticoAt(x,y):null;if(P)return car?true:pillarHit(P);}SOLID_HARD=0;
   const c=bgrid[Math.floor(y/BCS)*BGW+Math.floor(x/BCS)];let hit=0;
-  for(const f of c){const b=f.bb;if(x<b[0]||x>b[2]||y<b[1]||y>b[3])continue;if(pip(f.p,x,y)){if(f.hard)return true;hit=1;}}
+  for(const f of c){const b=f.bb;if(x<b[0]||x>b[2]||y<b[1]||y>b[3])continue;if(pip(f.p,x,y)){if(f.hard){SOLID_HARD=1;return true;}hit=1;}}
   return hit?(car||!pedAt(x,y)):false;}
 /* ---------- passaggi pedonali: scalinate, vicoli e sentieri ----------
    OSM li disegna sottili o rasenti alle case: lungo ognuno si scava un corridoio percorribile (pw = mezza larghezza in px).
@@ -1606,12 +1607,23 @@ function updLv(o){const B=bridgeAt(o.x,o.y);if(!B){o.lv=-1;o.br=null;return;}
   if(o.br!==B){o.lv=o.br===undefined?(Math.abs(BV)<B.wh?1:0):(Math.abs(BU)/B.lh>Math.abs(BV)/B.zh?1:0);o.br=B;}}
 // il punto (x,y) è vietato a chi sta sul ponte o sotto? r = raggio di chi si muove
 function brBlk(o,x,y,r){const B=o.br;if(!B||o.lv<0)return false;const rx=x-B.cx,ry=y-B.cy,u=Math.abs(rx*B.ux+ry*B.uy),v=Math.abs(ry*B.ux-rx*B.uy);
-  return o.lv===1?(u<B.lh&&v>B.wh-r&&v<B.zh+40):(v<B.wh+r&&u>B.lh-4-r&&u<B.lh+60);}
+  // sopra: la ringhiera è un rettangolo dritto, ma i ponti lunghi curvano: lungo la mezzeria della strada del ponte non blocca
+  return o.lv===1?(u<B.lh&&v>B.wh-r&&v<B.zh+40&&!driveCore(x,y,B.pr)):(v<B.wh+r&&u>B.lh-4-r&&u<B.lh+60);}
 const lvClash=(a,b)=>a.br&&a.br===b.br&&a.lv>=0&&b.lv>=0&&a.lv!==b.lv;
 let curO=null;// chi si sta muovendo adesso (lo usano carBlocked e freeCircle)
 // le auto vanno ovunque (marciapiedi, piazze, erba) come nei vecchi GTA: le fermano solo muri, acqua, bosco fitto, pilastri, fioriere, scale e ponti
 const RAISED=[];// zone rialzate (piazza Cantareddu): le auto non ci salgono, salvo strade e rampe (allow)
-function carBlocked(x,y){if(INT)return !intFree(x,y,1,1);if(solidAt(x,y,1))return true;
+// corridoio delle strade carrabili: nelle vie strette del centro le case di OSM sporgono sulla carreggiata (OSM dà 6 m a tutte le residenziali,
+// dal vivo sono 3–4 m). Lungo la mezzeria, per 1,7 m a destra e a sinistra (2,8 m intorno ai vertici delle curve e agli incroci), gli edifici non fermano le auto (muri, ringhiere e portici sì). Controllo: node tools/strade.mjs
+const DRIVE_CORE=17;
+function driveCore(x,y,pr){const c=grid[gi(Math.floor(x/CS),Math.floor(y/CS))];for(const f of c){if(f.L!==2||f.pr<4||(pr!==undefined&&f.pr!==pr))continue;const r=pr!==undefined?f.w/2:Math.min(f.w/2,DRIVE_CORE),lim=r*r,p=f.p;
+  for(let i=2;i<p.length;i+=2)if(segD2(x,y,p[i-2],p[i-1],p[i],p[i+1])<lim)return true;
+  // nelle curve strette e agli incroci un po' di spazio in più: la macchina (4,2 m) deve poter girare
+  if(pr===undefined){const vr=f.vr||(f.vr=vertexR(p));for(let i=0;i<p.length;i+=2){const dx=x-p[i],dy=y-p[i+1];if(dx*dx+dy*dy<vr[i>>1])return true;}}}return false;}
+// raggio libero (al quadrato) su ogni vertice: 2,8 m, 3,6 m dove la strada gira più di 60 gradi
+function vertexR(p){const n=p.length/2,r=new Float32Array(n).fill(784);for(let k=1;k<n-1;k++){const a1=Math.atan2(p[2*k+1]-p[2*k-1],p[2*k]-p[2*k-2]),a2=Math.atan2(p[2*k+3]-p[2*k+1],p[2*k+2]-p[2*k]);
+  if(Math.abs(angDiff(a2,a1))>1.05)r[k]=1296;}return r;}
+function carBlocked(x,y){if(INT)return !intFree(x,y,1,1);if(solidAt(x,y,1)&&(SOLID_HARD||!driveCore(x,y)))return true;
   for(const z of RAISED){const b=z.bb;if(x>b[0]&&x<b[2]&&y>b[1]&&y<b[3]&&pip(z.p,x,y)&&!z.allow(x,y)&&!onDriveRoadAt(x,y))return true;}if(curO&&curO.br&&brBlk(curO,x,y,0))return true;{const s=pedAt(x,y);if(s&&s.cls==='steps'&&!onDriveRoadAt(x,y)&&!RAISED.some(z=>z.allow(x,y)))return true;}
   const a=areaAt(x,y);if(a===0)return !onDriveRoadAt(x,y);
   if(vegC(x,y)!==3&&forestAt(x,y))return !onDriveRoadAt(x,y);
@@ -2035,7 +2047,11 @@ function canEnter(o){const E=EDGES[o.e];return E.drive&&(!E.ow||o.dir===1);}
 function nextEdge(c){const E=EDGES[c.e],end=c.dir>0?E.b:E.a;const opts=ADJ[end].filter(o=>o.e!==c.e&&canEnter(o));
   if(!opts.length){c.dir=-c.dir;c.k=1;return;}const o=pick(opts);c.e=o.e;c.dir=o.dir;c.k=1;}
 function trafficTarget(c){const E=EDGES[c.e],q=ep(E,c.dir,c.k),r=ep(E,c.dir,c.k-1);let dx=q[0]-r[0],dy=q[1]-r[1];const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;
-  const o=E.ow?0:E.w*0.25;return{tx:q[0]-dy*o,ty:q[1]+dx*o,dx,dy};}
+  const o=laneOff(E);return{tx:q[0]-dy*o,ty:q[1]+dx*o,dx,dy};}
+// corsia del traffico: a destra sulle strade larghe; nelle vie strette (case vicine alla corsia) si va al centro, come dal vivo
+function laneOff(E){if(E.ow)return 0;if(E.lane===undefined){const o=E.w*.25;E.lane=o;
+  for(let k=1;k<E.n&&E.lane;k++){const x0=E.p[2*k-2],y0=E.p[2*k-1],x1=E.p[2*k],y1=E.p[2*k+1],l=Math.hypot(x1-x0,y1-y0)||1,nx=-(y1-y0)/l,ny=(x1-x0)/l;
+    for(let d=0;d<=l;d+=12)for(const s of[-1,1]){const x=x0+(x1-x0)*d/l+nx*s*(o+11),y=y0+(y1-y0)*d/l+ny*s*(o+11);if(solidAt(x,y,1)){E.lane=0;break;}}}}return E.lane;}
 function aiTraffic(c){
   let t=trafficTarget(c);
   for(let g=0;g<4&&(Math.hypot(t.tx-c.x,t.ty-c.y)<34||(c.x-t.tx)*t.dx+(c.y-t.ty)*t.dy>0);g++){c.k++;if(c.k>=EDGES[c.e].n)nextEdge(c);t=trafficTarget(c);}
