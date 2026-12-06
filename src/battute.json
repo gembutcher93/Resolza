@@ -165,7 +165,7 @@
    "Corri da Gem e raccontagli tutto. Io finisco il mio bicchiere. Per la causa."
   ],
   "imbriagos_inizio": [
-   "{nome}, sai il ragazzo che fa le consegne per Supio? Stasera, mentre portava le pizze dalle parti di via Volta, due ubriachi gli hanno preso la borsa con l'incasso.",
+   "{nome}, sai il ragazzo che fa le consegne per {{SUPIO}}? Stasera, mentre portava le pizze dalle parti di via Volta, due ubriachi gli hanno preso la borsa con l'incasso.",
    "Non sono cattivi, sono solo sbronzi persi: barcollano su e giù per i vicoli cantando. Ma i soldi sono del ragazzo.",
    "Trovali, falli ragionare con le buone... o con le mani, e riportami la borsa. Niente coltelli, eh."
   ],

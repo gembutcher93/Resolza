@@ -23,7 +23,7 @@
   "alessia": {"nome": "Alessia", "sfondo": ["#4a2a3a", "#1d1018"], "sesso": "f", "viso": "tondo", "pelle": "#e2b48f",
    "capelli": {"stile": "ricci", "colore": "#1b1411"}, "occhiali": {"tipo": "tondi", "colore": "#121212"}, "copricapo": {"tipo": "berretto", "colore": "#26262c"},
    "vestiti": {"tipo": "maglione", "colore": "#121214"}, "spalle": 0.92, "bocca": "sorrisone"},
-  "supio": {"nome": "Supio", "sfondo": ["#4a2e12", "#1d1208"], "sesso": "m", "viso": "tondo", "pelle": "#cf9a6c",
+  "supio": {"nome": "{{SUPIO}}", "sfondo": ["#4a2e12", "#1d1208"], "sesso": "m", "viso": "tondo", "pelle": "#cf9a6c",
    "capelli": {"stile": "rasato", "colore": "#121010"}, "barba": {"tipo": "corta", "colore": "#121010"}, "vestiti": {"tipo": "maglietta", "colore": "#f2f0ea", "accento": "#c0392b"}, "spalle": 1.2, "bocca": "sorriso"},
   "commendatore": {"nome": "Il Commendatore", "sfondo": ["#4a0f14", "#160406"], "sesso": "m", "viso": "squadrato", "pelle": "#d9a882",
    "capelli": {"stile": "tirati", "colore": "#c9c9c9"}, "sopracciglia": {"colore": "#6a6a6a", "spesse": 1}, "barba": {"tipo": "baffi", "colore": "#bdbdbd"},

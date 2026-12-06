@@ -5173,6 +5173,30 @@ DECOR.push({x:PB.x,y:PB.y+300,r:520,lo(){ctx.save();ctx.strokeStyle='rgba(60,60,
   hi(){drawBarArm(PB);const m=M(30506.5,25788.2);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(m.x-3,m.y-2,8,8);ctx.fillStyle='#2c5aa0';ctx.fillRect(m.x-4,m.y-4,8,8);
     ctx.fillStyle='#fff';ctx.font='800 5px Rubik, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('P',m.x,m.y);ctx.fillStyle='#f2b632';ctx.font='700 3px Rubik, sans-serif';ctx.fillText(P_PARK+' €',m.x,m.y+5.5);}});
 
+/* ---------- 0.26: lato ovest a senso unico, solo in uscita ----------
+   In macchina nel piano dell'ospedale si entra solo dalla sbarra di Rai. Dal raccordo con la salitina (vicino alla piazzetta) e dalla
+   discesa a sud della piazzetta verso via Cappuccini si esce ma non si entra: paletti che si abbassano solo per chi esce,
+   con il cartello del senso vietato verso fuori. A piedi si passa nei due sensi. Il traffico non entra (il raccordo è a senso unico
+   anche in OSM, le stradine di servizio non le usa). Porte: [centro in metri, direzione verso dentro, mezza larghezza in metri] */
+// la discesa a sud della piazzetta (stradina di servizio verso via Cappuccini): in OSM passa dentro un edificio per 16 m, qui si apre un corridoio
+const DISCESA=[[30374,25737],[30370,25742],[30370,25746],[30368,25767],[30366,25772],[30363,25776],[30369,25793]].map(p=>M(...p));
+const nearDiscesa=(x,y)=>{if(Math.abs(x-DISCESA[3].x)>400||Math.abs(y-DISCESA[3].y)>400)return false;for(let i=1;i<DISCESA.length;i++)if(segD2(x,y,DISCESA[i-1].x,DISCESA[i-1].y,DISCESA[i].x,DISCESA[i].y)<289)return true;return false;};
+{const s0=solidAt;solidAt=function(x,y,car){const r=s0(x,y,car);return r&&!SOLID_HARD&&nearDiscesa(x,y)?false:r;};}
+const OW_GATES=[[[30366.5,25733],[.63,.77],2.8],[[30370,25744.5],[0,-1],2.8]].map(([c,d,hw])=>{const m=M(...c),ux=d[0],uy=d[1],px=-uy,py=ux;
+  const g={x:m.x,y:m.y,ux,uy,px,py,hw:hw*PXM,open:0};
+  // aperta solo se la macchina del giocatore sta uscendo (si muove verso fuori)
+  g.out=()=>{const c=player.inCar;if(!c||c.heli||c.plane)return false;const v=c.vx*ux+c.vy*uy;return v<-15&&Math.hypot(c.x-g.x,c.y-g.y)<160;};
+  carBlk([(g.x-px*g.hw)/PXM,(g.y-py*g.hw)/PXM],[(g.x+px*g.hw)/PXM,(g.y+py*g.hw)/PXM],10,()=>!g.out()&&!(g.open>.6&&player.inCar&&player.inCar.vx*ux+player.inCar.vy*uy<0));return g;});
+{const t0=ospTick;ospTick=function(dt){t0(dt);for(const g of OW_GATES){const want=g.out()?1:0;g.open+=(want-g.open)*Math.min(1,dt*(want?6:2));
+  const c=player.inCar;if(!want&&c&&!c.heli&&!c.plane&&Math.hypot(c.x-g.x,c.y-g.y)<70&&c.vx*g.ux+c.vy*g.uy>20&&time-(g.warn||0)>3){g.warn=time;banner('Senso vietato','Qui si esce soltanto: si entra dalla sbarra di Rai',2000);}}};}
+DECOR.push({x:30385*PXM,y:25755*PXM,r:520,hi(){for(const g of OW_GATES){
+  // paletti a scomparsa
+  for(let k=-1;k<=1;k++){const x=g.x+g.px*k*g.hw*.8,y=g.y+g.py*k*g.hw*.8,h=1-g.open;ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.arc(x+1.5,y+2,3,0,6.283);ctx.fill();
+    ctx.fillStyle=h>.3?'#e9e6df':'#7d7a72';ctx.beginPath();ctx.arc(x,y,2.6,0,6.283);ctx.fill();if(h>.3){ctx.fillStyle='#c0392b';ctx.beginPath();ctx.arc(x,y,1.3,0,6.283);ctx.fill();}}
+  // cartello del senso vietato, lato fuori
+  const sx=g.x-g.ux*30+g.px*(g.hw+10),sy=g.y-g.uy*30+g.py*(g.hw+10);ctx.fillStyle='#555';ctx.fillRect(sx-.8,sy-.8,1.6,1.6);
+  ctx.fillStyle='#c0392b';ctx.beginPath();ctx.arc(sx,sy-6,5.5,0,6.283);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(sx-3.6,sy-7,7.2,2);}}});
+
 /* ===== notte.js ===== */
 /* =====================================================================
    FURO 0.25 – vita notturna, in cinque blocchi (uno per parte, ognuno con i suoi agganci):
@@ -5400,8 +5424,19 @@ function danceEnd(){if(!DN.on)return;DN.on=0;DANCE.style.display='none';paused=f
 /* ==[8]== il 46 e Pattada sulla mappa grande ========== */
 {const i=POIS.findIndex(p=>p.n==='bar 46');if(i>=0)POIS.splice(i,1);}// in OSM il Bar 46 c'è due volte: ne resta uno
 DIST.push({t:'PATTADA',x:39650*PXM,y:25560*PXM,r:900*PXM});
-const BIGLBL=[{t:'Il 46',x:30778*PXM,y:25632*PXM,a:-.67}];if(typeof HANG!=='undefined')BIGLBL.push({t:'Hangar 07014',x:HANG.cx,y:HANG.cy-180,a:0});
+// 0.26: "Il 46" è la strada lunga della Finanza (SS128bis, in OSM "Via Roma"): dalla fermata della Guardia di Finanza fino al Bar 46
+// e oltre, dove la statale gira verso nord (docs/riferimenti/il-46.jpg). Sulla mappa grande il nome corre lungo la strada; in gioco è il nome di zona.
+const IL46=[[30630,25691],[30673,25685],[30709,25665],[30753,25636],[30770,25624],[30801,25602],[30811,25590],[30818,25569],[30818,25530]].map(([x,y])=>({x:x*PXM,y:y*PXM}));
+const near46=(x,y,r)=>{for(let i=1;i<IL46.length;i++)if(segD2(x,y,IL46[i-1].x,IL46[i-1].y,IL46[i].x,IL46[i].y)<r*r)return true;return false;};
+{const d0=districtAt;districtAt=function(x,y){return near46(x,y,450)?'Il 46':d0(x,y);};}
+// Tabacchi 46: nei dati non c'è. Accanto al Bar 46, dalla stessa parte della statale, porta sulla strada. Dentro: gratta e vinci e acqua, niente sigarette
+const TAB46=placePOI({n:'Tabacchi 46',c:2,t:'tobacco',x:30792.6+.58*8,y:25613.1+.81*8,dx:30792.6,dy:25613.1,a:-2.19});
+const BIGLBL=[];if(typeof HANG!=='undefined')BIGLBL.push({t:'Hangar 07014',x:HANG.cx,y:HANG.cy-180,a:0});
 {const b0=demoBig;demoBig=function(c,X,Y,s){b0(c,X,Y,s);if(s<bW/40000)return;c.save();c.font='400 15px Bungee, Impact, sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
+  // il 46: fascia chiara lungo la statale e il nome ripetuto lungo la strada
+  c.save();c.strokeStyle='rgba(255,233,168,.28)';c.lineWidth=Math.max(8,s*380);c.lineCap='round';c.lineJoin='round';c.beginPath();IL46.forEach((p,i)=>i?c.lineTo(X(p.x),Y(p.y)):c.moveTo(X(p.x),Y(p.y)));c.stroke();c.restore();
+  for(const i of[1,3,6]){const a=IL46[i],b=IL46[i+1],x=X((a.x+b.x)/2),y=Y((a.y+b.y)/2);let an=Math.atan2(Y(b.y)-Y(a.y),X(b.x)-X(a.x));if(an>Math.PI/2)an-=Math.PI;if(an<-Math.PI/2)an+=Math.PI;
+    if(x<-80||y<-30||x>bW+80||y>bH+30)continue;c.save();c.translate(x,y);c.rotate(an);c.lineWidth=5;c.strokeStyle='rgba(0,0,0,.75)';c.strokeText('Il 46',0,0);c.fillStyle='#ffe9a8';c.fillText('Il 46',0,0);c.restore();}
   for(const l of BIGLBL){const x=X(l.x),y=Y(l.y);if(x<-80||y<-30||x>bW+80||y>bH+30)continue;c.save();c.translate(x,y);c.rotate(l.a);c.lineWidth=5;c.strokeStyle='rgba(0,0,0,.75)';c.strokeText(l.t,0,0);
     c.fillStyle=l.t.startsWith('Hangar')?'#ff8fe0':'#ffe9a8';c.fillText(l.t,0,0);c.restore();}c.restore();};}
 

@@ -113,3 +113,27 @@ DECOR.push({x:PB.x,y:PB.y+300,r:520,lo(){ctx.save();ctx.strokeStyle='rgba(60,60,
   for(const s of CARBLK.slice(-4)){ctx.beginPath();ctx.moveTo(s.x1,s.y1);ctx.lineTo(s.x2,s.y2);ctx.stroke();}ctx.setLineDash([]);ctx.restore();},
   hi(){drawBarArm(PB);const m=M(30506.5,25788.2);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(m.x-3,m.y-2,8,8);ctx.fillStyle='#2c5aa0';ctx.fillRect(m.x-4,m.y-4,8,8);
     ctx.fillStyle='#fff';ctx.font='800 5px Rubik, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('P',m.x,m.y);ctx.fillStyle='#f2b632';ctx.font='700 3px Rubik, sans-serif';ctx.fillText(P_PARK+' €',m.x,m.y+5.5);}});
+
+/* ---------- 0.26: lato ovest a senso unico, solo in uscita ----------
+   In macchina nel piano dell'ospedale si entra solo dalla sbarra di Rai. Dal raccordo con la salitina (vicino alla piazzetta) e dalla
+   discesa a sud della piazzetta verso via Cappuccini si esce ma non si entra: paletti che si abbassano solo per chi esce,
+   con il cartello del senso vietato verso fuori. A piedi si passa nei due sensi. Il traffico non entra (il raccordo è a senso unico
+   anche in OSM, le stradine di servizio non le usa). Porte: [centro in metri, direzione verso dentro, mezza larghezza in metri] */
+// la discesa a sud della piazzetta (stradina di servizio verso via Cappuccini): in OSM passa dentro un edificio per 16 m, qui si apre un corridoio
+const DISCESA=[[30374,25737],[30370,25742],[30370,25746],[30368,25767],[30366,25772],[30363,25776],[30369,25793]].map(p=>M(...p));
+const nearDiscesa=(x,y)=>{if(Math.abs(x-DISCESA[3].x)>400||Math.abs(y-DISCESA[3].y)>400)return false;for(let i=1;i<DISCESA.length;i++)if(segD2(x,y,DISCESA[i-1].x,DISCESA[i-1].y,DISCESA[i].x,DISCESA[i].y)<289)return true;return false;};
+{const s0=solidAt;solidAt=function(x,y,car){const r=s0(x,y,car);return r&&!SOLID_HARD&&nearDiscesa(x,y)?false:r;};}
+const OW_GATES=[[[30366.5,25733],[.63,.77],2.8],[[30370,25744.5],[0,-1],2.8]].map(([c,d,hw])=>{const m=M(...c),ux=d[0],uy=d[1],px=-uy,py=ux;
+  const g={x:m.x,y:m.y,ux,uy,px,py,hw:hw*PXM,open:0};
+  // aperta solo se la macchina del giocatore sta uscendo (si muove verso fuori)
+  g.out=()=>{const c=player.inCar;if(!c||c.heli||c.plane)return false;const v=c.vx*ux+c.vy*uy;return v<-15&&Math.hypot(c.x-g.x,c.y-g.y)<160;};
+  carBlk([(g.x-px*g.hw)/PXM,(g.y-py*g.hw)/PXM],[(g.x+px*g.hw)/PXM,(g.y+py*g.hw)/PXM],10,()=>!g.out()&&!(g.open>.6&&player.inCar&&player.inCar.vx*ux+player.inCar.vy*uy<0));return g;});
+{const t0=ospTick;ospTick=function(dt){t0(dt);for(const g of OW_GATES){const want=g.out()?1:0;g.open+=(want-g.open)*Math.min(1,dt*(want?6:2));
+  const c=player.inCar;if(!want&&c&&!c.heli&&!c.plane&&Math.hypot(c.x-g.x,c.y-g.y)<70&&c.vx*g.ux+c.vy*g.uy>20&&time-(g.warn||0)>3){g.warn=time;banner('Senso vietato','Qui si esce soltanto: si entra dalla sbarra di Rai',2000);}}};}
+DECOR.push({x:30385*PXM,y:25755*PXM,r:520,hi(){for(const g of OW_GATES){
+  // paletti a scomparsa
+  for(let k=-1;k<=1;k++){const x=g.x+g.px*k*g.hw*.8,y=g.y+g.py*k*g.hw*.8,h=1-g.open;ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.arc(x+1.5,y+2,3,0,6.283);ctx.fill();
+    ctx.fillStyle=h>.3?'#e9e6df':'#7d7a72';ctx.beginPath();ctx.arc(x,y,2.6,0,6.283);ctx.fill();if(h>.3){ctx.fillStyle='#c0392b';ctx.beginPath();ctx.arc(x,y,1.3,0,6.283);ctx.fill();}}
+  // cartello del senso vietato, lato fuori
+  const sx=g.x-g.ux*30+g.px*(g.hw+10),sy=g.y-g.uy*30+g.py*(g.hw+10);ctx.fillStyle='#555';ctx.fillRect(sx-.8,sy-.8,1.6,1.6);
+  ctx.fillStyle='#c0392b';ctx.beginPath();ctx.arc(sx,sy-6,5.5,0,6.283);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(sx-3.6,sy-7,7.2,2);}}});

@@ -1,6 +1,6 @@
 /* =====================================================================
    FURO – ospedale Antonio Segni (via San Michele), pronto soccorso, commissariato,
-   Rai alla sbarra, il dottor Antonio Manunta, Alessia da Supio, l'elicottero "Su moscone".
+   Rai alla sbarra, il dottor Antonio Manunta, Alessia da {{SUPIO}}, l'elicottero "Su moscone".
    Persone vere (Rai, il dottore, Alessia): solo in positivo. L'ospedale è un posto vero:
    neutro e rispettoso. Le battute stanno in src/battute.json (costante BATTUTE).
    ===================================================================== */
@@ -334,15 +334,15 @@ if(ROOF_B){const f=ROOF_B,R=srnd(17),units=[],stains=[];for(let i=0;i<14;i++)sta
 function heliCps(){const h=HELI;if(!h.cps||!QST||QST.id!=='moscone'||QST.stage!==1)return;const c=h.cps[QST.k];if(!c)return;const r=95+6*Math.sin(time*4);
   ctx.strokeStyle='rgba(255,210,80,.95)';ctx.lineWidth=10;ctx.beginPath();ctx.arc(c.x,c.y,r,0,6.283);ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=3;ctx.stroke();}
 
-/* ---------- Alessia da Supio: "Origas longas" ---------- */
+/* ---------- Alessia da {{SUPIO}}: "Origas longas" ---------- */
 const ALESSIA={x:30,y:112,a:Math.PI,look:ALE_LOOK,seated:true,name:'Alessia'};
-{const mp=makePizzeria;makePizzeria=function(p){const G=mp(p);G.name='Supio · Pizzeria Sanna';G.act=1;G.npcs.push(ALESSIA);const i=G.npcs.findIndex(n=>n.seated&&n!==ALESSIA&&n.x===30&&n.y===144);if(i>=0)G.goonSeat=G.npcs.splice(i,1)[0];return G;};}
+{const mp=makePizzeria;makePizzeria=function(p){const G=mp(p);G.name='{{SUPIO}} · Pizzeria Sanna';G.act=1;G.npcs.push(ALESSIA);const i=G.npcs.findIndex(n=>n.seated&&n!==ALESSIA&&n.x===30&&n.y===144);if(i>=0)G.goonSeat=G.npcs.splice(i,1)[0];return G;};}
 const CORVO_L=()=>({sex:'m',skin:(Math.random()*4)|0,hairHex:'#111',hs:pick(['rasato','sfumati','corti']),shirtHex:pick(['#2a2c30','#3a3d42','#1d1d1f']),top:'giubbotto',pants:0,width:1.1});
 const ORG={on:0,fun:70,sus:0,drunk:0,ph:null,done:0,phrases:[],ok:0,tot:0,wrong:[],nextT:4,cd:{},last:'',goons:[],aleT:0};
 function talkAlessia(){if(QST&&QST.id==='imbriagos'&&QST.stage===3){removeItem('borsa');QST=null;say(BT.alessia.imbriagos_fine.map(t=>['alessia',fill(t)]),()=>sqDone('imbriagos',45,'Sos imbriagos'));return;}
   if(sqFatte.origas&&sqOpen()&&!sqFatte.imbriagos){if(SIDE||QST){banner('Hai già un lavoretto','Finisci prima quello',1800);return;}return startImbriagos();}
   if(sqFatte.origas||!sqOpen()){say([['alessia',fill(pick(sqFatte.imbriagos?BT.alessia.imbriagos_dopo:BT.alessia.saluto))]]);return;}if(SIDE||QST){banner('Hai già un lavoretto','Finisci prima quello',1800);return;}
-  say(BT.alessia.saluto.slice(0,1).map(t=>['alessia',fill(t)]),()=>{const f=$('fade');$('fadetxt').textContent='Più tardi, da Supio…';f.style.display='flex';paused=true;
+  say(BT.alessia.saluto.slice(0,1).map(t=>['alessia',fill(t)]),()=>{const f=$('fade');$('fadetxt').textContent='Più tardi, da {{SUPIO}}…';f.style.display='flex';paused=true;
     setTimeout(()=>{f.style.display='none';paused=false;origasStart();},1400);});}
 function origasStart(){const I=INT;QST={id:'origas',stage:0};SIDE={demo:1,t:'Origas longas',text:'Divertiti e ascolta il tavolo in fondo',target:{x:0,y:0}};
   ORG.goons=[{x:30,y:144,a:Math.PI},{x:16,y:162,a:-Math.PI/2},{x:16,y:127,a:Math.PI/2}].map(o=>Object.assign(o,{look:CORVO_L(),seated:true}));I.npcs.push(...ORG.goons);
@@ -385,11 +385,11 @@ function origasEnd(fail){ORG.on=0;$('origas').style.display='none';cv.style.filt
   for(const I of[INT]){if(I&&I.npcs)for(const g of ORG.goons){const k=I.npcs.indexOf(g);if(k>=0)I.npcs.splice(k,1);}}ORG.goons=[];if(fail&&QST&&QST.id==='origas'){QST=null;if(SIDE&&SIDE.demo)SIDE=null;}}
 function origasGemTick(){const q=QST;if(!q||q.id!=='origas'||q.stage!==1||INT!==STUDIO_INT||dlgOpen)return;if(Math.hypot(player.x-GEM.x,player.y-GEM.y)>42)return;
   const k=q.score>=.75?'bene':q.score>=.45?'medio':'male',fr=q.wrong.length?pick(q.wrong):'niente di strano',sc=q.score;QST=null;
-  say([['tu','Gem, ero da Supio con Alessia. Al tavolo in fondo c\'erano quelli del Commendatore.']].concat(BT.gem_origas[k].map(t=>['gem',fill(t.replace('{frase}',fr))])),()=>sqDone('origas',40+Math.round(sc*60),'Origas longas · '+Math.round(sc*100)+'% delle parole'));}
+  say([['tu','Gem, ero da {{SUPIO}} con Alessia. Al tavolo in fondo c\'erano quelli del Commendatore.']].concat(BT.gem_origas[k].map(t=>['gem',fill(t.replace('{frase}',fr))])),()=>sqDone('origas',40+Math.round(sc*60),'Origas longas · '+Math.round(sc*100)+'% delle parole'));}
 
 /* ---------- "Sos imbriagos" (Alessia, dopo Origas longas): due ubriachi inventati hanno preso la borsa dell'incasso
-   al fattorino di Supio durante una consegna, lontano dal locale. Si trovano dalle parti di via Volta, si stendono a pugni, si riporta la borsa. */
-Object.assign(ITEMS,{borsa:{n:'Borsa dell\'incasso',ic:'👜',d:'Del fattorino di Supio. Riportala ad Alessia.'}});
+   al fattorino di {{SUPIO}} durante una consegna, lontano dal locale. Si trovano dalle parti di via Volta, si stendono a pugni, si riporta la borsa. */
+Object.assign(ITEMS,{borsa:{n:'Borsa dell\'incasso',ic:'👜',d:'Del fattorino di {{SUPIO}}. Riportala ad Alessia.'}});
 const IMB_Z=M(30640,25290);
 function startImbriagos(){say(BT.alessia.imbriagos_inizio.map(t=>['alessia',fill(t)]),()=>{QST={id:'imbriagos',stage:0,g:[]};SIDE={demo:1,t:'Sos imbriagos',text:'Cerca i due ubriachi nei vicoli di via Volta',target:IMB_Z};});}
 function imbSpawn(q){const pts=edgePointsNear(IMB_Z.x,IMB_Z.y,0,260,E=>E.ped);q.g=[];
@@ -404,7 +404,7 @@ function imbTick(dt){const q=QST;if(INT)return;
     for(const p of q.g)if(p.state==='walk'){const s=Math.sin(time*2.3+p.seed)*dt*14,nx=p.x-Math.sin(p.a)*s,ny=p.y+Math.cos(p.a)*s;if(freeCircle(nx,ny,6)){p.x=nx;p.y=ny;}}
     const up=q.g.filter(p=>!p.down);if(up.length){SIDE.target=up.reduce((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)<Math.hypot(b.x-player.x,b.y-player.y)?a:b);return;}
     const l=q.g[1];q.drop={x:l.x,y:l.y};q.stage=2;SIDE.target=q.drop;SIDE.text='Raccogli la borsa';sfx('pick');return;}
-  if(q.stage===2&&!player.inCar&&Math.hypot(player.x-q.drop.x,player.y-q.drop.y)<18){addItem('borsa');sfx('pick');q.stage=3;const p=POIS.find(p=>p.custom==='pizzeria');SIDE.target=p?doorOf(p)||p:IMB_Z;SIDE.text='Riporta la borsa ad Alessia, da Supio';banner('Borsa ripresa','Riportala ad Alessia',1800);}}
+  if(q.stage===2&&!player.inCar&&Math.hypot(player.x-q.drop.x,player.y-q.drop.y)<18){addItem('borsa');sfx('pick');q.stage=3;const p=POIS.find(p=>p.custom==='pizzeria');SIDE.target=p?doorOf(p)||p:IMB_Z;SIDE.text='Riporta la borsa ad Alessia, da {{SUPIO}}';banner('Borsa ripresa','Riportala ad Alessia',1800);}}
 function imbDraw(vis){const q=QST;if(!q||q.id!=='imbriagos'||INT)return;ctx.textAlign='center';ctx.textBaseline='middle';
   if(q.stage===1)for(const p of q.g)if(!p.down&&vis(p)){ctx.font='800 7px Rubik, sans-serif';ctx.lineWidth=2.5;ctx.strokeStyle='rgba(0,0,0,.8)';const t=(time+p.seed)%5<2.5?'hic!':'♪';ctx.strokeText(t,p.x+8,p.y-14);ctx.fillStyle='#ffe9a8';ctx.fillText(t,p.x+8,p.y-14);}
   if(q.stage===2&&vis(q.drop)){ctx.font='12px sans-serif';ctx.fillText('👜',q.drop.x,q.drop.y);}}

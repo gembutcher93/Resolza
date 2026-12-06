@@ -431,6 +431,26 @@ async function prova026() {
   await wait(400); await shot('testarossa', 2.4);
   await pg.evaluate(() => { ACT && ACT.fn(); }); await wait(600); await pg.screenshot({ path: join(OUT, 'testarossa-ritratto.png') }); await flush();
   await pg.evaluate(() => { const i = cars.indexOf(__trc); if (i >= 0) cars.splice(i, 1); });
+  // ospedale, lato ovest a senso unico: dai paletti si esce ma non si entra; a piedi sì
+  console.log('ospedale senso unico:', await pg.evaluate(() => { while (dlgOpen) nextLine(); const out = [];
+    const run = (g, inside) => { const s = inside ? 1 : -1, c = makeCar(g.x + g.ux * 90 * s, g.y + g.uy * 90 * s, Math.atan2(-g.uy * s, -g.ux * s), null); cars.push(c); player.inCar = c;
+      for (let i = 0; i < 90; i++) stepCar(c, { throttle: .7, steer: 0, hand: false }, 1 / 30); const d = (c.x - g.x) * g.ux + (c.y - g.y) * g.uy; player.inCar = null; cars.splice(cars.indexOf(c), 1); return d; };
+    OW_GATES.forEach((g, i) => { const a = run(g, true), b = run(g, false); out.push('porta ' + (i + 1) + ': ' + (a < -30 ? 'ok si esce' : 'FAIL non esce (' + Math.round(a) + ')') + ' / ' + (b < 0 ? 'ok non si entra' : 'FAIL entra (' + Math.round(b) + ')')); });
+    const g = OW_GATES[1]; player.inCar = null; document.body.classList.remove('incar'); player.x = g.x - g.ux * 40; player.y = g.y - g.uy * 40; curO = player; const foot = freeCircle(g.x, g.y, 7); curO = null; out.push(foot ? 'ok a piedi si passa' : 'FAIL a piedi bloccato');
+    const e = EDGES[1495]; out.push(e.ow ? 'ok il traffico rispetta il senso unico' : 'FAIL');
+    cam.x = g.x; cam.y = g.y; player.x = g.x - g.ux * 60; player.y = g.y - g.uy * 60; return out.join(', '); }));
+  await shot('osp-senso-unico', 2.2);
+  // il 46 lungo la statale della Finanza e il Tabacchi 46 accanto al Bar 46
+  console.log('il 46:', await pg.evaluate(() => { while (dlgOpen) nextLine(); const out = [], g = STOPS.find(s => /Guardia Di Finanza/i.test(s.n)), b = POIS.find(p => p.n === 'Bar 46');
+    out.push(districtAt(g.x, g.y) === 'Il 46' ? 'ok fermata della Finanza nel 46' : 'FAIL fermata ' + districtAt(g.x, g.y)); out.push(districtAt(b.x, b.y) === 'Il 46' ? 'ok Bar 46 nel 46' : 'FAIL bar');
+    out.push(districtAt(30818 * PXM, 25545 * PXM) === 'Il 46' ? 'ok anche oltre la curva' : 'FAIL oltre'); out.push(districtAt(30330 * PXM, 25270 * PXM) !== 'Il 46' ? 'ok piazza Garibaldi no' : 'FAIL troppo largo');
+    const t = POIS.find(p => p.n === 'Tabacchi 46'), d = doorOf(t); out.push(Math.hypot(d.x - doorOf(b).x, d.y - doorOf(b).y) < 300 ? 'ok Tabacchi 46 accanto al Bar 46' : 'FAIL lontano');
+    player.inCar = null; document.body.classList.remove('incar'); player.x = d.x; player.y = d.y; enterDoor(nearDoor()); let n = 0; while (dlgOpen && n++ < 20) nextLine();
+    const s = INT && INT.svc.find(v => v.label === 'COMPRA'); out.push(INT && INT.name === 'Tabacchi 46' ? 'ok dentro' : 'FAIL ' + (INT && INT.name));
+    if (s) { player.money = 10; useService(s); out.push(hasItem('gratta') ? 'ok gratta e vinci comprato' : 'FAIL niente gratta e vinci'); out.push(!s.items.some(i => /sigar/i.test(i.n)) ? 'ok niente sigarette' : 'FAIL sigarette'); }
+    exitInterior(); return out.join(', '); }));
+  await pg.evaluate(() => { const b = POIS.find(p => p.n === 'Bar 46'); player.x = b.x - 150; player.y = b.y + 60; cam.x = player.x; cam.y = player.y; }); await shot('tabacchi-46', 1.2);
+  await pg.evaluate(() => { toggleBig(); bv.cx = 30740 * PXM; bv.cy = 25620 * PXM; bv.s = bW / 2600; bigClamp(); }); await wait(700); await pg.screenshot({ path: join(OUT, 'mappa-il-46-strada.png') }); await pg.evaluate(() => toggleBig());
   { const { execFileSync } = await import('node:child_process'); const o = execFileSync(process.execPath, [join(ROOT, 'tools', 'strade.mjs'), '--ozieri'], { encoding: 'utf8' }).split(String.fromCharCode(10));
     const n = +((o.find(l => l.startsWith('Bloccate al centro')) || '').match(/: (\d+)/) || [0, -1])[1], m = +((o.find(l => l.startsWith('Bloccate sulla corsia')) || '').match(/: (\d+)/) || [0, -1])[1];
     console.log('strade di Ozieri:', (n <= 1 && m <= 1 ? 'ok ' : 'FAIL ') + o[0] + ', bloccate ' + n + ' (Panda) e ' + m + ' (traffico)'); }

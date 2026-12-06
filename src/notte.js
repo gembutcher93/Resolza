@@ -224,7 +224,18 @@ function danceEnd(){if(!DN.on)return;DN.on=0;DANCE.style.display='none';paused=f
 /* ==[8]== il 46 e Pattada sulla mappa grande ========== */
 {const i=POIS.findIndex(p=>p.n==='bar 46');if(i>=0)POIS.splice(i,1);}// in OSM il Bar 46 c'è due volte: ne resta uno
 DIST.push({t:'PATTADA',x:39650*PXM,y:25560*PXM,r:900*PXM});
-const BIGLBL=[{t:'Il 46',x:30778*PXM,y:25632*PXM,a:-.67}];if(typeof HANG!=='undefined')BIGLBL.push({t:'Hangar 07014',x:HANG.cx,y:HANG.cy-180,a:0});
+// 0.26: "Il 46" è la strada lunga della Finanza (SS128bis, in OSM "Via Roma"): dalla fermata della Guardia di Finanza fino al Bar 46
+// e oltre, dove la statale gira verso nord (docs/riferimenti/il-46.jpg). Sulla mappa grande il nome corre lungo la strada; in gioco è il nome di zona.
+const IL46=[[30630,25691],[30673,25685],[30709,25665],[30753,25636],[30770,25624],[30801,25602],[30811,25590],[30818,25569],[30818,25530]].map(([x,y])=>({x:x*PXM,y:y*PXM}));
+const near46=(x,y,r)=>{for(let i=1;i<IL46.length;i++)if(segD2(x,y,IL46[i-1].x,IL46[i-1].y,IL46[i].x,IL46[i].y)<r*r)return true;return false;};
+{const d0=districtAt;districtAt=function(x,y){return near46(x,y,450)?'Il 46':d0(x,y);};}
+// Tabacchi 46: nei dati non c'è. Accanto al Bar 46, dalla stessa parte della statale, porta sulla strada. Dentro: gratta e vinci e acqua, niente sigarette
+const TAB46=placePOI({n:'Tabacchi 46',c:2,t:'tobacco',x:30792.6+.58*8,y:25613.1+.81*8,dx:30792.6,dy:25613.1,a:-2.19});
+const BIGLBL=[];if(typeof HANG!=='undefined')BIGLBL.push({t:'Hangar 07014',x:HANG.cx,y:HANG.cy-180,a:0});
 {const b0=demoBig;demoBig=function(c,X,Y,s){b0(c,X,Y,s);if(s<bW/40000)return;c.save();c.font='400 15px Bungee, Impact, sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
+  // il 46: fascia chiara lungo la statale e il nome ripetuto lungo la strada
+  c.save();c.strokeStyle='rgba(255,233,168,.28)';c.lineWidth=Math.max(8,s*380);c.lineCap='round';c.lineJoin='round';c.beginPath();IL46.forEach((p,i)=>i?c.lineTo(X(p.x),Y(p.y)):c.moveTo(X(p.x),Y(p.y)));c.stroke();c.restore();
+  for(const i of[1,3,6]){const a=IL46[i],b=IL46[i+1],x=X((a.x+b.x)/2),y=Y((a.y+b.y)/2);let an=Math.atan2(Y(b.y)-Y(a.y),X(b.x)-X(a.x));if(an>Math.PI/2)an-=Math.PI;if(an<-Math.PI/2)an+=Math.PI;
+    if(x<-80||y<-30||x>bW+80||y>bH+30)continue;c.save();c.translate(x,y);c.rotate(an);c.lineWidth=5;c.strokeStyle='rgba(0,0,0,.75)';c.strokeText('Il 46',0,0);c.fillStyle='#ffe9a8';c.fillText('Il 46',0,0);c.restore();}
   for(const l of BIGLBL){const x=X(l.x),y=Y(l.y);if(x<-80||y<-30||x>bW+80||y>bH+30)continue;c.save();c.translate(x,y);c.rotate(l.a);c.lineWidth=5;c.strokeStyle='rgba(0,0,0,.75)';c.strokeText(l.t,0,0);
     c.fillStyle=l.t.startsWith('Hangar')?'#ff8fe0':'#ffe9a8';c.fillText(l.t,0,0);c.restore();}c.restore();};}

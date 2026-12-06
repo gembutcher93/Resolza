@@ -244,7 +244,7 @@ function makeShopInterior(p){const k=shopKind(p);if(k==='pizzeria')return makePi
   I.door={x:I.w*0.5,w:40};I.spawn=[I.door.x,I.h-18];return I;}
 
 /* ---------- Pizzeria Sanna: piano terra + soppalco a L ---------- */
-const SUPPIO={x:84,y:26,a:Math.PI/2,look:{skin:2,hair:5,style:0,width:1.18,shirtHex:'#f2f0ea',pants:0},name:'Supio'};
+const SUPPIO={x:84,y:26,a:Math.PI/2,look:{skin:2,hair:5,style:0,width:1.18,shirtHex:'#f2f0ea',pants:0},name:'{{SUPIO}}'};
 function makePizzeria(p){
   const G={name:'Pizzeria Sanna',kind:'pizzeria',w:100,h:175,floors:[{r:[0,0,100,175],c:'#b99a76',tile:11},{r:[0,0,48,44],c:'#d9d2c4',tile:8}],walls:[],chairs:[],npcs:[],svc:[],stairs:[],solids:[
     {r:[0,0,46,18],k:'fornoLegna',l:'Forno'},{r:[0,22,40,10],k:'piano'},
@@ -256,7 +256,7 @@ function makePizzeria(p){
   const pizzaiolo={x:22,y:40,a:-Math.PI/2,look:{skin:1,hair:0,style:1,width:1.05,shirtHex:'#f2f0ea',pants:0}};
   G.npcs.push(SUPPIO,pizzaiolo,{x:30,y:144,a:Math.PI,look:BARTENDER(),seated:true});
   G.svc.push({x:70,y:70,label:'ORDINA',items:[{n:'Pizza al taglio',p:3,hp:30},{n:'Pizza intera',p:7,hp:70}]});
-  G.svc.push({x:66,y:30,label:'LAVORETTO',job:'consegna',giver:'Supio',items:[{n:'Consegna pizze per Supio',p:0,hp:0}]});
+  G.svc.push({x:66,y:30,label:'LAVORETTO',job:'consegna',giver:'{{SUPIO}}',items:[{n:'Consegna pizze per {{SUPIO}}',p:0,hp:0}]});
   const U={name:'Pizzeria Sanna · soppalco',kind:'soppalco',w:100,h:125,floors:[{r:[0,0,100,125],c:'#a3825e',wood:true}],walls:[],chairs:[],npcs:[],svc:[],stairs:[],
     solids:[{r:[0,72,62,53],k:'vuoto'},{r:[10,14,18,18],k:'tavolo',sq:true},{r:[44,14,18,18],k:'tavolo',sq:true},{r:[76,30,18,18],k:'tavolo',sq:true},{r:[76,62,14,14],k:'tavolo',sq:true}],
     stepsR:[66,96,34,29],door:{x:0,w:0},spawn:[82,92]};
@@ -329,7 +329,7 @@ function startJob(s){if(s.job==='chiacchiere'){say([['narr',pick(CHIACCHIERE)]])
   const out=intReturn?{x:intReturn.x,y:intReturn.y}:{x:player.x,y:player.y};
   if(s.job==='consegna'){const d=randomDest(4000,18000);if(!d)return;const dist=Math.hypot(d.x-out.x,d.y-out.y),T=Math.round(dist/230+35);
     SIDE={type:'consegna',giver:s.giver,t:'Consegna',text:'Porta le pizze in '+d.street,target:d,timer:T,max:T,reward:Math.round(8+dist/900),home:out};
-    addItem('pizze');say([[s.giver==='Supio'?'suppio':'narr',s.giver==='Supio'?'Oh {nome}! Mi porti queste pizze in '+d.street+'? Calde, eh: hai '+T+' secondi.':'Una consegna in '+d.street+', hai '+T+' secondi.']]);}
+    addItem('pizze');say([[s.giver==='{{SUPIO}}'?'suppio':'narr',s.giver==='{{SUPIO}}'?'Oh {nome}! Mi porti queste pizze in '+d.street+'? Calde, eh: hai '+T+' secondi.':'Una consegna in '+d.street+', hai '+T+' secondi.']]);}
   else{const d=randomDest(2500,9000);if(!d)return;
     SIDE={type:'commissione',giver:s.giver,t:'Commissione',text:'Ritira la busta in '+d.street,target:d,stage:0,reward:15,home:out};
     say([[s.giver==='Marilena'?'marilena':'narr','Mi fai un favore, {nome}? C\'è una busta da ritirare in '+d.street+'. Poi riportamela qui.']]);}
