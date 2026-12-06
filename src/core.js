@@ -435,6 +435,8 @@ function vegMiniCanvas(){const S=2,cw=VG.w*S,ch=VG.h*S,c=mkCv(cw,ch),g=c.getCont
 
 /* ---------- animali: cinghiali nei boschi, pecore e mucche nei pascoli ---------- */
 const animals=[];
+// in volo (elicottero, aereo) non si tocca niente a terra: niente pedoni, animali, macchine o edifici
+const aloft=()=>{const v=player.inCar;return !!v&&!!(v.heli||v.plane)&&v.alt>.06;};
 function makeAnimal(type,x,y){const A={boar:[55,70],sheep:[14,32],cow:[80,22]}[type];
   return{type,x,y,a:Math.random()*6.28,hp:A[0],max:A[0],sp:A[1],state:'wander',t:Math.random()*3,walk:0,cd:0,hurt:0,seed:Math.random()*999,col:type==='cow'?pick(['#f1ede4','#7a4a2a','#2a2422']):null};}
 function spawnAnimals(){if(INT)return;
@@ -451,7 +453,7 @@ function animalFree(a,x,y){if(solidAt(x,y)||waterAt(x,y))return false;if(a.type=
 function updateAnimals(dt){
   for(const a of animals){if(a.state==='dead'){a.t-=dt;continue;}
     a.hurt=Math.max(0,a.hurt-dt);a.cd-=dt;const dx=player.x-a.x,dy=player.y-a.y,d=Math.hypot(dx,dy)||1;let sp=0;
-    if(player.inCar){const s=Math.hypot(player.inCar.vx,player.inCar.vy);if(d<(a.type==='cow'?30:22)&&s>60){killAnimal(a,true);if(a.type==='cow'){player.inCar.vx*=.55;player.inCar.vy*=.55;}continue;}}
+    if(player.inCar&&!aloft()){const s=Math.hypot(player.inCar.vx,player.inCar.vy);if(d<(a.type==='cow'?30:22)&&s>60){killAnimal(a,true);if(a.type==='cow'){player.inCar.vx*=.55;player.inCar.vy*=.55;}continue;}}
     if(a.type==='boar'){
       if(a.state==='wander'&&!player.inCar&&d<150&&a.hp>a.max*.35)a.state='charge';
       if(a.state==='charge'){if(player.inCar||d>420)a.state='wander';else{a.a=Math.atan2(dy,dx);sp=140;

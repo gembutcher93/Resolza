@@ -277,9 +277,13 @@ function heliStep(dt){const h=HELI;let jx=(kd('KeyD','ArrowRight')?1:0)-(kd('Key
   // quota: decollo solo con il rotore a regime; sopra i palazzi non si scende sotto il tetto
   const fl=h.base();if(h.fly&&h.rpm>.75)h.alt+=clamp(h.tAlt-h.alt,-.3*dt,.38*dt);if(h.alt<fl)h.alt=Math.min(fl,h.alt+dt*.8);
   if(h.land&&h.alt<=h.tAlt+.004){h.alt=h.tAlt;h.fly=0;h.land=0;const hard=sp>150;h.vx=h.vy=0;
-    if(hard){h.hp-=45;flashHurt();sfx('big');banner('Atterraggio duro!','Il moscone è ammaccato',2000);if(h.hp<=0)return heliCrash();}else sfx('door');
+    if(hard){h.hp-=45;flashHurt();sfx('big');banner('Atterraggio duro!','Il moscone è ammaccato',2000);if(h.hp<=0)return heliCrash();}else sfx('door');landCrush(h.x,h.y,46);
     if(onPad(h.x,h.y))return heliOnRoof();}
   player.x=h.x;player.y=h.y;player.a=h.a;}
+// atterrare sopra qualcuno fa male (in volo invece non si tocca niente a terra)
+function landCrush(x,y,r){let hit=0;for(const p of peds){if(p.state==='dead'||Math.hypot(p.x-x,p.y-y)>r)continue;p.hp-=60;p.hurt=.3;p.a=Math.random()*6.28;if(p.hp<=0){p.state='dead';p.t=30;}else{p.state='ko';p.t=8;}hit=1;}
+  for(const a of animals)if(a.state!=='dead'&&Math.hypot(a.x-x,a.y-y)<r)killAnimal(a,true);for(const f of foes)if(f.state!=='dead'&&Math.hypot(f.x-x,f.y-y)<r){f.state='dead';f.t=999;}
+  if(hit){sfx('down');crime(1);banner('Sei atterrato sopra qualcuno!','Guarda giù prima di scendere',1800);}}
 HELI.base=function(){return onPad(this.x,this.y)?.3:buildingUnder(this.x,this.y)&&this.alt>.2?.32:0;};
 function heliOnRoof(){const h=HELI;h.where='tetto';h.alt=0;h.tAlt=0;h.rpm=0;player.inCar=null;document.body.classList.remove('incar');INT=ROOF;intReturn={x:OSP_DOOR.x,y:OSP_DOOR.y+30};
   document.body.classList.add('inside');player.x=70;player.y=150;player.a=-Math.PI/2;cam.x=player.x;cam.y=player.y;showDistrict(ROOF.name);

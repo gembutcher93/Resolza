@@ -101,7 +101,7 @@ function updateFoes(dt){
     if(f.state==='dead'){continue;}
     f.hurt=Math.max(0,f.hurt-dt);f.atk=f.atk>0?f.atk+dt*4:0;if(f.atk>1)f.atk=0;
     const dx=player.x-f.x,dy=player.y-f.y,d=Math.hypot(dx,dy);
-    if(player.inCar){const s=Math.hypot(player.inCar.vx,player.inCar.vy);if(d<26&&s>65){f.state='dead';f.t=999;sfx('down');continue;}
+    if(player.inCar&&!aloft()){const s=Math.hypot(player.inCar.vx,player.inCar.vy);if(d<26&&s>65){f.state='dead';f.t=999;sfx('down');continue;}
       if(d<160){const nx=f.x-dx/d*80*dt,ny=f.y-dy/d*80*dt;if(freeCircle(nx,ny,7)){f.x=nx;f.y=ny;}f.a=Math.atan2(-dy,-dx);f.walk+=dt*14;}continue;}
     if(f.state==='idle'&&d<260)f.state='chase';
     if(f.state!=='chase')continue;

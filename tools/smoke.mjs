@@ -375,6 +375,16 @@ async function prova026() {
   console.log('crediti 0.26:', await pg.evaluate(async () => { openCredits(); await new Promise(r => setTimeout(r, 400)); crAuto = 0; const t = $('crtext').textContent; const sc = $('crscroll'); const h = [...$('crtext').querySelectorAll('h4')].find(h => /Cumpanzos/.test(h.textContent)); if (h) sc.scrollTop = h.offsetTop - 60;
     return (/Cumpanzos de traballu – Hanno collaborato/.test(t) && /Claude – storia, personaggi e progetto/.test(t) && /Claude Code – programmazione/.test(t) && /\(di Anthropic\)/.test(t) ? 'ok Hanno collaborato' : 'FAIL collaborato') + ', ' + (/Musica originale generata per FURO/.test(t) ? 'ok sezione Musica' : 'FAIL musica'); }));
   await wait(300); await pg.screenshot({ path: join(OUT, 'crediti-collaborato.png') }); await pg.evaluate(() => { $('crclose').click(); $('settings').style.display = 'none'; });
+  // elicottero in volo: passa sopra un pedone, una pecora e uno scagnozzo senza fargli niente; atterrando sopra qualcuno sì
+  console.log('elicottero in volo:', await pg.evaluate(() => new Promise(async r => { const sl = ms => new Promise(q => setTimeout(q, ms)); if (INT) exitInterior(); while (dlgOpen) nextLine();
+    player.inCar = null; document.body.classList.remove('incar'); wanted = 0; let s = null; for (let i = 0; i < 400 && !s; i++) { const q = { x: (26000 + (i % 20) * 150) * PXM, y: (22000 + ((i / 20) | 0) * 150) * PXM }; if (landFloor(q.x, q.y) === 0 && landFloor(q.x + 300, q.y) === 0 && landFloor(q.x - 300, q.y) === 0 && !onRoadAt(q.x, q.y)) s = q; } player.x = s.x; player.y = s.y;
+    HELI.where = 'world'; HELI.x = s.x - 300; HELI.y = s.y; HELI.hp = 100; heliBoardWorld(); heliTakeoff(); HELI.rpm = 1; HELI.alt = 1; HELI.tAlt = 1;
+    const p = makePed(s.x, s.y); peds.push(p); const a = makeAnimal('sheep', s.x + 40, s.y + 8); animals.push(a); const st0 = [p.state, a.state];
+    const iv = setInterval(() => { HELI.x += 14; HELI.vx = 420; }, 16); await sl(1400); clearInterval(iv); HELI.vx = 0;
+    const ok1 = p.state !== 'dead' && p.state !== 'ko' && a.state !== 'dead';
+    const p2 = makePed(HELI.x, HELI.y); p2.state = 'hang'; p2.ha = 0; peds.push(p2); heliLand(); for (let i = 0; i < 40 && HELI.fly; i++) { p2.x = HELI.x; p2.y = HELI.y; await sl(200); }
+    r((ok1 ? 'ok sopra pedone e pecora: niente (' + p.state + ', ' + a.state + ')' : 'FAIL pedone ' + st0[0] + '→' + p.state + ', pecora ' + a.state) + ', ' + (HELI.fly ? 'FAIL non atterra' : (p2.state === 'ko' || p2.state === 'dead' ? 'ok atterrando sopra qualcuno lo schiacci (' + p2.state + ')' : 'FAIL atterrato, pedone sotto ' + p2.state))); })));
+  await pg.evaluate(() => { heliExit(); HELI.where = 'tetto'; });
   { const { execFileSync } = await import('node:child_process'); const o = execFileSync(process.execPath, [join(ROOT, 'tools', 'strade.mjs'), '--ozieri'], { encoding: 'utf8' }).split(String.fromCharCode(10));
     const n = +((o.find(l => l.startsWith('Bloccate al centro')) || '').match(/: (\d+)/) || [0, -1])[1], m = +((o.find(l => l.startsWith('Bloccate sulla corsia')) || '').match(/: (\d+)/) || [0, -1])[1];
     console.log('strade di Ozieri:', (n <= 1 && m <= 1 ? 'ok ' : 'FAIL ') + o[0] + ', bloccate ' + n + ' (Panda) e ' + m + ' (traffico)'); }
