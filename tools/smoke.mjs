@@ -372,5 +372,12 @@ async function prova026() {
     consolleDebug(4); await sl(400); n = 0; while (dlgOpen && n++ < 20) { nextLine(); await sl(20); } await sl(200);
     out.push(sqFatte.consolle ? 'ok missione compiuta' : 'FAIL non finita st ' + (QST && QST.st)); out.push(stazioni().some(s => s.id === 'hangar') ? 'ok Radio Hangar sbloccata' : 'FAIL Radio Hangar');
     out.push(hangVip() ? 'ok ingresso gratis' : 'FAIL ingresso'); r(out.join(', ')); })(); } catch (e) { r0('FAIL eccezione ' + e.message); } })));
+  // spacciatori sulla mappa (MOSTRA_SPACCIATORI) e acquisto vero
+  console.log('spacciatori:', await pg.evaluate(() => new Promise(async r => { const sl = ms => new Promise(q => setTimeout(q, ms)); while (dlgOpen) nextLine(); player.inCar = null; document.body.classList.remove('incar');
+    const D = DEALERS[2], s = dealerSpot(D); player.x = s.x + 16; player.y = s.y; cam.x = player.x; cam.y = player.y; player.money = 30; NT.fumo = 0; wanted = 0;
+    for (let i = cars.length - 1; i >= 0; i--) if (cars[i].ai === 'police') cars.splice(i, 1); demoTick(0.016); const lab = ACT && ACT.label; const rnd = Math.random; Math.random = () => .9; ACT && ACT.fn();
+    let n = 0; while (dlgOpen && n++ < 20) nextLine(); await sl(150); n = 0; while (dlgOpen && n++ < 20) nextLine(); Math.random = rnd; await sl(1500);
+    r((MOSTRA_SPACCIATORI ? 'ok ' + DEALERS.length + ' sulla mappa' : 'FAIL interruttore spento') + ', ' + (lab === 'PARLA' ? 'ok si parla' : 'FAIL ' + lab) + ', soldi 30 → ' + player.money + ' €, ' + (NT.fumo > 0 && /hue-rotate/.test(cv.style.filter) ? 'ok effetto partito' : 'FAIL nessun effetto')); })));
+  await pg.evaluate(() => { NT.fumo = 0; HALL.length = 0; muffle(false); fxApply(); toggleBig(); bv.cx = 30550 * PXM; bv.cy = 25300 * PXM; bv.s = bW / 1500; bigClamp(); }); await wait(700); await pg.screenshot({ path: join(OUT, 'mappa-spacciatori.png') }); await pg.evaluate(() => toggleBig());
   await pg.evaluate(() => { player.inCar = null; document.body.classList.remove('incar'); player.x = HANG.door.x + HANG.nx * 60; player.y = HANG.door.y + HANG.ny * 60; cam.x = HANG.cx; cam.y = HANG.cy; }); await shot('hangar-07014-fuori', 1.0);
 }

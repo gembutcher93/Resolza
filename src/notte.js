@@ -146,6 +146,11 @@ const TRAIL=document.createElement('canvas');let trailOk=false;
 {const d0=ospDraw;ospDraw=function(vis){d0(vis);
   for(const d of DEALERS){if(Math.abs(d.x-cam.x)>1500||Math.abs(d.y-cam.y)>1500)continue;const s=dealerSpot(d);if(!vis(s))continue;const a=Math.hypot(player.x-s.x,player.y-s.y)<160?Math.atan2(player.y-s.y,player.x-s.x):(s.wa||0)+Math.PI;
     ctx.save();ctx.translate(s.x,s.y);ctx.rotate(a);drawPerson(ctx,d.look,{walk:0,a});ctx.restore();}};}
+// spacciatori sulla minimappa e sulla mappa grande, con un'icona discreta (interruttore MOSTRA_SPACCIATORI in tools/build.mjs)
+function dealerIcon(c,x,y,r){c.fillStyle='rgba(40,46,38,.9)';c.strokeStyle='rgba(190,220,170,.9)';c.lineWidth=1.2;c.beginPath();c.arc(x,y,r,0,6.283);c.fill();c.stroke();
+  c.fillStyle='#9fd38a';c.beginPath();c.ellipse(x,y,r*.32,r*.62,0,0,6.283);c.fill();}
+if(MOSTRA_SPACCIATORI){{const m0=demoMini;demoMini=function(c,ox,oy,sc){m0(c,ox,oy,sc);for(const d of DEALERS){const x=(d.x-ox)*sc,y=(d.y-oy)*sc;if(x>0&&y>0&&x<c.canvas.width&&y<c.canvas.height)dealerIcon(c,x,y,4);}};}
+  {const b0=demoBig;demoBig=function(c,X,Y,s){b0(c,X,Y,s);if(s<bW/30000)return;for(const d of DEALERS){const x=X(d.x),y=Y(d.y);if(x>-10&&y>-10&&x<bW+10&&y<bH+10)dealerIcon(c,x,y,6);}};}}
 {const d0=ospDrawTop;ospDrawTop=function(){d0();if(INT)return;for(const h of HALL)if(!h.scr&&Math.abs(h.x-cam.x)<1400&&Math.abs(h.y-cam.y)<1400)drawHall(h);};}
 
 /* ==[7]== l'Hangar: discoteca nella zona artigianale di Pontezzi (San Nicola). Sempre aperto: dentro è sempre notte ========== */

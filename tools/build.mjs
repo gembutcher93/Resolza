@@ -11,6 +11,9 @@ const src = f => readFileSync(join(ROOT, 'src', f), 'utf8');
 const VERSION = src('version.txt').trim();
 // nome del gioco e capitolo tenuti separati: i capitoli futuri cambiano solo CAPITOLO
 const GIOCO = 'FURO', CAPITOLO = 'Othieri';
+// interruttori del gioco (finiscono nel gioco come costanti globali):
+// MOSTRA_SPACCIATORI: gli spacciatori sulla minimappa e sulla mappa grande (per i test; false per toglierli)
+const CONFIG = { MOSTRA_SPACCIATORI: true };
 // ordine di caricamento: conta, perché i moduli usano const/let globali dei precedenti
 const MODULES = ['core.js', 'interior.js', 'shops.js', 'story.js', 'intro.js', 'people.js', 'life.js', 'demo.js', 'ospedale.js', 'ospstrade.js', 'notte.js', 'ritratti.js', 'oschiri.js', 'luciennn.js', 'codici.js', 'impostazioni.js', 'audio.js'];
 
@@ -18,7 +21,7 @@ const MODULES = ['core.js', 'interior.js', 'shops.js', 'story.js', 'intro.js', '
 const RADIO_FILES = {}, RDIR = join(ROOT, 'assets', 'radio');
 if (existsSync(RDIR)) for (const st of readdirSync(RDIR, { withFileTypes: true })) if (st.isDirectory())
   RADIO_FILES[st.name] = readdirSync(join(RDIR, st.name)).filter(f => /\.(mp3|ogg|m4a|opus)$/i.test(f)).sort().map(f => 'assets/radio/' + st.name + '/' + f);
-const js = "'use strict';\nlet INT=null,intReturn=null;\nconst D=" + src('data.json').trim() + ";\nconst FERMATE=" + readFileSync(join(ROOT, 'data', 'fermate.json'), 'utf8').trim() + ";\nconst BATTUTE=" + src('battute.json').trim() + ";\nconst RITRATTI=" + src('ritratti.json').trim() + ";\nconst CODVERO=" + src('codici-vero.json').trim() + ";\nconst CREDITI=" + src('crediti.json').trim() + ";\nconst RADIO_DATI=" + src('radio.json').trim() + ";\nconst RADIO_FILES=" + JSON.stringify(RADIO_FILES) + ";\n"+ "\nconst VERSIONE=" + JSON.stringify(VERSION) + ";\n" +
+const js = "'use strict';\nlet INT=null,intReturn=null;\nconst D=" + src('data.json').trim() + ";\nconst FERMATE=" + readFileSync(join(ROOT, 'data', 'fermate.json'), 'utf8').trim() + ";\nconst BATTUTE=" + src('battute.json').trim() + ";\nconst RITRATTI=" + src('ritratti.json').trim() + ";\nconst CODVERO=" + src('codici-vero.json').trim() + ";\nconst CREDITI=" + src('crediti.json').trim() + ";\nconst RADIO_DATI=" + src('radio.json').trim() + ";\nconst RADIO_FILES=" + JSON.stringify(RADIO_FILES) + ";\n" + Object.entries(CONFIG).map(([k, v]) => 'const ' + k + '=' + JSON.stringify(v) + ';').join('') + "\nconst VERSIONE=" + JSON.stringify(VERSION) + ";\n" +
   MODULES.map(m => `/* ===== ${m} ===== */\n` + src(m)).join('\n');
 
 // controllo sintassi prima di scrivere

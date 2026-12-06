@@ -1087,11 +1087,135 @@ const BATTUTE={
    "Ehm... hai tempo per migliorare.",
    "Coraggio, nessuno ti ha visto. Quasi nessuno."
   ]
+ },
+ "luciennn": {
+  "_nota": "Luciennn (persona vera, artista di Ozieri, il DJ dell'Hangar 07014): solo in positivo. Tranquillo, sicuro di sé, gentile con tutti, ama il paese. Gem le rivede con lui.",
+  "saluto": [
+   [
+    "luciennn",
+    "Ehi, {nome}. Benvenuto all'Hangar 07014. Stasera è una serata speciale, sai?"
+   ]
+  ],
+  "consolle_inizio": [
+   [
+    "luciennn",
+    "[sorpreso] {nome}, mi serve una mano. È la sera dell'apertura e la mia attrezzatura non è arrivata."
+   ],
+   [
+    "luciennn",
+    "Consolle, casse e la borsa dei vinili: sono in un furgone rimasto in panne dall'altra parte del paese."
+   ],
+   [
+    "luciennn",
+    "Qua fuori c'è il furgoncino di un amico, prendi quello. Carica tutto e torna prima che aprano le porte."
+   ],
+   [
+    "luciennn",
+    "[ride] Piano con le curve, eh. Quelle casse hanno fatto ballare mezza Sardegna."
+   ]
+  ],
+  "mezzo": [
+   [
+    "narr",
+    "Il furgoncino dell'amico di Luciennn: chiavi nel cruscotto e un adesivo «07014» sul vetro."
+   ]
+  ],
+  "furgone_trovato": [
+   [
+    "narr",
+    "Il furgone in panne, con le quattro frecce accese. Dentro c'è tutto: consolle, casse, la borsa dei vinili. Fermati accanto e carica."
+   ]
+  ],
+  "carico_ok": [
+   [
+    "luciennn",
+    "[radio] Hai tutto? Grande. Ora vieni piano ma deciso: la gente è già in fila."
+   ]
+  ],
+  "scagnozzi": [
+   [
+    "luciennn",
+    "[radio] Occhio, {nome}: due macchine scure ti stanno dietro. Vogliono il furgone. Non fermarti."
+   ]
+  ],
+  "fine": [
+   [
+    "luciennn",
+    "[ride] Eccola! Ce l'hai fatta, {nome}. Senza di te stasera si ballava con la radio della macchina."
+   ],
+   [
+    "luciennn",
+    "Monto tutto in due minuti. Tu stai qui davanti: questa serata è anche tua."
+   ],
+   [
+    "narr",
+    "Le luci si accendono, Luciennn alza il primo pezzo e l'Hangar si riempie in un attimo."
+   ],
+   [
+    "luciennn",
+    "Da stasera per te l'ingresso è sempre gratis. E in macchina cerca Radio Hangar: ci sono io."
+   ]
+  ],
+  "dopo": [
+   "Ozieri ha la musica dentro. Io la metto solo in fila.",
+   "Tutto bene, {nome}? Stasera la pista è tua.",
+   "Questo pezzo l'ho finito ieri notte. Dimmi tu se funziona.",
+   "Grazie ancora per la consolle. Te lo dico ogni volta, lo so.",
+   "Quando suono qui mi sembra di suonare per tutto il paese.",
+   "Se ti stanchi, divanetti a destra. Se non ti stanchi, pista al centro."
+  ],
+  "ingresso": [
+   "Ingresso 5 €. Stasera suona Luciennn!",
+   "Cinque euro e sei dentro. Musica fino a tardi."
+  ],
+  "ingresso_vip": [
+   "Tu sei quello della consolle! Entra, entra.",
+   "Per te è sempre gratis, ordine di Luciennn."
+  ]
+ },
+ "testarossa": {
+  "_nota": "Testarossa: un signore vero del paese, appassionato di macchine sportive. Con affetto e rispetto: fa sorridere, mai ridere di lui. Niente marchi né modelli veri: ama 'le rosse veloci'. Gem le rivede.",
+  "urla": [
+   "Vai, vai! Più giù quella marcia!",
+   "Questa sì che è una macchina!",
+   "Rossa doveva essere, rossa!",
+   "Che motore! Si sente da qui!",
+   "Piano, ragazzo, che le curve non scappano!",
+   "Ai miei tempi questa curva la facevamo in terza!",
+   "Bella, bella! Ma una rossa è un'altra cosa.",
+   "Ascolta che suono… musica!"
+  ],
+  "rossa": [
+   "UNA ROSSA! Hai visto che linea? Hai visto?",
+   "Rossa e veloce: il paradiso esiste.",
+   "Fermati, fammela guardare un attimo! …No, vai, vai, che è bella anche quando corre."
+  ],
+  "parla": [
+   [
+    "testarossa",
+    "[ride] Ehi, giovane! Lo sai qual è la macchina più bella del mondo? Quella rossa che passa veloce."
+   ],
+   [
+    "testarossa",
+    "Io qui sotto i portici le vedo passare tutte. Le sento da lontano, dal motore."
+   ],
+   [
+    "testarossa",
+    "Un giorno ne guido una anch'io. Intanto corro: le gambe vanno ancora come un motore buono!"
+   ]
+  ],
+  "dopo": [
+   "Oggi ne sono passate tre di rosse. Giornata buona!",
+   "Senti questo vento: è il vento delle macchine veloci.",
+   "Tienila bene la tua macchina, eh. Le macchine si vogliono bene."
+  ]
  }
 };
 const RITRATTI={
  "_nota": "Ritratti dei dialoghi. Ogni personaggio è descritto a parole-chiave e il gioco lo disegna in vettoriale. Se esiste assets/ritratti/<id>_<espressione>.png (512x512, sfondo trasparente) si usa quello. Elenco dei file in docs/ritratti.md. 'base' = parte da un altro personaggio e cambia solo quello che scrivi.",
  "personaggi": {
+  "luciennn": {"nome": "Luciennn", "soprannome": "il DJ dell'Hangar", "sfondo": ["#4a0f2e", "#12060d"], "sesso": "m", "viso": "ovale", "pelle": "#e3b48e", "capelli": {"stile": "ricci", "colore": "#120c08"}, "occhiali": {"tipo": "scuri", "colore": "#050505"}, "vestiti": {"tipo": "racing", "colore": "#c4161c", "accento": "#121212", "scritta": "07"}, "spalle": 1.0, "bocca": "sorriso"},
+  "testarossa": {"nome": "Testarossa", "soprannome": "quello delle rosse veloci", "sfondo": ["#5a1010", "#1a0606"], "sesso": "m", "viso": "lungo", "pelle": "#e8c1a0", "capelli": {"stile": "corti", "colore": "#d8d6d0"}, "sopracciglia": {"colore": "#bdb9b0"}, "segni": ["rughe"], "vestiti": {"tipo": "giubbotto", "colore": "#b3261e"}, "spalle": 0.92, "bocca": "sorriso"},
   "gem": {"nome": "Gem", "soprannome": "GemButcher", "sfondo": ["#3a2f12", "#15110a"], "sesso": "m", "viso": "lungo", "pelle": "#ecc6a4",
    "capelli": {"stile": "tirati", "colore": "#0b0909"}, "barba": {"tipo": "corta", "colore": "#0b0909"}, "occhiali": {"tipo": "sottili", "colore": "#101010"},
    "segni": ["setto", "dilatatori", "collotattoo"], "vestiti": {"tipo": "jersey", "colore": "#f3f1ec", "accento": "#6d1a24", "scritta": "666"}, "spalle": 0.94},
@@ -1160,7 +1284,7 @@ const RITRATTI={
   "gem": "gem", "incognito": "gem_maschera", "luca": "luca", "vicky": "vicky", "aldo": "aldo", "rai": "rai", "manunta": "manunta", "radio": "manunta", "alessia": "alessia",
   "suppio": "supio", "marilena": "marilena", "timpanari": "timpanari", "corvo": "corvo", "commendatore": "commendatore", "sucorvu": "sucorvu",
   "bonaria": "bonaria", "annetta": "annetta", "peppina": "peppina", "bachis": "bachis", "larentu": "larentu", "antoni": "antoni",
-  "furbu": "furbu", "agente": "agente", "infermiera": "infermiera", "bachisia": "bachisia", "gavinu": "gavinu", "cliente": "cliente", "tu": "tu"
+  "furbu": "furbu", "agente": "agente", "infermiera": "infermiera", "bachisia": "bachisia", "gavinu": "gavinu", "cliente": "cliente", "luciennn": "luciennn", "testarossa": "testarossa", "tu": "tu"
  }
 };
 const CODVERO={
@@ -1347,6 +1471,7 @@ const RADIO_DATI={
  ]
 };
 const RADIO_FILES={};
+const MOSTRA_SPACCIATORI=true;
 const VERSIONE="0.26";
 /* ===== core.js ===== */
 D.rw=D.cls.map((k,i)=>({primary:7.5,primary_link:5.5,secondary:7,secondary_link:5.5,tertiary:6.5,unclassified:5.5,residential:5,living_street:4.5,service:3.5,pedestrian:5}[k]??D.rw[i]));
@@ -3909,7 +4034,7 @@ $('btnIntro').addEventListener('click',()=>{sfx('tick');hideMenu();startIntro();
 const PS=4,PBOX=28,OUTL='rgba(30,19,12,.92)',SILVER='#dfe4ea';
 const pCache=new Map();let pBudget=0;
 function lookKey(L){return L._k||(L._k=[L.sex,L.skin,L.skinHex,L.hair,L.hairHex,L.hs,L.style,L.beard,L.glasses,L.septum,L.plugs,L.lip,L.nose,L.rings,L.forehead,L.tattoo,
-  L.top,L.shirt,L.shirtHex,L.print,L.jersey,L.trim,L.bottom,L.pants,L.pantsHex,L.gloves,L.width,L.arm,L.mask,L.badge,L.sides,L.cap,L.capHex,L.scrub].join('|'));}
+  L.top,L.shirt,L.shirtHex,L.print,L.jersey,L.trim,L.bottom,L.pants,L.pantsHex,L.gloves,L.width,L.arm,L.mask,L.badge,L.sides,L.cap,L.capHex,L.scrub,L.bag].join('|'));}
 function lookChanged(L){delete L._k;}
 // fotogrammi: 0-7 camminata, 8 fermo, 9-12 colpo, 13 sdraiato, 14 seduto
 function pFrame(o){if(o.lying)return 13;if(o.sit)return 14;if(o.atk>0)return 9+Math.min(3,(Math.sin(Math.min(1,o.atk)*Math.PI)*4)|0);
@@ -3977,6 +4102,7 @@ function paintPerson(g,L,f,band){
   else{pTorso(g,dp,sh);pFill(g,shirt,0,0,sh,1.1);}
   pBack(g,dp,sh,top==='canotta'?'rgba(0,0,0,.18)':shade(shirt,-.35));
   // divisa da vigilanza (scudetto sulla spalla) e divisa verde sotto il camice
+  if(L.bag){g.strokeStyle=L.bag;g.lineWidth=.7;g.beginPath();g.moveTo(-dp*.6,-sh*.75);g.lineTo(dp*.75,sh*.55);g.stroke();g.fillStyle=L.bag;g.fillRect(dp*.45,sh*.35,2.2,2.6);g.strokeStyle=OUTL;g.lineWidth=.3;g.strokeRect(dp*.45,sh*.35,2.2,2.6);}// borsello a tracolla
   if(L.badge){g.fillStyle='#e2c35a';g.fillRect(-1.3,-sh+.9,2.6,1.7);g.strokeStyle=OUTL;g.lineWidth=.3;g.strokeRect(-1.3,-sh+.9,2.6,1.7);g.fillStyle='#1b2a44';g.fillRect(-.6,-sh+1.4,1.2,.7);}
   if(L.scrub){g.fillStyle=L.scrub;g.beginPath();g.moveTo(dp*.98,-2);g.lineTo(dp*.15,0);g.lineTo(dp*.98,2);g.closePath();g.fill();g.strokeStyle=OUTL;g.lineWidth=.3;g.stroke();}
   if(fem){for(const s of[-1,1]){g.beginPath();g.ellipse(dp*.72,s*sh*.32,2.3,2,0,0,6.2832);pFill(g,shirt,dp*.72+.3,s*sh*.32,2.5,1.3,.45);}}
@@ -5157,13 +5283,18 @@ const TRAIL=document.createElement('canvas');let trailOk=false;
 {const d0=ospDraw;ospDraw=function(vis){d0(vis);
   for(const d of DEALERS){if(Math.abs(d.x-cam.x)>1500||Math.abs(d.y-cam.y)>1500)continue;const s=dealerSpot(d);if(!vis(s))continue;const a=Math.hypot(player.x-s.x,player.y-s.y)<160?Math.atan2(player.y-s.y,player.x-s.x):(s.wa||0)+Math.PI;
     ctx.save();ctx.translate(s.x,s.y);ctx.rotate(a);drawPerson(ctx,d.look,{walk:0,a});ctx.restore();}};}
+// spacciatori sulla minimappa e sulla mappa grande, con un'icona discreta (interruttore MOSTRA_SPACCIATORI in tools/build.mjs)
+function dealerIcon(c,x,y,r){c.fillStyle='rgba(40,46,38,.9)';c.strokeStyle='rgba(190,220,170,.9)';c.lineWidth=1.2;c.beginPath();c.arc(x,y,r,0,6.283);c.fill();c.stroke();
+  c.fillStyle='#9fd38a';c.beginPath();c.ellipse(x,y,r*.32,r*.62,0,0,6.283);c.fill();}
+if(MOSTRA_SPACCIATORI){{const m0=demoMini;demoMini=function(c,ox,oy,sc){m0(c,ox,oy,sc);for(const d of DEALERS){const x=(d.x-ox)*sc,y=(d.y-oy)*sc;if(x>0&&y>0&&x<c.canvas.width&&y<c.canvas.height)dealerIcon(c,x,y,4);}};}
+  {const b0=demoBig;demoBig=function(c,X,Y,s){b0(c,X,Y,s);if(s<bW/30000)return;for(const d of DEALERS){const x=X(d.x),y=Y(d.y);if(x>-10&&y>-10&&x<bW+10&&y<bH+10)dealerIcon(c,x,y,6);}};}}
 {const d0=ospDrawTop;ospDrawTop=function(){d0();if(INT)return;for(const h of HALL)if(!h.scr&&Math.abs(h.x-cam.x)<1400&&Math.abs(h.y-cam.y)<1400)drawHall(h);};}
 
 /* ==[7]== l'Hangar: discoteca nella zona artigianale di Pontezzi (San Nicola). Sempre aperto: dentro è sempre notte ========== */
 const HANG_B=(()=>{const x=28965*PXM,y=22670*PXM;for(const f of bgrid[Math.floor(y/BCS)*BGW+Math.floor(x/BCS)])if(f.L===4&&pip(f.p,x,y))return f;return null;})();
 const HANG=(()=>{const f=HANG_B,cx=f?f.cx:28965*PXM,cy=f?f.cy:22670*PXM,ang=f?f.ang:-.44,ux=Math.cos(ang),uy=Math.sin(ang);let nx=Math.sin(ang),ny=-Math.cos(ang);if(ny>0){nx=-nx;ny=-ny;}// lato verso la strada (nord)
   const door=wallDoor((cx+nx*(f?f.hw+40:140))/PXM,(cy+ny*(f?f.hw+40:140))/PXM,-nx,-ny);return{cx,cy,ang,ux,uy,nx,ny,door};})();
-const pHangar={i:9000+POIS.length,c:0,n:'Hangar',t:'nightclub',custom:'hangar',x:HANG.cx,y:HANG.cy,door:HANG.door};POIS.push(pHangar);
+const pHangar={i:9000+POIS.length,c:0,n:'Hangar 07014',t:'nightclub',custom:'hangar',x:HANG.cx,y:HANG.cy,door:HANG.door};POIS.push(pHangar);
 // fuori: la fila davanti alla porta e le macchine parcheggiate nel piazzale
 const QUEUE=[];for(let k=0;k<9;k++){const s=k*13+18;QUEUE.push({x:HANG.door.x+HANG.nx*18+HANG.ux*s,y:HANG.door.y+HANG.ny*18+HANG.uy*s,a:Math.atan2(-HANG.uy,-HANG.ux)+(Math.random()-.5)*.6,look:randomLook(pick(HAIR),pick(SHIRTS)),bub:null,bt:0});}
 for(let k=0;k<6;k++){const p=freeSpotNear(HANG.door.x+HANG.nx*(95+(k%2)*55)+HANG.ux*((k>>1)*55-55),HANG.door.y+HANG.ny*(95+(k%2)*55)+HANG.uy*((k>>1)*55-55));const c=makeCar(p.x,p.y,HANG.ang+(k%2?Math.PI:0)+Math.PI/2,null,pick(CARCOLS));c.model=pick(['panda','berlina','berlina','pickup']);c.keep=1;cars.push(c);}
@@ -5172,10 +5303,10 @@ if(HANG_B)HANG_B.flat=function(f){ctx.fillStyle='#4f545b';ctx.fill(f.P);ctx.save
   ctx.fillStyle='#2f4058';for(let u=-f.hl+8;u<f.hl-8;u+=22)for(let v=-f.hw+8;v<f.hw-14;v+=34)ctx.fillRect(u,v,19,30);ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=1;
   for(let u=-f.hl+8;u<f.hl-8;u+=22)for(let v=-f.hw+8;v<f.hw-14;v+=34)ctx.strokeRect(u,v,19,30);ctx.restore();
   ctx.save();ctx.translate(f.cx,f.cy);ctx.rotate(f.ang);ctx.font='900 46px Bungee, Impact, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const p=.75+.25*Math.sin(time*3);
-  ctx.lineWidth=9;ctx.strokeStyle=`rgba(255,60,210,${.35*p})`;ctx.strokeText('HANGAR',0,f.hw-30);ctx.lineWidth=3;ctx.strokeStyle='#ff5fd2';ctx.strokeText('HANGAR',0,f.hw-30);ctx.fillStyle=`rgba(255,235,250,${p})`;ctx.fillText('HANGAR',0,f.hw-30);ctx.restore();};
+  for(const [t,y,fs] of[['HANGAR',f.hw-48,46],['07014',f.hw-14,26]]){ctx.font='900 '+fs+'px Bungee, Impact, sans-serif';ctx.lineWidth=9;ctx.strokeStyle=`rgba(255,60,210,${.35*p})`;ctx.strokeText(t,0,y);ctx.lineWidth=3;ctx.strokeStyle='#ff5fd2';ctx.strokeText(t,0,y);ctx.fillStyle=`rgba(255,235,250,${p})`;ctx.fillText(t,0,y);}ctx.restore();};// HANGAR 07014: 07014 è il CAP di Ozieri
 // dentro: pista con le luci, DJ, bancone (si beve come negli altri bar), divanetti, gente che balla
 const DF=[78,46,144,112];// pista da ballo
-function makeHangar(p){const I={name:'Hangar',kind:'hangar',w:300,h:250,act:1,floors:[{r:[0,0,300,250],c:'#141219',tile:20}],walls:[],solids:[],chairs:[],npcs:[],svc:[],stairs:[],door:{x:150,w:44},spawn:[150,232]};
+function makeHangar(p){const I={name:'Hangar 07014',kind:'hangar',w:300,h:250,act:1,floors:[{r:[0,0,300,250],c:'#141219',tile:20}],walls:[],solids:[],chairs:[],npcs:[],svc:[],stairs:[],door:{x:150,w:44},spawn:[150,232]};
   const S=(r,k,l,o)=>I.solids.push(Object.assign({r,k,l},o||{}));
   S([118,20,64,20],'dj','DJ');S([88,6,24,26],'cassa');S([188,6,24,26],'cassa');S([0,40,10,150],'bottiglie');S([22,40,20,150],'banco','Bancone');
   for(const y of[52,112,172])S([264,y,32,34],'divano',null,{c:'#5a2346'});for(const y of[69,129,189])S([244,y-8,14,16],'tavolo');
@@ -5191,7 +5322,7 @@ function makeHangar(p){const I={name:'Hangar',kind:'hangar',w:300,h:250,act:1,fl
   ctx.save();ctx.translate(cx,y+h/2);ctx.rotate(time*4);ctx.fillStyle='#ff5fd2';ctx.fillRect(-1,-6,2,4);ctx.restore();}ctx.fillStyle='#7be3ff';for(let i=0;i<6;i++)ctx.fillRect(x+26+i*2,y+4,1.2,4+((Math.sin(time*9+i)*.5+.5)*8));return true;}return f0(o);};}
 {const d0=ospDrawInt;ospDrawInt=function(I){d0(I);if(I.kind!=='hangar')return;const [x,y,w,h]=DF;
   for(let i=0;i*16<w;i++)for(let j=0;j*16<h;j++){const k=(i*37+j*53+((time*6)|0)*17)%360;ctx.fillStyle=`hsla(${k},85%,55%,${.32+.22*Math.sin(time*5+i+j)})`;ctx.fillRect(x+i*16+1,y+j*16+1,14,14);}
-  ctx.font='900 12px Bungee, Impact, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ff5fd2';ctx.fillText('HANGAR',150,I.h-26);};}
+  ctx.font='900 12px Bungee, Impact, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ff5fd2';ctx.fillText('HANGAR 07014',150,I.h-26);};}
 {const d0=ospDrawIntTop;ospDrawIntTop=function(I){d0(I);if(I.kind!=='hangar')return;ctx.save();ctx.globalCompositeOperation='lighter';
   for(let k=0;k<4;k++){const a=Math.PI/2+Math.sin(time*(.7+k*.23)+k*1.7)*.9,c=['255,80,210','80,200,255','255,210,80','120,255,140'][k],ox=110+k*27,g=ctx.createRadialGradient(ox,30,4,ox,30,190);
     g.addColorStop(0,`rgba(${c},.35)`);g.addColorStop(1,`rgba(${c},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(ox,30);ctx.lineTo(ox+Math.cos(a-.13)*200,30+Math.sin(a-.13)*200);ctx.lineTo(ox+Math.cos(a+.13)*200,30+Math.sin(a+.13)*200);ctx.closePath();ctx.fill();}
@@ -5225,15 +5356,15 @@ function danceEnd(){if(!DN.on)return;DN.on=0;DANCE.style.display='none';paused=f
 {const d0=ospDraw;ospDraw=function(vis){d0(vis);if(!INT)for(const q of QUEUE){if(!vis(q))continue;ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.a);drawPerson(ctx,q.look,{walk:0,a:q.a});ctx.restore();}};}
 {const d0=ospDrawTop;ospDrawTop=function(){d0();if(INT)return;for(const q of QUEUE)if(q.bub)bubble(q.x,q.y-20,q.bub);
   if(Math.hypot(HANG.door.x-cam.x,HANG.door.y-cam.y)<900){ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='800 9px Rubik, sans-serif';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.8)';
-    ctx.strokeText('Hangar',HANG.door.x,HANG.door.y-HANG.ny*14);ctx.fillStyle='#ff8fe0';ctx.fillText('Hangar',HANG.door.x,HANG.door.y-HANG.ny*14);}};}
+    ctx.strokeText('Hangar 07014',HANG.door.x,HANG.door.y-HANG.ny*14);ctx.fillStyle='#ff8fe0';ctx.fillText('Hangar 07014',HANG.door.x,HANG.door.y-HANG.ny*14);}};}
 
 /* ==[8]== il 46 e Pattada sulla mappa grande ========== */
 {const i=POIS.findIndex(p=>p.n==='bar 46');if(i>=0)POIS.splice(i,1);}// in OSM il Bar 46 c'è due volte: ne resta uno
 DIST.push({t:'PATTADA',x:39650*PXM,y:25560*PXM,r:900*PXM});
-const BIGLBL=[{t:'Il 46',x:30778*PXM,y:25632*PXM,a:-.67}];if(typeof HANG!=='undefined')BIGLBL.push({t:'Hangar',x:HANG.cx,y:HANG.cy-180,a:0});
+const BIGLBL=[{t:'Il 46',x:30778*PXM,y:25632*PXM,a:-.67}];if(typeof HANG!=='undefined')BIGLBL.push({t:'Hangar 07014',x:HANG.cx,y:HANG.cy-180,a:0});
 {const b0=demoBig;demoBig=function(c,X,Y,s){b0(c,X,Y,s);if(s<bW/40000)return;c.save();c.font='400 15px Bungee, Impact, sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
   for(const l of BIGLBL){const x=X(l.x),y=Y(l.y);if(x<-80||y<-30||x>bW+80||y>bH+30)continue;c.save();c.translate(x,y);c.rotate(l.a);c.lineWidth=5;c.strokeStyle='rgba(0,0,0,.75)';c.strokeText(l.t,0,0);
-    c.fillStyle=l.t==='Hangar'?'#ff8fe0':'#ffe9a8';c.fillText(l.t,0,0);c.restore();}c.restore();};}
+    c.fillStyle=l.t.startsWith('Hangar')?'#ff8fe0':'#ffe9a8';c.fillText(l.t,0,0);c.restore();}c.restore();};}
 
 /* ===== ritratti.js ===== */
 /* =====================================================================
@@ -5292,6 +5423,13 @@ function paintRit(g,d,ex){
       g.fillStyle=va;g.fillRect(cx+20*S,nY+12,24,14);g.fillStyle=vc;g.font='800 4.6px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(v.scritta||'',cx+20*S+12,nY+19.5);}
     else if(t==='camice'){g.fillStyle=va;g.beginPath();g.moveTo(cx-20,nY);g.lineTo(cx,nY+36);g.lineTo(cx+20,nY);g.fill();g.fillStyle=sh(va,-.15);g.beginPath();g.moveTo(cx-10,nY);g.lineTo(cx,nY+14);g.lineTo(cx+10,nY);g.fill();
       g.strokeStyle=sh(vc,-.18);g.lineWidth=1.2;g.beginPath();g.moveTo(cx-20,nY);g.lineTo(cx-6,128);g.moveTo(cx+20,nY);g.lineTo(cx+6,128);g.stroke();g.fillStyle='#2c5aa0';g.fillRect(cx+22,nY+16,3,12);g.fillStyle='#c0392b';g.fillRect(cx+27,nY+16,3,10);}
+    // giacca da pilota racing (0.26, Luciennn): rossa con fianchi neri, righe e numero inventati, canottiera nera sotto, tracolla del borsello
+    else if(t==='racing'){g.fillStyle='#111';g.beginPath();g.moveTo(cx-14,nY);g.lineTo(cx,nY+34);g.lineTo(cx+14,nY);g.fill();E(cx,nY+1,10,5,skD);
+      g.fillStyle=va;for(const s of[-1,1]){g.beginPath();g.moveTo(cx+s*30*S,128);g.lineTo(cx+s*44*S,104);g.lineTo(cx+s*56*S,128);g.closePath();g.fill();}
+      g.fillStyle='#f3f1ec';for(const s of[-1,1]){g.beginPath();g.moveTo(cx+s*14,nY);g.lineTo(cx+s*18,nY);g.lineTo(cx+s*8,128);g.lineTo(cx+s*4,128);g.closePath();g.fill();}
+      g.fillStyle=sh(vc,.14);for(const s of[-1,1]){g.beginPath();g.moveTo(cx+s*12,nY-1);g.lineTo(cx+s*22,nY+3);g.lineTo(cx+s*10,nY+20);g.closePath();g.fill();}
+      if(v.scritta){g.fillStyle='#f3f1ec';g.font='900 9px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(v.scritta,cx-30*S,116);}
+      g.strokeStyle='#2a221c';g.lineWidth=3.2;g.beginPath();g.moveTo(cx+30*S,nY+4);g.lineTo(cx-26*S,128);g.stroke();g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=1;g.stroke();}
     else if(t==='giubbotto'||t==='giacca'){g.fillStyle=t==='giacca'?'#efece4':sh(vc,-.25);g.beginPath();g.moveTo(cx-11,nY);g.lineTo(cx,nY+30);g.lineTo(cx+11,nY);g.fill();
       if(t==='giacca'){g.fillStyle=va;g.beginPath();g.moveTo(cx-3,nY+3);g.lineTo(cx+3,nY+3);g.lineTo(cx+4,nY+28);g.lineTo(cx,nY+33);g.lineTo(cx-4,nY+28);g.fill();}
       g.fillStyle=sh(vc,.14);for(const s of[-1,1]){g.beginPath();g.moveTo(cx+s*11,nY-1);g.lineTo(cx+s*24,nY+4);g.lineTo(cx+s*8,nY+34);g.closePath();g.fill();}
@@ -5369,7 +5507,9 @@ function paintRit(g,d,ex){
   if(seg.has('labbro')){E(cx-5,my+3,1,1,'#d8dde2');E(cx+5,my+3,1,1,'#d8dde2');}
   // occhiali
   const o=d.occhiali;if(o){const oc=hex6(o.colore||'#111');
-    if(o.tipo==='fronte'){g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=1;g.fillStyle='rgba(200,230,245,.4)';for(const s of[-1,1]){g.beginPath();g.ellipse(cx+s*11,cy-ry*.62,9,6,0,0,6.2832);g.fill();g.stroke();}g.strokeStyle='#d0d3d8';g.beginPath();g.moveTo(cx-4,cy-ry*.62);g.lineTo(cx+4,cy-ry*.62);g.stroke();}
+    if(o.tipo==='scuri'){g.fillStyle='rgba(12,12,16,.9)';g.strokeStyle=oc;g.lineWidth=1.2;for(const s of[-1,1]){const x=cx+s*exo;g.beginPath();g.rect(x-9,ey-4.5,18,9);g.fill();g.stroke();g.fillStyle='rgba(255,255,255,.28)';g.fillRect(x-6,ey-3,5,1.2);g.fillStyle='rgba(12,12,16,.9)';}
+      g.beginPath();g.moveTo(cx-exo+9,ey-1);g.lineTo(cx+exo-9,ey-1);g.moveTo(cx-exo-9,ey-2);g.lineTo(cx-rx,ey-3);g.moveTo(cx+exo+9,ey-2);g.lineTo(cx+rx,ey-3);g.stroke();}
+    else if(o.tipo==='fronte'){g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=1;g.fillStyle='rgba(200,230,245,.4)';for(const s of[-1,1]){g.beginPath();g.ellipse(cx+s*11,cy-ry*.62,9,6,0,0,6.2832);g.fill();g.stroke();}g.strokeStyle='#d0d3d8';g.beginPath();g.moveTo(cx-4,cy-ry*.62);g.lineTo(cx+4,cy-ry*.62);g.stroke();}
     else{g.strokeStyle=oc;g.lineWidth=o.tipo==='tondi'?3:o.tipo==='squadrati'?2.6:o.tipo==='goccia'?1.6:1.8;g.fillStyle=o.tipo==='goccia'?'rgba(210,190,130,.22)':'rgba(150,180,200,.2)';
       for(const s of[-1,1]){const x=cx+s*exo;g.beginPath();if(o.tipo==='tondi')g.arc(x,ey,8.5,0,6.2832);else if(o.tipo==='goccia'){g.moveTo(cx+s*3,ey-6);g.bezierCurveTo(cx+s*(exo+11),ey-12,cx+s*(exo+13),ey-2,cx+s*(exo+9),ey+6);g.bezierCurveTo(cx+s*(exo+5),ey+12,cx+s*(exo-5),ey+8,cx+s*3,ey-2);g.closePath();}
         else if(g.roundRect)g.roundRect(x-8,ey-5.5,16,11,o.tipo==='squadrati'?2:4);else g.rect(x-8,ey-5.5,16,11);g.fill();g.stroke();
@@ -5561,6 +5701,81 @@ Object.assign(ITEMS,{casse:{n:'Casse di panadas',ic:'📦',d:'Le ultime casse di
 {const t0=ospDrawTop;ospDrawTop=function(){t0();if(!sqOpen()||INT||SIDE||!oNext())return;const v=oSpot('vicky'),b=Math.sin(time*4)*2,x=v.x,y=v.y-24+b;
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='rgba(0,0,0,.35)';circ(ctx,x+1,y+1,7,1);ctx.fillStyle='#f2b632';circ(ctx,x,y,7,1);
   ctx.strokeStyle='#111';ctx.lineWidth=1.2;circ(ctx,x,y,7,0);ctx.fillStyle='#111';ctx.font='900 10px Rubik, sans-serif';ctx.fillText('!',x,y+.5);};}
+
+/* ===== luciennn.js ===== */
+/* =====================================================================
+   FURO 0.26 – Luciennn all'Hangar 07014. Luciennn è un artista vero di Ozieri, amico di Gem: solo in positivo, è la star del paese.
+   È il DJ dell'Hangar (in consolle) e dà la missione "Sa consolle": la sera dell'apertura la sua attrezzatura è rimasta in un furgone
+   in panne dall'altra parte del paese. Prendi il furgoncino dell'amico, carica, torna prima dell'apertura (timer per tratta, barra del
+   carico come per le panadas), qualche scagnozzo inventato prova a rubartelo. Alla fine l'Hangar si riempie, entri gratis per sempre
+   e si sblocca Radio Hangar. Battute in battute.json → luciennn.
+   ===================================================================== */
+const BL=BATTUTE.luciennn,LS_HVIP='furo_hangar_vip',HANG_PREZZO=5;
+Object.assign(SPEAKERS,{luciennn:{n:'Luciennn',c:'#ff5fd2'}});
+// ricci scuri, occhiali scuri sottili, giacca racing rossa e nera (solo righe e numero inventati), canottiera nera, jeans scuri, borsello
+const LUC_LOOK={sex:'m',skin:1,hairHex:'#120c08',hs:'ricci',glasses:1,top:'giubbotto',shirtHex:'#c4161c',jersey:'07',trim:'#121212',pantsHex:'#1f2738',bag:'#2a221c',width:1};
+const LUC={x:150,y:10,tx:150,ty:52};// in consolle, dentro l'Hangar (tx,ty: dove ti metti per parlargli, davanti alla consolle)
+const LUC_VAN_M=[30790,25140];// il furgone in panne: dall'altra parte del paese, su una strada (nessuna attività vicino)
+const lucDone=()=>!!sqFatte.consolle,hangVip=()=>!!lsGet(LS_HVIP,0)||lucDone();
+const lucLines=k=>BL[k].map(l=>[l[0],fill(l[1])]);
+const lucRadio=k=>{for(const l of BL[k])radio('Luciennn',l[1].replace(/^\[radio\]\s*/,''));};
+function lucRoad(x,y){const r=nearestRoadPoint(x,y);return r?{x:r[0],y:r[1]}:freeSpotNear(x,y);}
+
+/* ---------- il DJ dell'Hangar è Luciennn; dopo la missione la pista è piena ---------- */
+{const m0=makeHangar;makeHangar=function(p){const I=m0(p),dj=I.npcs.find(n=>n.name==='DJ');if(dj){dj.look=LUC_LOOK;dj.name='Luciennn';dj.luc=1;}I.name='Hangar 07014';
+  if(lucDone())for(let i=0;i<10;i++){const x=DF[0]+10+Math.random()*(DF[2]-20),y=DF[1]+10+Math.random()*(DF[3]-20);if(Math.abs(x-150)<18&&y>DF[1]+DF[3]-30)continue;
+    I.npcs.push({x,y,bx:x,by:y,a:Math.random()*6.28,ph:Math.random()*6.28,dance:1,walk:0,path:[0],look:randomLook(pick(HAIR),pick(['#ff5fd2','#7be3ff','#f2b632','#e9e6df','#c4161c']))});}
+  return I;};}
+// ingresso: 5 € al buttafuori, gratis per sempre dopo "Sa consolle"
+{const e0=enterDoor;enterDoor=function(d){if(d&&d.kind==='poi'&&d.p&&d.p.custom==='hangar'){
+    if(hangVip())banner('Hangar 07014',pick(BL.ingresso_vip),1400);
+    else{if((player.money||0)<HANG_PREZZO){banner('Ingresso '+HANG_PREZZO+' €','Non hai abbastanza soldi',1800);sfx('hurt');return;}giveMoney(-HANG_PREZZO,'Ingresso Hangar');banner('Hangar 07014',pick(BL.ingresso),1400);}}
+  return e0(d);};}
+
+/* ---------- la missione ---------- */
+function talkLuciennn(){if(lucDone()){say([['luciennn',fill(pick(BL.dopo))]]);return;}
+  if(QST){if(QST.id==='consolle')say([['luciennn',fill('La gente è già in fila, {nome}. Vai!')]]);else banner('Hai già un lavoretto','Finisci prima quello',1800);return;}
+  if(!sqOpen()){say(lucLines('saluto'));return;}
+  say(lucLines('consolle_inizio'),()=>{const d=HANG.door,p=freeSpotNear(d.x+HANG.nx*70+HANG.ux*40,d.y+HANG.ny*70+HANG.uy*40),c=makeCar(p.x,p.y,HANG.ang,null,'#2b2b33');
+    c.model='furgone';c.keep=1;c.luc=1;c.max=320;cars.push(c);QST={id:'consolle',st:0,carico:100,lastSp:0,van:c,late:'Le porte dell\'Hangar si aprono senza musica: riprova'};
+    SIDE={demo:1,t:'Sa consolle',text:'Esci e sali sul furgoncino dell\'amico di Luciennn',target:c};sfx('pick');});}
+// la tratta: tempo sulla strada più breve, come le consegne delle panadas
+function lucLeg(to,txt){const T=Math.round(roadLen(player,to)/CONS_VMED+CONS_EXTRA+6);SIDE.target=to;SIDE.timer=SIDE.max=T;SIDE.text=txt;}
+const LUCV={van:null};// il furgone in panne (auto ferma con le quattro frecce)
+function lucBroken(){if(!LUCV.van||!cars.includes(LUCV.van)){const p=lucRoad(LUC_VAN_M[0]*PXM,LUC_VAN_M[1]*PXM),c=makeCar(p.x,p.y,0,null,'#e9e6df');c.model='furgone';c.keep=1;c.broken=1;cars.push(c);LUCV.van=c;}return LUCV.van;}
+function lucTick(dt){const q=QST;if(!q||q.id!=='consolle')return;const v=q.van;
+  if(!cars.includes(v)&&player.inCar!==v){sqFail('Il furgoncino è sparito','Riprova da Luciennn');return;}
+  if(q.st===0){if(player.inCar===v){q.st=1;const b=lucBroken();lucLeg(b,'Vai al furgone in panne, dall\'altra parte del paese');say(lucLines('mezzo'));}}
+  else if(q.st===1){const b=lucBroken();SIDE.target=b;if(player.inCar===v&&Math.hypot(v.x-b.x,v.y-b.y)<110&&carSp(v)<50&&!q.met){q.met=1;delete SIDE.timer;SIDE.text='Fermati accanto al furgone e carica la roba';say(lucLines('furgone_trovato'));}}
+  else if(q.st===3){oCarico(q,dt);oGoonsTick(q,dt);SIDE.text='Riporta tutto all\'Hangar 07014 · carico '+Math.round(q.carico)+'%'+(q.goons&&q.goons.length?' · seminali!':'');
+    if(!q.ambush&&SIDE.max-SIDE.timer>9){q.ambush=1;oGoons(2);lucRadio('scagnozzi');}
+    if(q.carico<=0){sqFail('L\'attrezzatura è distrutta','Troppe botte: riprova');return;}
+    if(player.inCar===v&&Math.hypot(v.x-HANG.door.x,v.y-HANG.door.y)<160&&carSp(v)<60){q.st=4;delete SIDE.timer;lucEnd(q);}}}
+function lucLoad(){const q=QST;q.st=2;SIDE.text='Carichi le casse…';sfx('door');let k=0;const iv=setInterval(()=>{k++;sfx('pick');banner('Carico…',['Consolle','Casse','Borsa dei vinili'][k-1]+' ✓',700);
+    if(k>=3){clearInterval(iv);if(!QST||QST.id!=='consolle')return;q.st=3;q.carico=100;lucLeg(HANG.door,'Riporta tutto all\'Hangar 07014');lucRadio('carico_ok');}},700);}
+function lucEnd(q){for(const c of q.goons||[]){const i=cars.indexOf(c);if(i>=0)cars.splice(i,1);}q.goons=[];const m=60+Math.round(q.carico*.6);
+  say(lucLines('fine'),()=>{q.van.keep=0;lsSet(LS_HVIP,1);lsSet('furo_radio_hangar',1);sqDone('consolle',m,'Sa consolle');radioSet('hangar');
+    setTimeout(()=>banner('RADIO HANGAR','Ora la trovi in tutte le macchine · 107.0 FM',3200),3800);
+    for(let k=0;k<6;k++)QUEUE.push({x:HANG.door.x+HANG.nx*18+HANG.ux*(130+k*13),y:HANG.door.y+HANG.ny*18+HANG.uy*(130+k*13),a:Math.atan2(-HANG.uy,-HANG.ux),look:randomLook(pick(HAIR),pick(SHIRTS)),bub:null,bt:0});});}
+{const t0=ospTick;ospTick=function(dt){t0(dt);lucTick(dt);};}
+{const a0=ospAct;ospAct=function(){if(a0())return true;if(dlgOpen)return false;
+  if(INT&&INT.kind==='hangar'&&Math.hypot(player.x-LUC.tx,player.y-LUC.ty)<30){setAct('PARLA',talkLuciennn);return true;}
+  const q=QST;if(!INT&&q&&q.id==='consolle'&&q.st===1&&q.met&&player.inCar===q.van&&carSp(q.van)<30&&Math.hypot(q.van.x-LUCV.van.x,q.van.y-LUCV.van.y)<110){setAct('CARICA',lucLoad);return true;}
+  return false;};}
+{const s0=sqAbort;sqAbort=function(){const q=QST;if(q&&q.id==='consolle'){for(const c of q.goons||[]){const i=cars.indexOf(c);if(i>=0)cars.splice(i,1);}if(q.van){q.van.keep=0;if(player.inCar!==q.van){const i=cars.indexOf(q.van);if(i>=0)cars.splice(i,1);}}}return s0();};}
+{const m0=ospMarks;ospMarks=function(){const m=m0();if(sqOpen()&&!QST&&!lucDone())m.push(HANG.door);return m;};}
+// il furgone in panne: quattro frecce che lampeggiano e il cofano aperto
+{const d0=ospDrawTop;ospDrawTop=function(){d0();const b=LUCV.van;if(INT||!b||!cars.includes(b)||Math.abs(b.x-cam.x)>1400||Math.abs(b.y-cam.y)>1400)return;
+  if(Math.sin(time*7)>0){ctx.fillStyle='rgba(255,170,30,.9)';const ca=Math.cos(b.a),sa=Math.sin(b.a);for(const [u,v] of[[22,9],[22,-9],[-22,9],[-22,-9]]){ctx.beginPath();ctx.arc(b.x+ca*u-sa*v,b.y+sa*u+ca*v,2.6,0,6.283);ctx.fill();}}
+  const q=QST;if(q&&q.id==='consolle'&&q.st<3){ctx.font='800 8px Rubik, sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.8)';ctx.strokeText('Attrezzatura di Luciennn',b.x,b.y-26);ctx.fillStyle='#ff8fe0';ctx.fillText('Attrezzatura di Luciennn',b.x,b.y-26);}};}
+// fumetto sopra la consolle: "!" se la missione è da fare
+{const d0=ospDrawIntTop;ospDrawIntTop=function(I){d0(I);if(I.kind!=='hangar')return;ctx.textAlign='center';ctx.textBaseline='middle';
+  if(sqOpen()&&!QST&&!lucDone())excl(LUC.x+26,LUC.y+2);ctx.font='800 7px Rubik, sans-serif';ctx.lineWidth=2.5;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText('Luciennn',LUC.x,LUC.y+38);ctx.fillStyle='#ff8fe0';ctx.fillText('Luciennn',LUC.x,LUC.y+38);};}
+// per lo smoke test e per provare: salta a un passo della missione
+function consolleDebug(st){if(!QST||QST.id!=='consolle')return;const q=QST,v=q.van;if(st===1){q.st=1;const b=lucBroken();lucLeg(b,'Vai al furgone in panne');if(player.inCar!==v){const i=cars.indexOf(v);if(i>=0)cars.splice(i,1);cars.push(v);player.inCar=v;document.body.classList.add('incar');}
+    const p=freeSpotNear(b.x+50,b.y+30);v.x=p.x;v.y=p.y;v.vx=v.vy=0;player.x=v.x;player.y=v.y;cam.x=v.x;cam.y=v.y;q.met=1;}
+  if(st===3){q.st=3;q.carico=100;lucLeg(HANG.door,'Riporta tutto all\'Hangar 07014');q.ambush=1;}
+  if(st===4){const p=freeSpotNear(HANG.door.x+HANG.nx*90,HANG.door.y+HANG.ny*90);v.x=p.x;v.y=p.y;v.vx=v.vy=0;player.x=p.x;player.y=p.y;cam.x=p.x;cam.y=p.y;}}
 
 /* ===== codici.js ===== */
 /* =====================================================================
