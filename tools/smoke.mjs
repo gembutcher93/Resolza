@@ -43,6 +43,7 @@ const wait = ms => pg.waitForTimeout(ms);
 const flush = () => pg.evaluate(() => { let n = 0; while (dlgOpen && n++ < 50) nextLine(); });
 const tp = (x, y) => pg.evaluate(([x, y]) => { const v = player.inCar; if (v) { v.x = x; v.y = y; v.vx = v.vy = 0; } player.x = x; player.y = y; cam.x = x; cam.y = y; }, [x, y]);
 const act = () => pg.evaluate(() => { const l = ACT && ACT.label; if (ACT) ACT.fn(); return l || 'nessuno'; });
+if (process.argv[2] === '029') { await prova029(); console.log(errs.length ? 'ERRORI:'+String.fromCharCode(10) + errs.join(String.fromCharCode(10)) : 'Nessun errore JS'); await b.close(); srv.close(); process.exit(0); }
 if (process.argv[2] === '028') { await prova028(); console.log(errs.length ? 'ERRORI:'+String.fromCharCode(10) + errs.join(String.fromCharCode(10)) : 'Nessun errore JS'); await b.close(); srv.close(); process.exit(0); }
 if (process.argv[2] === '027') { await prova027(); console.log(errs.length ? 'ERRORI:'+String.fromCharCode(10) + errs.join(String.fromCharCode(10)) : 'Nessun errore JS'); await b.close(); srv.close(); process.exit(0); }
 if (process.argv[2] === '026') { await prova026(); console.log(errs.length ? 'ERRORI:'+String.fromCharCode(10) + errs.join(String.fromCharCode(10)) : 'Nessun errore JS'); await b.close(); srv.close(); process.exit(0); }
@@ -340,6 +341,7 @@ await pg.evaluate(() => { bv.cx = 30780 * PXM; bv.cy = 25560 * PXM; bv.s = bW / 
 await prova026();
 await prova027();
 await prova028();
+await prova029();
 console.log(errs.length ? 'ERRORI:\n' + errs.join('\n') : 'Nessun errore JS');
 await b.close(); srv.close();
 
@@ -611,4 +613,19 @@ async function prova028() {
     return I.gen && I.w === PIANTE._esempio.w && I.items.length === PIANTE._esempio.mobili.length && I.img ? 'ok vince sul generatore (' + I.items.length + ' mobili, ' + I.svc.length + ' servizi)' : 'FAIL ' + I.w; }));
   console.log('fps negli interni:', await pg.evaluate(() => new Promise(r => { if (INT) exitInterior(); const p = POIS.find(p => p.n === 'Jolly bar'); p.int = null; enterInterior(makeShopInterior(p), { x: p.x, y: p.y }); while (dlgOpen) nextLine();
     let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 2000) requestAnimationFrame(f); else { exitInterior(); r((n / 2).toFixed(0) + ' fps al Jolly bar (2 s)'); } }; requestAnimationFrame(f); })));
+}
+
+async function prova029() {
+  await prova029interni();
+}
+// tutti gli interni generati di Ozieri passano il controllo automatico (mobili obbligatori, personale dentro e illuminato, niente zone buie o fuori forma, uscita)
+async function prova029interni() {
+  console.log('controllo degli interni:', await pg.evaluate(() => { const oz = p => p.x > 29800 * PXM && p.x < 31200 * PXM && p.y > 24800 * PXM && p.y < 26000 * PXM; let n = 0; const bad = [];
+    for (const p of POIS) { if (!oz(p) || !enterable(p)) continue; p.int = null; let I; try { I = makeShopInterior(p); } catch (e) { bad.push(p.n + ': ' + e.message); continue; } p.int = null; if (!I.gen) continue; n++;
+      const P = genCheck(I); if (P.length) bad.push(p.n + ': ' + P.join(', ')); }
+    const im = POIS.find(p => p.n === 'bar impero'), I = makeShopInterior(im); im.int = null; const bar = I.items.find(o => o.k === 'bancone'), st = I.npcs.find(q => !q.seated);
+    const fa = POIS.find(p => p.n === 'Farmacia Bogliolo'), F = makeShopInterior(fa); fa.int = null; const fk = ['vetrinaBanco', 'scaffale', 'croce', 'espositore'].filter(k => !F.items.some(o => o.k === k));
+    return (bad.length ? 'FAIL ' + bad.slice(0, 5).join('; ') + (bad.length > 5 ? ' … (' + bad.length + ')' : '') : 'ok ' + n + ' interni senza problemi') +
+      ', bar Impero ' + (bar && st && genInside(I, bar.x, bar.y, bar.w, bar.h) && pip(I.polyF, st.x, st.y) ? 'ok bancone e barista dentro la stanza' : 'FAIL') +
+      ', farmacia Bogliolo ' + (fk.length ? 'FAIL manca ' + fk.join(' ') : 'ok banco, farmacista, scaffali, croce ed espositore'); }));
 }

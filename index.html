@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>FURO – Othieri · bozza 0.28</title>
+<title>FURO – Othieri · bozza 0.29</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
@@ -332,7 +332,7 @@ body.inside #btnPause{top:calc(env(safe-area-inset-top,0px) + 10px);}
 <canvas id="introcv"></canvas>
 <button id="skip">Salta ›</button>
 <div class="overlay" id="boot"><div><canvas id="bootlogo" width="512" height="512" aria-label="FURO"></canvas><div class="bootsub">Othieri</div><p>Tocca per iniziare</p><small>Meglio con l'audio acceso · telefono in verticale</small></div></div>
-<div id="menu"><div class="mdemo">DEMO · 0.28</div><canvas id="stemma" width="1200" height="896" aria-label="FURO – Frades Unidos pro sa Rinàschida de Othieri"></canvas><div class="mbtn"><button id="btnNew">Nuova partita</button><button id="btnContinue">Continua</button><button id="btnIntro">Rivedi l'intro</button><button id="btnHelp">Comandi</button><button id="btnSet">Impostazioni</button><button id="btnMute">Audio: sì</button></div><div class="mver">FURO · Othieri · versione 0.28</div></div>
+<div id="menu"><div class="mdemo">DEMO · 0.29</div><canvas id="stemma" width="1200" height="896" aria-label="FURO – Frades Unidos pro sa Rinàschida de Othieri"></canvas><div class="mbtn"><button id="btnNew">Nuova partita</button><button id="btnContinue">Continua</button><button id="btnIntro">Rivedi l'intro</button><button id="btnHelp">Comandi</button><button id="btnSet">Impostazioni</button><button id="btnMute">Audio: sì</button></div><div class="mver">FURO · Othieri · versione 0.29</div></div>
 <div class="overlay" id="help"><div class="card"><h3>Comandi</h3>
 <p><b>Telefono:</b> joystick con il pollice sinistro, a destra SALI/SCENDI, COLPISCI (a piedi) e FRENO (in auto). Tocca la minimappa per la mappa grande. Tocca il riquadro dei dialoghi per andare avanti.</p>
 <p><b>Tastiera:</b> WASD o frecce per muoverti, E per salire e scendere, F per colpire, Spazio per il freno a mano e i dialoghi, M per la mappa.</p>
@@ -364,7 +364,7 @@ body.inside #btnPause{top:calc(env(safe-area-inset-top,0px) + 10px);}
 <div id="banner"></div>
 <button id="btnPause" aria-label="Pausa">II</button>
 <div id="zoomctl"><button id="zin" aria-label="Avvicina">+</button><button id="zout" aria-label="Allontana">−</button></div>
-<div class="overlay" id="pause"><div class="card pz"><h3>Pausa</h3><p style="margin:-6px 0 8px;opacity:.6;font-size:12px">FURO · Othieri · 0.28</p>
+<div class="overlay" id="pause"><div class="card pz"><h3>Pausa</h3><p style="margin:-6px 0 8px;opacity:.6;font-size:12px">FURO · Othieri · 0.29</p>
 <button id="presume">Riprendi</button><button id="pcodes">Codici</button><button id="pdemo">La demo</button><button id="psave">Salva partita</button><button id="phelp">Comandi</button><button id="pset">Impostazioni</button><button id="paudio">Audio: sì</button><button id="pquit">Salva ed esci al menu</button>
 <p id="psaved"></p></div></div>
 <div class="overlay" id="demoend"><div class="de"><canvas id="dstemma" width="600" height="448" aria-label="FURO"></canvas><div id="detext"></div>
@@ -1518,7 +1518,7 @@ const PIANTE={
 };
 const RADIO_FILES={};
 const MOSTRA_SPACCIATORI=true;
-const VERSIONE="0.28";
+const VERSIONE="0.29";
 /* ===== cantaro-strade.js ===== */
 /* =====================================================================
    FURO 0.27 – le strade del Parco del Cantaro che OSM non ha (docs/riferimenti/cantaro-schema.jpg).
@@ -6443,6 +6443,22 @@ const GEN_SKIP=new Set(['pizzeria','cardinale','gelateria','centrale']);
 function polyClip(P,inside,cut){const out=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],ia=inside(a),ib=inside(b);if(ia)out.push(a);if(ia!==ib)out.push(cut(a,b));}return out;}
 function clipRect(P,x0,y0,x1,y1){const lx=(a,b,x)=>{const t=(x-a[0])/(b[0]-a[0]);return[x,a[1]+(b[1]-a[1])*t];},ly=(a,b,y)=>{const t=(y-a[1])/(b[1]-a[1]);return[a[0]+(b[0]-a[0])*t,y];};
   P=polyClip(P,p=>p[0]>=x0,(a,b)=>lx(a,b,x0));P=polyClip(P,p=>p[0]<=x1,(a,b)=>lx(a,b,x1));P=polyClip(P,p=>p[1]>=y0,(a,b)=>ly(a,b,y0));return polyClip(P,p=>p[1]<=y1,(a,b)=>ly(a,b,y1));}
+// toglie i punti che fanno schegge e scalini minuscoli dei dati (triangolo con i vicini sotto la soglia, in unità²)
+function polySimp(Q,amin){Q=Q.slice();let k=true;while(k&&Q.length>3){k=false;let bi=-1,ba=amin;for(let i=0;i<Q.length;i++){const a=Q[(i+Q.length-1)%Q.length],b=Q[i],c=Q[(i+1)%Q.length],ar=Math.abs((b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]))/2;if(ar<ba){ba=ar;bi=i;}}
+  if(bi>=0){Q.splice(bi,1);k=true;}}return Q;}
+// distanza dal bordo del contorno (in unità dell'interno)
+function polyDist(F,x,y){let m=1e18;const n=F.length;for(let k=0;k<n;k+=2){const k2=(k+2)%n;m=Math.min(m,segD2(x,y,F[k],F[k+1],F[k2],F[k2+1]));}return Math.sqrt(m);}
+// 0.29: celle dove si può arredare (dentro il contorno, lontane dal muro) e il rettangolo più grande fatto solo di quelle.
+// Prima si usava un rettangolo per righe: con le forme storte (bar Impero, a triangolo) falliva e si prendeva il riquadro intero, fuori dalla stanza.
+function genMask(I){const g=3,nx=Math.ceil(I.w/g),ny=Math.ceil(I.h/g),m=new Uint8Array(nx*ny),d=IWALL+3;
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=i*g+g/2,y=j*g+g/2;m[j*nx+i]=pip(I.polyF,x,y)&&polyDist(I.polyF,x,y)>=d?1:0;}return{g,nx,ny,m};}
+function maxRectM(M,ya,yb,needX){const {g,nx,ny,m}=M,j0=Math.max(0,Math.ceil(ya/g)),j1=Math.min(ny-1,Math.floor(yb/g)-1),h=new Int16Array(nx);let best=null,ba=0;
+  for(let j=j0;j<=j1;j++){for(let i=0;i<nx;i++)h[i]=m[j*nx+i]?h[i]+1:0;
+    for(let i=0;i<nx;i++){let mh=1e9;for(let k=i;k<nx;k++){if(!h[k])break;mh=Math.min(mh,h[k]);const x0=i*g,x1=(k+1)*g;if(needX!=null&&!(x0<=needX&&x1>=needX))continue;
+      const a=(x1-x0)*Math.min(mh*g,x1-x0+120)*g;if(a>ba){ba=a;best={x0,x1,y0:(j-mh+1)*g,y1:(j+1)*g};}}}}
+  return best&&best.x1-best.x0>=24&&best.y1-best.y0>=18?best:null;}
+// un mobile sta dentro la stanza se i suoi angoli sono dentro il contorno e non entrano nel muro
+function genInside(I,x,y,w,h){return[[x,y],[x+w,y],[x,y+h],[x+w,y+h]].every(([u,v])=>pip(I.polyF,u,v)&&polyDist(I.polyF,u,v)>=IWALL-2.5);}
 // l'edificio del locale: quello che contiene il punto, o il più vicino alla porta
 function genFootprint(p){const d=doorOf(p)||{x:p.x,y:p.y};let best=null,bd=1e18;const cx=Math.floor(d.x/BCS),cy=Math.floor(d.y/BCS);
   for(let j=cy-1;j<=cy+1;j++)for(let i=cx-1;i<=cx+1;i++){const c=bgrid[j*BGW+i];if(!c)continue;for(const f of c){if(f.L!==4||f.hard)continue;const P=f.p;
@@ -6459,7 +6475,7 @@ function genPlan(p,R){const {f,d}=genFootprint(p);let P,ax,ay,nx,ny;
     P=[[ax-tx*w,ay-ty*w],[ax+tx*w,ay+ty*w],[ax+tx*(w+sk)-nx*dp,ay+ty*(w+sk)-ny*dp],[ax-tx*(w-sk*.5)-nx*(dp+sk),ay-ty*(w-sk*.5)-ny*(dp+sk)]];}
   // girata: la normale verso la strada diventa +y
   const th=Math.PI/2-Math.atan2(ny,nx),c=Math.cos(th),s=Math.sin(th),rot=([x,y])=>{x=(x-ax)*IKM;y=(y-ay)*IKM;return[c*x-s*y,s*x+c*y];};
-  let Q=P.map(rot);Q=clipRect(Q,-IHALF,-IDEEP,IHALF,0);
+  let Q=P.map(rot);Q=polySimp(clipRect(Q,-IHALF,-IDEEP,IHALF,0),40);
   let x0=1e9,x1=-1e9,y0=1e9;for(const q of Q){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);}
   // locali troppo stretti o poco profondi: si allargano un poco (le persone del gioco sono grandi)
   const sx=Math.max(1,100/Math.max(1,x1-x0)),sy=Math.max(1,120/Math.max(1,-y0));Q=Q.map(([x,y])=>[x*sx,y*sy]);x0*=sx;x1*=sx;y0*=sy;
@@ -6548,6 +6564,14 @@ const MOB={
   lavatesta(g,w,h){mBox(g,0,0,w,h,'#2b2b2e',2);g.fillStyle='#eef0f2';g.beginPath();g.ellipse(w/2,h*.35,w*.32,h*.22,0,0,6.283);g.fill();},
   quadro(g,w,h,o){mBox(g,0,0,w,h,'#7a5a3a',.5);const R=rnd(o.seed||17);g.fillStyle=['#6f8aa8','#8aa86f','#c9a574','#a86f6f'][(R()*4)|0];g.fillRect(1.2,1.2,w-2.4,h-2.4);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(1.2,1.2,w-2.4,(h-2.4)*.4);},
   insegna(g,w,h,o){mBox(g,0,0,w,h,o.col||'#2b2b2e',1);g.fillStyle=o.testo||'#f2b632';g.font='800 '+(Math.min(h*.7,6))+'px Rubik, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(o.l||'',w/2,h/2+.3);},
+  // croce verde della farmacia, accesa
+  croce(g,w,h){const gr=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w*.8);gr.addColorStop(0,'rgba(80,230,120,.45)');gr.addColorStop(1,'rgba(80,230,120,0)');g.fillStyle=gr;g.fillRect(-w*.3,-h*.3,w*1.6,h*1.6);
+    const t=w*.32;g.fillStyle='#1f7a3a';g.fillRect(w/2-t/2-.6,-.6,t+1.2,h+1.2);g.fillRect(-.6,h/2-t/2-.6,w+1.2,t+1.2);g.fillStyle='#4ee07a';g.fillRect(w/2-t/2,0,t,h);g.fillRect(0,h/2-t/2,w,t);
+    g.fillStyle='rgba(255,255,255,.55)';g.fillRect(w/2-t/2+.6,.6,t*.35,h-1.2);},
+  // espositore girevole con le scatole (creme, cerotti, caramelle)
+  espositore(g,w,h,o){mDisc(g,w/2,h/2,w/2,'#e8ecef');const R=rnd(o.seed||21),C=['#f4f6f7','#2f9e57','#d9eef2','#e8473b','#f2b632','#6fa8dc'];
+    for(let a=0;a<6.28;a+=.52){g.fillStyle=C[(R()*C.length)|0];g.save();g.translate(w/2+Math.cos(a)*w*.33,h/2+Math.sin(a)*w*.33);g.rotate(a);g.fillRect(-1.6,-1.2,3.2,2.4);g.restore();}
+    mDisc(g,w/2,h/2,w*.14,'#8f969e');},
   bersaglio(g,w,h){mBox(g,0,0,w,h,'#e8e4da',.5);for(let r=w*.42,i=0;r>.5;r-=w*.1,i++){g.fillStyle=i%2?'#f4f1ea':'#1d1d1f';g.beginPath();g.arc(w/2,h/2,r,0,6.283);g.fill();}},
 };
 // ---------- pavimenti ----------
@@ -6568,8 +6592,8 @@ function paintFloor(g,type,w,h,R,P){g.save();
   else if(type==='linoleum'){for(let i=0;i<(w*h)/30;i++){g.fillStyle=R()<.5?'rgba(255,255,255,.18)':'rgba(0,0,0,.06)';g.fillRect(R()*w,R()*h,1.2,1.2);}g.strokeStyle='rgba(0,0,0,.08)';g.lineWidth=.6;for(let x=0;x<w;x+=36){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();}}
   g.restore();}
 // ---------- generatore ----------
-function genInterior(p,old){const seed=Math.abs(((p.x|0)*73856093)^((p.y|0)*19349663))%100000+1,R=rnd(seed),pk=a=>a[(R()*a.length)|0],K=genKind(p),pl=genPlan(p,R);
-  const I={name:old.name||p.n,kind:K,gen:1,w:pl.w,h:pl.h,poly:pl.Q,polyF:pl.Q.flat(),floors:[],walls:[],solids:[],chairs:[],npcs:[],svc:[],stairs:[],items:[],rooms:[],lights:[],talk:old.talk,party:old.party,sign:old.sign};
+function genInterior1(p,old,salt){const seed=Math.abs(((p.x|0)*73856093)^((p.y|0)*19349663))%100000+1+salt*7919,R=rnd(seed),pk=a=>a[(R()*a.length)|0],K=genKind(p),pl=genPlan(p,R);
+  const I={name:old.name||p.n,kind:K,gen:1,w:pl.w,h:pl.h,poly:pl.Q,polyF:pl.Q.flat(),floors:[],walls:[],solids:[],chairs:[],npcs:[],svc:[],stairs:[],items:[],rooms:[],lights:[],talk:old.talk,party:old.party,sign:K==='farmacia'?null:old.sign};
   I.door={x:pl.doorX,w:IDOOR};I.spawn=[pl.doorX,I.h-20];
   const legni=['#6b4a33','#8a6a48','#4a3020','#7a5236','#5a3d2a','#9a7552'],legno=pk(legni),pareti=['#ece4d2','#e8dcc6','#efe9dc','#e2d6c0','#e9e0cf'];I.pareti=pareti[(R()*pareti.length)|0];
   // finestre: lati che danno sulla strada (provato 3 m fuori dal lato), più la vetrina accanto alla porta
@@ -6577,22 +6601,21 @@ function genInterior(p,old){const seed=Math.abs(((p.x|0)*73856093)^((p.y|0)*1934
     let nx=(b[1]-a[1])/L,ny=-(a[0]-b[0])/L;if(pip(I.polyF,mx+nx*4,my+ny*4)){nx=-nx;ny=-ny;}const door=Math.abs(my-I.h)<1&&Math.abs(ny-1)<.05;
     const [wx,wy]=pl.toWorld(mx+nx*50,my+ny*50);if(door||onRoadAt(wx,wy))I.win.push({a,b,nx,ny,L,door});}
   // ---- zone: davanti (il locale) e, se è profondo, il retro con una o due stanze ----
-  let ymin=1e9;for(const q of Q)ymin=Math.min(ymin,q[1]);const scan=(y)=>{let xs=[];for(let i=0;i<n;i++){const a=Q[i],b=Q[(i+1)%n];if((a[1]<=y)!==(b[1]<=y)){xs.push(a[0]+(y-a[1])/(b[1]-a[1])*(b[0]-a[0]));}}xs.sort((u,v)=>u-v);
-    let best=null;for(let k=0;k+1<xs.length;k+=2)if(!best||(xs[k]<=pl.doorX&&xs[k+1]>=pl.doorX)||xs[k+1]-xs[k]>best[1]-best[0])best=[xs[k],xs[k+1]];return best;};
-  const rect=(ya,yb)=>{let l=-1e9,r=1e9;for(let y=ya;y<=yb;y+=3){const s=scan(y);if(!s)return null;l=Math.max(l,s[0]);r=Math.min(r,s[1]);}const m=IWALL+3;return r-l>2*m+20?{x0:l+m,x1:r-m,y0:ya,y1:yb}:null;};
+  let ymin=1e9;for(const q of Q)ymin=Math.min(ymin,q[1]);const M=genMask(I);
+  const rect=(ya,yb,nx)=>maxRectM(M,ya,yb,nx);
   const depth=I.h-ymin,PL=PIANTE[p.n];let wy=null;
-  if(!PL&&depth>=175&&K!=='ufficio'||depth>=230){wy=Math.round(ymin+clamp(depth*.3,58,95));const fr=rect(wy+4,I.h-IWALL-2)||rect(wy+8,I.h-12);
-    if(fr&&rect(ymin+IWALL+6,wy-4)){const gapX=clamp(R()<.5?fr.x0+16:fr.x1-16,fr.x0+12,fr.x1-12);I.walls.push([0,wy-3,gapX-10,6],[gapX+10,wy-3,I.w-gapX-10,6]);
-      const br=rect(ymin+IWALL+8,wy-5);const backs={bar:['Magazzino','Bagno'],ristorante:['Cucina','Bagno'],funebre:['Ufficio','Bagno'],armeria:['Retro','Bagno']}[K]||['Magazzino','Bagno'];
+  if(!PL&&depth>=175&&K!=='ufficio'||depth>=230){wy=Math.round(ymin+clamp(depth*.3,58,95));const fr=rect(wy+IWALL+3,I.h,pl.doorX);
+    if(fr&&rect(ymin,wy-IWALL)){const gapX=clamp(R()<.5?fr.x0+16:fr.x1-16,fr.x0+12,fr.x1-12);I.walls.push([0,wy-3,gapX-13,6],[gapX+13,wy-3,I.w-gapX-13,6]);
+      const br=rect(ymin,wy-IWALL);const backs={bar:['Magazzino','Bagno'],ristorante:['Cucina','Bagno'],funebre:['Ufficio','Bagno'],armeria:['Retro','Bagno']}[K]||['Magazzino','Bagno'];
       if(br&&br.x1-br.x0>110){const vx=Math.round((gapX<(br.x0+br.x1)/2?br.x1-38:br.x0+38));const vxW=gapX<(br.x0+br.x1)/2?vx:vx;I.walls.push([vxW-3,ymin-4,6,wy-ymin-20]);
         const big=gapX<(br.x0+br.x1)/2?{x0:br.x0,x1:vxW-6,y0:br.y0,y1:br.y1}:{x0:vxW+6,x1:br.x1,y0:br.y0,y1:br.y1},small=gapX<(br.x0+br.x1)/2?{x0:vxW+6,x1:br.x1,y0:br.y0,y1:br.y1}:{x0:br.x0,x1:vxW-6,y0:br.y0,y1:br.y1};
         I.rooms.push({n:backs[0],r:big},{n:backs[1],r:small});}else if(br)I.rooms.push({n:backs[0],r:br});}else wy=null;}
-  const F=rect((wy||ymin)+IWALL+5,I.h-IWALL-3)||rect((wy||ymin)+14,I.h-16)||{x0:IWALL+4,x1:I.w-IWALL-4,y0:(wy||ymin)+12,y1:I.h-12};I.front=F;
+  const F=rect(wy?wy+IWALL+3:ymin,I.h,pl.doorX)||rect(wy?wy+IWALL+3:ymin,I.h)||{x0:IWALL+4,x1:I.w-IWALL-4,y0:(wy||ymin)+12,y1:I.h-12};I.front=F;
   // ---- arredo ----
   const items=I.items,dx=pl.doorX,corr=(x,y,w,h)=>x<dx+IDOOR/2+10&&x+w>dx-IDOOR/2-10&&y+h>I.h-46;
   const hit=(x,y,w,h)=>items.some(o=>!o.nob&&x<o.x+o.w+3&&x+w+3>o.x&&y<o.y+o.h+3&&y+h+3>o.y);
-  const inPoly=(x,y,w,h)=>[[x,y],[x+w,y],[x,y+h],[x+w,y+h]].every(([u,v])=>pip(I.polyF,u,v));
-  const add=(k,x,y,w,h,o)=>{o=o||{};if(!o.force&&(corr(x,y,w,h)||(!o.nob&&hit(x,y,w,h))||!inPoly(x,y,w,h)))return null;const it=Object.assign({k,x,y,w,h,seed:(R()*1e4)|0,legno},o);items.push(it);
+  const inPoly=(x,y,w,h)=>genInside(I,x,y,w,h);
+  const add=(k,x,y,w,h,o)=>{o=o||{};if(!inPoly(x,y,w,h)||!o.force&&(corr(x,y,w,h)||(!o.nob&&hit(x,y,w,h))))return null;const it=Object.assign({k,x,y,w,h,seed:(R()*1e4)|0,legno},o);items.push(it);
     if(!o.nob)I.solids.push({r:[x,y,w,h],k:'gen'});return it;};
   const staff=(x,y,a,o)=>{const nn=Object.assign({x,y,a,look:BARTENDER()},o||{});I.npcs.push(nn);return nn;};
   const seat=(x,y,a,act)=>{if(R()<.3)I.npcs.push({x,y,a,look:BARTENDER(),seated:true,act:act||'beve',ph:R()*6});};
@@ -6609,7 +6632,7 @@ function genInterior(p,old){const seed=Math.abs(((p.x|0)*73856093)^((p.y|0)*1934
     staff(left?F.x0+16:F.x1-16,F.y0+bl*.45,left?0:Math.PI,{act:'asciuga',ph:R()*6});svcAt(left?kx+22:kx-10,F.y0+bl*.45,0);
     for(let y=F.y0+16;y<F.y0+bl-8;y+=15)add('sgabello',left?kx+15:kx-9,y-3,6,6,{nob:true});
     add('frigoGelati',left?kx-6:kx-6,F.y0+bl+4,24,13);
-    const tx0=left?kx+36:F.x0,tx1=left?F.x1:kx-26;tables(tx0,F.y0,tx1,F.y1-10,{tondo:R()<.6,posti:2});
+    const tx0=left?kx+36:0,tx1=left?I.w:kx-26;tables(tx0,wy?wy+IWALL+3:ymin,tx1,I.h-10,{tondo:R()<.6,posti:2});
     if(R()<.5)add('slot',left?F.x1-14:F.x0+2,F.y1-60,12,16);else add('balilla',(tx0+tx1)/2-16,F.y1-62,32,18);
     svcAt(left?kx+22:kx-10,F.y0+bl-4,1);I.lights.push([kx+6,F.y0+bl*.3,34],[kx+6,F.y0+bl*.7,34]);}
   else if(K==='ristorante'){floor=R()<.5?'cotto':'graniglia';const q=R()<.5;tables(F.x0,F.y0,F.x1,F.y1-12,{app:true,quadri:q,posti:R()<.5?4:2,sp:36,s:20,tovaglia:q?'#f4f1ea':pk(['#f4f1ea','#efe0c8'])});
@@ -6645,7 +6668,9 @@ function genInterior(p,old){const seed=Math.abs(((p.x|0)*73856093)^((p.y|0)*1934
     else if(K==='scarpe'){for(let y=cY0+6;y<cY1;y+=28)add('tavoloScarpe',(cX0+cX1)/2-20,y,40,14);add('pouf',cX0+2,cY1-12,10,10);add('pouf',cX1-12,cY1-12,10,10);add('specchio',left?F.x1-4:F.x0-2,F.y0+30,6,22,{force:true});}
     else if(K==='market'){for(let x=cX0+6;x<cX1-10;x+=30)add('gondola',x,cY0,12,Math.max(30,cY1-cY0-10),{merce:'alimentari'});add('frigo',F.x0+14,F.y0-2,F.x1-F.x0-28,10,{force:true});}
     else if(K==='forno'||K==='farmacia'||K==='tabacchi'){const vw=Math.min(fw-30,110);add('vetrinaBanco',(F.x0+F.x1)/2-vw/2,F.y0+24,vw,14,{merce:K==='forno'?'pane':'',force:true});staff((F.x0+F.x1)/2,F.y0+15,Math.PI/2);
-      if(K==='tabacchi')add('scaffale',F.x1-12,F.y1-80,10,40,{merce:'riviste'});if(K==='farmacia')add('insegna',(F.x0+F.x1)/2-6,F.y0+4,12,8,{l:'+',col:'#2f9e57',testo:'#fff',nob:true});}
+      if(K==='tabacchi')add('scaffale',F.x1-12,F.y1-80,10,40,{merce:'riviste'});if(K==='farmacia'){// la croce verde accesa sopra il banco, l'espositore in mezzo, la bilancia vicino alla porta
+        add('croce',(F.x0+F.x1)/2-7,F.y0+1,14,14,{nob:true});const ex=dx<(F.x0+F.x1)/2?F.x1-34:F.x0+16;add('espositore',ex,F.y1-82,18,18)||add('espositore',ex,F.y0+48,18,18)||add('espositore',(F.x0+F.x1)/2-9,F.y0+48,18,18);
+        I.lights.push([(F.x0+F.x1)/2,F.y0+8,30]);}}
     else if(K==='fioraio'){for(let x=cX0;x<cX1;x+=18)add('vasoFiori',x,cY0+10,14,14);add('tavolino',(F.x0+F.x1)/2-16,cY0+40,32,16,{fiori:true});}
     else if(K==='ferramenta'){for(let x=cX0+6;x<cX1-10;x+=30)add('scaffale',x,cY0,12,Math.max(30,cY1-cY0-10),{merce:'metallo',legno:'#8f969e'});}
     else if(K==='negozio'){for(let y=cY0+8;y<cY1;y+=30)add('tavolino',(cX0+cX1)/2-16,y,32,16,{col:'#d9d2c3'});}
@@ -6664,16 +6689,53 @@ function genInterior(p,old){const seed=Math.abs(((p.x|0)*73856093)^((p.y|0)*1934
       staff(r.x0+20,r.y0+20,-Math.PI/2);}
     else if(rm.n==='Ufficio'||rm.n==='Archivio'){add('scrivania',r.x0+6,r.y0+6,32,14,{pc:true});add('schedario',r.x1-12,r.y0+2,10,Math.min(40,rh-6),{force:true});}
     else{add('scatole',r.x0+2,r.y0+2,Math.min(rw-4,40),Math.min(rh-4,24),{force:true});add('scaffale',r.x1-12,r.y0+2,10,Math.max(16,rh-8),{merce:'scatole',force:true});}}
+  // i mobili che non possono mancare: se la disposizione non li ha messi, si cerca un posto libero nella stanza
+  {const SZ={stender:[18,18],gondola:[12,30,{merce:'alimentari'}],scaffale:[10,30,{merce:'scatole'}],cassa:[32,12],tavoloScarpe:[40,14],vasoFiori:[14,14],espositore:[18,18],poltrona:[16,16],specchio:[6,20],scrivania:[30,14],tavolo:[20,20]};
+    for(const k of GEN_REQ[K]||[]){if(items.some(o=>o.k===k)||!SZ[k])continue;const [w,h,o]=SZ[k];let ok=null;
+      for(const f of[1,.7])for(let y=ymin;y<I.h-h*f&&!ok;y+=5)for(let x=0;x<I.w-w*f&&!ok;x+=5)ok=add(k,x,y,w*f,h*f,o);
+      if(ok&&k==='cassa'&&!I.npcs.some(n=>!n.seated))staff(ok.x+w/2,ok.y-8,-Math.PI/2);}}
   // gli altri servizi del locale (BEVI, lavoretti...) accanto al primo, se il tipo di locale li prevede
   if(K!=='ufficio'&&K!=='funebre'){const s0=I.svc[0]||{x:(F.x0+F.x1)/2,y:F.y1-30};(old.svc||[]).forEach((s,i)=>{if(!usedS.has(i))I.svc.push(Object.assign({},s,{x:s0.x,y:s0.y+22*(I.svc.length)}));});}
   I.floor=floor;I.legno=legno;
   // le persone in mezzo ai mobili si spostano dove c'è posto
   for(const q of I.npcs)if(!q.seated&&!q.route){if(!intFreeOn(I,q.x,q.y,6)){for(let d=4;d<60;d+=4){let ok=0;for(let a=0;a<6.28&&!ok;a+=.5){const x=q.x+Math.cos(a)*d,y=q.y+Math.sin(a)*d;if(intFreeOn(I,x,y,6)){q.x=x;q.y=y;ok=1;}}if(ok)break;}}}
   // i servizi (ORDINA, COMPRA...) devono stare dove si arriva a piedi dalla porta: se no, sul punto raggiungibile più vicino
-  {const g=4,nx=Math.ceil(I.w/g),ny=Math.ceil(I.h/g)+3,seen=new Uint8Array(nx*ny),q=[];const S=INT;INT=I;const sp=intSafeSpot(I.spawn[0],I.spawn[1]),c0=((sp.y/g)|0)*nx+((sp.x/g)|0);q.push(c0);seen[c0]=1;
-    for(let h=0;h<q.length;h++){const c=q[h],i=c%nx,j=(c/nx)|0;for(const [di,dj] of[[1,0],[-1,0],[0,1],[0,-1]]){const a=i+di,b=j+dj,k=b*nx+a;if(a<0||b<0||a>=nx||b>=ny||seen[k])continue;if(b*g+g/2<=I.h&&intFree(a*g+g/2,b*g+g/2,7)){seen[k]=1;q.push(k);}}}
-    INT=S;for(const s of I.svc){let bd=1e9,bx=s.x,by=s.y;for(const c of q){const x=(c%nx)*g+g/2,y=((c/nx)|0)*g+g/2,d=(x-s.x)**2+(y-s.y)**2;if(d<bd){bd=d;bx=x;by=y;}}if(bd>16*16){s.x=bx;s.y=by;}}}
+  {const {g,nx,q}=genReach(I);for(const s of I.svc){let bd=1e9,bx=s.x,by=s.y;for(const c of q){const x=(c%nx)*g+g/2,y=((c/nx)|0)*g+g/2,d=(x-s.x)**2+(y-s.y)**2;if(d<bd){bd=d;bx=x;by=y;}}if(bd>16*16){s.x=bx;s.y=by;}}}
+  // 0.29: luce su tutta la forma della stanza (anche negli angoli storti): dove non arriva una lampada, una luce diffusa più tenue
+  for(let y=6;y<I.h;y+=12)for(let x=6;x<I.w;x+=12)if(pip(I.polyF,x,y)&&polyDist(I.polyF,x,y)>=IWALL+3&&!genLit(I,x,y))I.lights.push([x,y,40,1]);
   return I;}
+// prova più disposizioni (seme diverso) finché il controllo non trova niente da ridire; se nessuna è perfetta, la migliore
+function genInterior(p,old){let best=null;for(let s=0;s<8;s++){const I=genInterior1(p,old,s);I.probs=genCheck(I);if(!I.probs.length)return I;if(!best||I.probs.length<best.probs.length)best=I;}return best;}
+// ---------- controllo automatico di un interno (lo usano il generatore, tools/interni-tutti.mjs e lo smoke test) ----------
+// mobili che non possono mancare, per tipo di locale
+const GEN_REQ={bar:['bancone','bottiglie'],farmacia:['vetrinaBanco','scaffale','croce','espositore'],forno:['vetrinaBanco'],tabacchi:['vetrinaBanco','scaffale'],ristorante:['tavolo','cassa'],
+  ufficio:['sportello','scrivania'],funebre:['scrivania','poltrona'],armeria:['vetrinaBanco','rastrelliera'],abiti:['scaffale','cassa','stender'],scarpe:['scaffale','cassa','tavoloScarpe'],
+  market:['gondola','cassa'],ferramenta:['scaffale','cassa'],fioraio:['vasoFiori','cassa'],parrucchiere:['poltrona','specchio','cassa'],negozio:['scaffale','cassa']};
+const GEN_BANCO=new Set(['bancone','vetrinaBanco','cassa','sportello']);
+// da dove si arriva a piedi partendo dalla porta (celle da 4 unità); out = si torna fuori dalla porta
+function genReach(I){const S=INT;INT=I;const g=4,nx=Math.ceil(I.w/g),ny=Math.ceil(I.h/g)+3,seen=new Uint8Array(nx*ny),q=[];let out=false;
+  try{const sp=intSafeSpot(I.spawn[0],I.spawn[1]),c0=((sp.y/g)|0)*nx+((sp.x/g)|0);q.push(c0);seen[c0]=1;
+    for(let h=0;h<q.length;h++){const c=q[h],i=c%nx,j=(c/nx)|0;if(j*g+g/2>I.h-IWALL-4&&Math.abs(i*g+g/2-I.door.x)<I.door.w/2)out=true;
+      for(const [di,dj] of[[1,0],[-1,0],[0,1],[0,-1]]){const a=i+di,b=j+dj,k=b*nx+a;if(a<0||b<0||a>=nx||b>=ny||seen[k])continue;if(b*g+g/2<=I.h&&intFree(a*g+g/2,b*g+g/2,7)){seen[k]=1;q.push(k);}}}}
+  finally{INT=S;}
+  const near=(x,y,d)=>q.some(c=>((c%nx)*g+g/2-x)**2+(((c/nx)|0)*g+g/2-y)**2<=d*d);return{g,nx,q,out,near};}
+// un punto è illuminato se sta sotto una lampada o nella luce di una finestra
+function genLit(I,x,y){for(const L of I.lights)if((x-L[0])**2+(y-L[1])**2<(L[2]*.95)**2)return true;
+  for(const w of I.win){const mx=(w.a[0]+w.b[0])/2,my=(w.a[1]+w.b[1])/2;if(segD2(x,y,w.a[0],w.a[1],w.b[0],w.b[1])<40*40&&(x-mx)*w.nx+(y-my)*w.ny<=0)return true;}return false;}
+function genCheck(I){const P=[],it=I.items||[],has=k=>it.some(o=>o.k===k);if(!I.polyF)return['senza contorno'];
+  for(const k of GEN_REQ[I.kind]||[])if(!has(k))P.push('manca '+k);
+  for(const o of it)if(!genInside(I,o.x,o.y,o.w,o.h)){P.push('mobile fuori forma ('+o.k+')');break;}
+  const Rh=genReach(I);if(!Rh.out)P.push('uscita irraggiungibile');
+  {const S=INT;INT=I;let b=0;for(let y=I.h-30;y<I.h-4;y+=3)if(!intFree(I.door.x,y,7))b++;INT=S;if(b)P.push('mobili davanti alla porta');}
+  const staff=I.npcs.filter(n=>!n.seated);if(GEN_REQ[I.kind]&&!staff.length)P.push('senza personale');
+  for(const n of I.npcs)if(!pip(I.polyF,n.x,n.y)||polyDist(I.polyF,n.x,n.y)<4){P.push('persona fuori forma');break;}
+  for(const n of staff)if(!n.route&&!genLit(I,n.x,n.y)){P.push('personale al buio');break;}
+  for(const n of staff)if(!n.route&&!Rh.near(n.x,n.y,42)){P.push('personale irraggiungibile');break;}
+  for(const s of I.svc)if(!Rh.near(s.x,s.y,8)){P.push('servizio irraggiungibile');break;}
+  const bc=it.filter(o=>GEN_BANCO.has(o.k));if(bc.length&&I.kind!=='funebre')for(const s of I.svc){const d=Math.min(...bc.map(o=>Math.hypot(Math.max(o.x-s.x,0,s.x-o.x-o.w),Math.max(o.y-s.y,0,s.y-o.y-o.h))));if(d>46){P.push('servizio lontano dal banco ('+s.label+')');break;}}
+  for(const L of I.lights)if(!pip(I.polyF,L[0],L[1])){P.push('luce fuori forma');break;}
+  let dark=0;for(let y=6;y<I.h;y+=12)for(let x=6;x<I.w;x+=12)if(pip(I.polyF,x,y)&&polyDist(I.polyF,x,y)>=IWALL+3&&!genLit(I,x,y))dark++;if(dark)P.push('zone buie ('+dark+')');
+  return P;}
 // commesso o cameriere che gira (il commesso si ferma davanti agli scaffali)
 function walkerG(route,act){return{x:route[0][0],y:route[0][1],a:0,look:BARTENDER(),route,ri:1,walk:0,wait:0,path:[],act:act||''};}
 function intFreeOn(I,x,y,r){const s=INT;INT=I;const ok=intFree(x,y,r);INT=s;return ok;}
@@ -6699,7 +6761,7 @@ function paintInterior(I){const W=I.w+2*IPAD,H=I.h+2*IPAD,c=mkCv(Math.ceil(W*ISC
   const draw=o=>{const f=MOB[o.k];if(o.k==='sedia'){mChair(g,o.x+o.w/2,o.y+o.h/2,o.a||0,o.col||'#6b4a33');return;}if(!f)return;g.save();g.translate(o.x,o.y);f(g,o.w,o.h,o);g.restore();};
   for(const o of I.items)if(o.k==='tappeto')draw(o);for(const o of I.items)if(o.k!=='tappeto')draw(o);
   // aloni delle lampade
-  g.globalCompositeOperation='lighter';for(const [x,y,r] of I.lights){const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,I.calm?'rgba(255,190,110,.2)':'rgba(255,225,160,.16)');gr.addColorStop(1,'rgba(255,225,160,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r);}
+  g.globalCompositeOperation='lighter';for(const [x,y,r,amb] of I.lights){const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,amb?'rgba(255,230,180,.07)':I.calm?'rgba(255,190,110,.2)':'rgba(255,225,160,.16)');gr.addColorStop(1,'rgba(255,225,160,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r);}
   g.globalCompositeOperation='source-over';
   // ombra dei muri sul pavimento (luce da in alto a sinistra)
   g.lineJoin='round';g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=IWALL*2+8;g.save();g.translate(2.5,3.5);g.stroke(P);g.restore();g.restore();
@@ -6716,7 +6778,7 @@ function paintInterior(I){const W=I.w+2*IPAD,H=I.h+2*IPAD,c=mkCv(Math.ceil(W*ISC
   g.font='700 6px Rubik, sans-serif';g.textAlign='center';g.textBaseline='middle';for(const rm of I.rooms){g.fillStyle='rgba(0,0,0,.28)';g.fillText(rm.n,(rm.r.x0+rm.r.x1)/2,rm.r.y1-6);}
   I.img=c;}
 // ---------- agganci ----------
-{const m0=makeShopInterior;makeShopInterior=function(p){const old=m0(p),k=shopKind(p);if(GEN_SKIP.has(k)||p.custom==='polizia'||p.custom==='hangar'||old.kind==='hangar'||old.gen)return old;
+{const m0=makeShopInterior;makeShopInterior=function(p){const old=m0(p),k=shopKind(p);if(GEN_SKIP.has(k)||p.custom==='polizia'||p.custom==='hangar'||/^(ospedale|ospedale2|ps)$/.test(p.custom||'')||old.kind==='hangar'||old.gen)return old;
   try{const PL=PIANTE[p.n],I=PL?plannedInterior(p,old,PL):genInterior(p,old);paintInterior(I);return I;}catch(e){console.warn('interno generato',p.n,e);return old;}};}
 // collisioni: dentro il contorno (meno il muro), muri interni e mobili come prima; la porta resta aperta
 {const f0=intFree;intFree=function(x,y,r,forCar){if(!f0(x,y,r,forCar))return false;const I=INT;if(!I||!I.polyF)return true;
