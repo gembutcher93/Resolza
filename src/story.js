@@ -216,12 +216,16 @@ function storyDrawScreen(){
 
 /* ---------- audio sintetizzato ---------- */
 let AC=null,master=null,muted=false;
-function audioInit(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.55;master.connect(AC.destination);}catch(e){AC=null;}}
+// tre volumi separati (0.26): musica, effetti, voci e dialoghi. Ognuno con la sua barra e il suo interruttore (Impostazioni → Audio), salvati in furo_audio
+const LS_AUD='furo_audio',AUD=Object.assign({m:.7,s:.8,v:.8,mOn:true,sOn:true,vOn:true},lsGet(LS_AUD,{})),BUS={m:null,s:null,v:null};
+function audApply(){lsSet(LS_AUD,AUD);if(!AC||!BUS.m)return;for(const k of['m','s','v'])BUS[k].gain.setTargetAtTime(AUD[k+'On']?AUD[k]:0,AC.currentTime,.05);}
+function audioInit(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.55;master.connect(AC.destination);
+  for(const k of['m','s','v']){BUS[k]=AC.createGain();BUS[k].connect(master);}audApply();}catch(e){AC=null;}}
 function tone(f,d,type,vol,slide){if(!AC||muted)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);
-  if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(vol||.3,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.02);}
+  if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(vol||.3,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(BUS.s||master);o.start(t);o.stop(t+d+.02);}
 function noise(d,vol,freq){if(!AC||muted)return;const t=AC.currentTime,b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
   const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=freq||1200;const g=AC.createGain();g.gain.setValueAtTime(vol||.3,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
-  s.connect(f);f.connect(g);g.connect(master);s.start(t);}
+  s.connect(f);f.connect(g);g.connect(BUS.s||master);s.start(t);}
 function sfx(k){switch(k){
   case'drum':tone(70,.6,'sine',.9,38);noise(.25,.25,300);break;
   case'big':tone(55,1.4,'sine',1,30);noise(.6,.4,200);tone(110,1.2,'sawtooth',.12,55);break;
@@ -231,16 +235,13 @@ function sfx(k){switch(k){
   case'hurt':tone(220,.15,'square',.12,110);break;case'tick':tone(1400,.03,'square',.03);break;
   case'ring':[0,.18].forEach(dl=>setTimeout(()=>{tone(880,.12,'sine',.18);tone(1320,.12,'sine',.08);},dl*1000));break;
   case'grunt':tone(110,.25,'sawtooth',.18,70);noise(.2,.2,500);break;case'door':noise(.18,.25,700);tone(180,.15,'triangle',.15,140);break;case'pick':tone(660,.1,'triangle',.2,990);break;case'win':[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.4,'triangle',.25),i*130));break;}}
-let drone=null;
-function droneStart(){if(!AC||muted||drone)return;const t=AC.currentTime,g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+3);
-  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=420;lp.connect(g);g.connect(master);
-  const os=[55,82.4,110.1].map((f,i)=>{const o=AC.createOscillator();o.type=i===2?'triangle':'sawtooth';o.frequency.value=f;o.connect(lp);o.start();return o;});drone={g,os};}
-function droneStop(){if(!drone)return;const t=AC.currentTime;drone.g.gain.cancelScheduledValues(t);drone.g.gain.setValueAtTime(drone.g.gain.value,t);drone.g.gain.linearRampToValueAtTime(0,t+1.5);
-  const d=drone;drone=null;setTimeout(()=>d.os.forEach(o=>o.stop()),1700);}
+// il vecchio drone del menu (una nota fissa che ronzava) non c'è più: al suo posto il tema sardo leggero di audio.js
+function droneStart(){if(AC&&!muted)menuTheme(true);}
+function droneStop(){if(AC)menuTheme(false);}
 
 /* ---------- menu e creazione personaggio ---------- */
 function showMenu(){const m=$('menu');m.classList.add('show');menuOn=true;droneStart();$('btnContinue').style.display=loadSave()?'block':'none';$('skip').style.display='none';}
-function hideMenu(){$('menu').classList.remove('show');menuOn=false;menuBgStop();}
+function hideMenu(){$('menu').classList.remove('show');menuOn=false;menuBgStop();droneStop();}
 $('btnNew').addEventListener('click',()=>{sfx('tick');hideMenu();endIntro(false);openCreator();});
 $('btnContinue').addEventListener('click',()=>{sfx('tick');const s=loadSave();if(!s)return;player.look={...DEFAULT_LOOK,...s.look};player.name=s.name||'Amsicora';player.weapon=s.weapon||0;player.money=s.money||0;player.inv=s.inv||(s.m1>=2?{leppa:1}:{});
   hideMenu();endIntro(false);beginGame(s.m1||0,s.pos);});

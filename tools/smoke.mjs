@@ -19,7 +19,7 @@ const BASE = 'http://127.0.0.1:' + srv.address().port + '/';
 const b = await chromium.launch();
 const errs = [];
 // intro e menu su un telefono a densità 2 (come il gioco vero): fotogrammi di tutte le scene, poi tutta l'intro di fila
-{ const pi = await b.newPage({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }); pi.on('pageerror', e => errs.push('intro: ' + e.message));
+if (process.argv[2] !== '026') { const pi = await b.newPage({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }); pi.on('pageerror', e => errs.push('intro: ' + e.message));
   await pi.goto(BASE); await pi.waitForTimeout(2000); await pi.screenshot({ path: join(OUT, '00-avvio-tocca.png') });
   await pi.evaluate(() => { try { localStorage.clear(); } catch (e) {} document.getElementById('boot').click(); }); await pi.waitForTimeout(300);
   for (const [n, t] of [['1-notte', 6], ['2-navi', 15.5], ['3-richiamo', 24], ['4-battaglia', 33.4], ['4b-mischia', 38], ['5-caduta', 45.6], ['5b-amsicora', 48.5], ['6-secoli', 54], ['6b-oggi', 58.4], ['7-tanit', 64.5], ['7b-stemma', 68.4]]) {
@@ -38,6 +38,12 @@ await pg.goto(BASE); await pg.waitForTimeout(2500);
 await pg.evaluate(() => { try { localStorage.clear(); } catch (e) {} document.getElementById('boot')?.click(); });
 await pg.waitForTimeout(300);
 await pg.evaluate(() => { endIntro(false); hideMenu(); player.name = 'Test'; player.inv = {}; beginGame(3); });
+const shot = async (n, z) => { if (z) await pg.evaluate(z => { cam.z = z; userZoom = z / (baseZ * 1.75); }, z); await pg.waitForTimeout(900); await pg.screenshot({ path: join(OUT, n + '.png') }); };
+const wait = ms => pg.waitForTimeout(ms);
+const flush = () => pg.evaluate(() => { let n = 0; while (dlgOpen && n++ < 50) nextLine(); });
+const tp = (x, y) => pg.evaluate(([x, y]) => { const v = player.inCar; if (v) { v.x = x; v.y = y; v.vx = v.vy = 0; } player.x = x; player.y = y; cam.x = x; cam.y = y; }, [x, y]);
+const act = () => pg.evaluate(() => { const l = ACT && ACT.label; if (ACT) ACT.fn(); return l || 'nessuno'; });
+if (process.argv[2] === '026') { await prova026(); console.log(errs.length ? 'ERRORI:'+String.fromCharCode(10) + errs.join(String.fromCharCode(10)) : 'Nessun errore JS'); await b.close(); srv.close(); process.exit(0); }
 await pg.waitForTimeout(2500); await pg.screenshot({ path: join(OUT, '01-avvio.png') });
 for (const [k, how] of [['pizzeria', 'custom'], ['tabacchi', 'custom'], ['farmac', 'n'], ['cantaro', 'custom'], ['nazionale', 'custom'], ['centrale', 'custom'], ['fioraio', 'custom'], ['cardinale', 'custom'], ['armeria', 'custom'], ['caffè torino', 'n']]) {
   const r = await pg.evaluate(([k, how]) => { if (INT) exitInterior();
@@ -114,7 +120,6 @@ for (const [n, x, y, z] of [['ponte', 30273, 25371, 2], ['piazza-intera', 30325,
 }
 console.log('FPS (2 s a piazza Garibaldi):', await pg.evaluate(() => new Promise(r => { player.x = 303400; player.y = 252750; let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 2000) requestAnimationFrame(f); else r(Math.round(n / 2)); }; requestAnimationFrame(f); })));
 // versione di prova: fine della missione 1 (saltata con goStep), un codice scansionato, la griglia, il bus, una secondaria, la notte dei manifesti
-const shot = async (n, z) => { if (z) await pg.evaluate(z => { cam.z = z; userZoom = z / (baseZ * 1.75); }, z); await pg.waitForTimeout(900); await pg.screenshot({ path: join(OUT, n + '.png') }); };
 await pg.evaluate(() => { if (INT) exitInterior(); const p = freeSpotNear(STUDIO.x + 40, STUDIO.y + 40); player.x = p.x; player.y = p.y; goStep(6); });
 await pg.waitForTimeout(3600); await pg.screenshot({ path: join(OUT, 'demo-fine.png') });
 console.log('fine della prova:', await pg.evaluate(() => { const ok = getComputedStyle($('demoend')).display === 'flex' && /FINE DELLA PROVA/.test($('detext').textContent) && /0 \/ 20/.test($('detext').textContent);
@@ -139,8 +144,6 @@ await pg.waitForTimeout(2500); await shot('demo-notte', 1.4);
 console.log('manifesti:', await pg.evaluate(() => new Promise(r => { for (const g of GUARDS) g.x = g.y = 0; for (const p of POSTERS) { player.x = p.x; player.y = p.y; postPoster(p); }
   setTimeout(() => r((sqFatte.manifesti ? 'ok completata' : 'FAIL') + ', premio ' + (codTrovati.includes(19) ? 'ok codice 20' : 'FAIL codice')), 2600); })));
 // 0.21: ospedale (ascensore fino al 3° piano), Rai alla sbarra, "Sas copuletas", elicottero, minigioco di Supio, pronto soccorso e commissariato
-const wait = ms => pg.waitForTimeout(ms);
-const flush = () => pg.evaluate(() => { let n = 0; while (dlgOpen && n++ < 50) nextLine(); });
 await pg.evaluate(() => { if (INT) exitInterior(); SIDE = null; QST = null; const d = RAI; player.x = d.x - 30; player.y = d.y + 24; cam.x = SB.x; cam.y = SB.y + 20; });
 await wait(600); await shot('osp-sbarra-rai', 3.2);
 console.log('Rai:', await pg.evaluate(() => { demoTick(0.016); const lab = ACT && ACT.label; RAI.talkN = 2; ACT && ACT.fn(); const por = dlgEl.classList.contains('por'); return (lab === 'PARLA' ? 'ok pulsante' : 'FAIL pulsante ' + lab) + ', ' + (dlgOpen ? 'ok parla' : 'FAIL') + ', ' + (por ? 'ok ritratto' : 'FAIL ritratto'); }));
@@ -196,8 +199,6 @@ console.log('terreno:', await pg.evaluate(() => new Promise(r => { if (INT) exit
 console.log('alberi:', await pg.evaluate(() => TREE_SP.map(sp => { const s = treeSprite(sp, 0, 3), d = s.c.getContext('2d').getImageData(s.S / 2 - 8, s.S / 2 - 8, 16, 16).data; let a = 0; for (let i = 3; i < d.length; i += 4) a += d[i]; return sp + (a > 0 ? '' : ' FAIL'); }).join(' · ')));
 await shot('terreno-macchia', 1.2);
 // 0.23: Oschiri, Vicky in piazza e le tre missioni delle panadas (giocate a salti)
-const tp = (x, y) => pg.evaluate(([x, y]) => { const v = player.inCar; if (v) { v.x = x; v.y = y; v.vx = v.vy = 0; } player.x = x; player.y = y; cam.x = x; cam.y = y; }, [x, y]);
-const act = () => pg.evaluate(() => { const l = ACT && ACT.label; if (ACT) ACT.fn(); return l || 'nessuno'; });
 const oq = () => pg.evaluate(() => QST ? QST.id + ' st' + QST.st + (QST.k !== undefined ? ' k' + QST.k : '') : 'nessuna');
 await pg.evaluate(() => { if (INT) exitInterior(); player.inCar = null; M1.step = 6; for (const id of ['furgone', 'consegnas', 'magasinu', 'vicky_visto']) delete sqFatte[id]; QST = null; SIDE = null; player.hp = 100; });
 { const v = await pg.evaluate(() => { const s = oSpot('vicky'); return [s.x, s.y]; }); await tp(v[0], v[1] + 25); await wait(400);
@@ -334,5 +335,29 @@ await pg.evaluate(() => { bv.cx = 30780 * PXM; bv.cy = 25560 * PXM; bv.s = bW / 
       player.inCar = null; player.x = PANDA.x + 30; player.y = PANDA.y + 30; cam.x = PANDA.x; cam.y = PANDA.y; return PANDA.livery ? 'ok livrea FURO, neon ' + (PANDA.neon ? 'sì' : 'no') : 'FAIL'; }));
     await shot('panda-livrea-furo', 3.2);
   } }
+await prova026();
 console.log(errs.length ? 'ERRORI:\n' + errs.join('\n') : 'Nessun errore JS');
 await b.close(); srv.close();
+
+
+// ===== 0.26: audio, radio, Luciennn all'Hangar, aerei, strade, portici, Testarossa =====
+async function prova026() {
+  await pg.evaluate(() => { if (INT) exitInterior(); while (dlgOpen) nextLine(); player.inCar = null; document.body.classList.remove('incar'); QST = null; SIDE = null; wanted = 0; player.hp = 100; });
+  console.log('audio:', await pg.evaluate(() => { audioInit(); const r = [];
+    r.push(BUS.m && BUS.s && BUS.v ? 'ok tre canali' : 'FAIL canali');
+    $('v_m').value = 30; $('v_m').dispatchEvent(new Event('input')); $('a_s').click(); const sv = lsGet(LS_AUD, {});
+    r.push(Math.abs(sv.m - .3) < .01 && sv.sOn === false && sv.vOn === true ? 'ok volumi separati salvati (musica 30, effetti spenti, voci accese)' : 'FAIL ' + JSON.stringify(sv));
+    $('a_s').click(); AUD.m = .7; audApply(); audUI();
+    showMenu(); musTick(); r.push(SEQ.st === 'menu' ? 'ok tema del menu' : 'FAIL menu ' + SEQ.st); hideMenu(); const fv = venueList().find(v => v.st === 'locale'); player.x = fv.x + 2000; player.y = fv.y + 2000; let far = 1; for (const v of venueList()) if (Math.hypot(v.x - player.x, v.y - player.y) < v.r) far = 0; musTick(); player.x = fv.x + 80; player.y = fv.y; musTick(); r.push(SEQ.st === 'locale' && MIX.lp < 2000 ? 'ok vicino a un bar musica ovattata' : 'FAIL vicino al bar ' + SEQ.st); player.x = fv.x + 2000; player.y = fv.y + 2000; musTick();
+    r.push(SEQ.st === null ? 'ok a piedi lontano dai locali niente musica' + (far ? '' : ' (?)') : 'FAIL in città ' + SEQ.st);
+    const bad = []; for (const k in STY) try { for (let b = 0; b < 20; b++) for (let st = 0; st < 16; st++) STY[k].step(BUS.m, AC.currentTime + 5, st, b, .1); } catch (e) { bad.push(k + ': ' + e.message); }
+    r.push(bad.length ? 'FAIL stili ' + bad.join('; ') : 'ok ' + Object.keys(STY).length + ' stili musicali generati senza errori'); BUS.m.gain.value = 0; setTimeout(audApply, 9000);
+    return r.join(', '); }));
+  await pg.evaluate(() => { $('settings').style.display = 'flex'; }); await wait(300); await pg.screenshot({ path: join(OUT, 'impostazioni-audio.png') }); await pg.evaluate(() => { $('settings').style.display = 'none'; });
+  console.log('radio:', await pg.evaluate(() => new Promise(async r => { const sl = ms => new Promise(q => setTimeout(q, ms)); const c = makeCar(player.x + 40, player.y, 0, null); cars.push(c); player.x = c.x; player.y = c.y; toggleCar();
+    RADIO.on = true; RADIO.st = 'nuraghe'; musTick(); const a = SEQ.st; radioNext(); musTick(); const b2 = SEQ.st, nm = $('stereo').textContent; radioOff(); musTick(); const off = SEQ.st; radioOff();
+    const locked = !stazioni().some(s => s.id === 'hangar'); await sl(300);
+    r((player.inCar ? 'ok in macchina' : 'FAIL a piedi') + ', ' + (a === 'nuraghe' && b2 === 'bassa' ? 'ok cambia stazione (' + a + ' → ' + b2 + ')' : 'FAIL ' + a + ' → ' + b2) + ', nome: ' + nm + ', ' + (off === null ? 'ok si spegne' : 'FAIL resta ' + off) + ', ' + (locked ? 'ok Radio Hangar bloccata' : 'FAIL Radio Hangar già aperta') + ', salvata ' + JSON.stringify(lsGet(LS_RADIO, {}))); })));
+  await pg.evaluate(() => { RADIO.talkT = 0; }); await wait(900); await pg.screenshot({ path: join(OUT, 'radio.png') });
+  await pg.evaluate(() => { toggleCar(); });
+}

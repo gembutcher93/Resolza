@@ -34,16 +34,12 @@ placePOI({n:"L'Isola fiorita di Pietro Amati",c:2,t:'florist',custom:'fioraio',x
 
 /* ---------- La Centrale: ragazzi davanti all'ingresso e musica ---------- */
 const CROWDS=[{x:CENTRALE.door.x,y:CENTRALE.door.y,a:CENTRALE.door.a,on:false}];
-let beatT=0,beatK=0;
 function localsUpdate(dt){piazzaUpdate(dt);cantUpdate();
   for(const s of CROWDS){const d=Math.hypot(player.x-s.x,player.y-s.y);if(d>1400)s.on=false;
     if(!s.on&&!INT&&d<900){s.on=true;const fx=-Math.sin(s.a),fy=Math.cos(s.a),ox=Math.cos(s.a),oy=Math.sin(s.a);// fx,fy lungo la facciata; ox,oy verso la strada
       for(const [g,n] of [[-38,4],[34,3],[64,2]])for(let k=0;k<n;k++){const an=k/n*6.283+g,r=9+(k%2)*3,cx=s.x+fx*g+ox*14,cy=s.y+fy*g+oy*14,p=makePed(cx+Math.cos(an)*r,cy+Math.sin(an)*r);if(solidAt(p.x,p.y))continue;
         p.state='hang';p.e=-1;p.ha=Math.atan2(cy-p.y,cx-p.x);p.a=p.ha;p.temper=Math.random()<.3?'rissoso':'normale';peds.push(p);}}}
-  // musica: più forte vicino all'ingresso, ancora di più dentro
-  const inC=INT&&INT.kind==='centrale',d=Math.hypot(player.x-CENTRALE.door.x,player.y-CENTRALE.door.y),v=inC?.5:(INT?0:clamp(1-d/450,0,1)*.35);
-  if(v>0.01){beatT-=dt;if(beatT<=0){beatT+=0.25;const k=beatK++%8;if(k%2===0)tone(58,.18,'sine',v*1.6,40);if(k%2===1)noise(.05,v*.35,7000);
-    if(k===2||k===6)noise(.12,v*.5,1800);if(k%4===0)tone([196,233,262,175][(beatK>>3)%4],.22,'square',v*.12);}}else beatT=0;}
+}// la musica dei locali (ovattata da fuori, piena da dentro) sta in audio.js
 
 /* ---------- piazza Garibaldi com'è davvero (schizzo e foto di Gem) ---------- */
 const PARK_SLOTS=[];let parkT=0;

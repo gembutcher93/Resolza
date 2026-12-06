@@ -399,7 +399,7 @@ const MEL=[0,2,4,2,0,4,5,4,2,4,7,5,4,2,0,-1,0,2,4,4,5,7,5,4],IAL=[[.3,.42],[.22,
 const DR=[];{let t=.6;while(t<10){DR.push([t,.35]);t+=2.4;}t=10.3;while(t<18){DR.push([t,.45]);t+=1.5;}t=18.3;let iv=1.25;while(t<28){DR.push([t,.55+(t-18)*.03]);t+=iv;iv=Math.max(.4,iv*.9);}
   t=28;while(t<41.5){if(t<33||t>35)DR.push([t,.85]);t+=t<33?.4:.3;}DR.push([61,.6],[63.5,.7]);}
 function iaStart(){if(!AC||muted)return;try{const A=AC,t=A.currentTime;if(!IA.nb){IA.nb=A.createBuffer(1,A.sampleRate*2,A.sampleRate);const a=IA.nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;}
-  const bus=A.createGain(),lp=A.createBiquadFilter();lp.type='lowpass';lp.frequency.value=16000;bus.connect(lp);lp.connect(master);IA.bus=bus;IA.lp=lp;IA.nodes=[];
+  const bus=A.createGain(),lp=A.createBiquadFilter();lp.type='lowpass';lp.frequency.value=16000;bus.connect(lp);lp.connect(BUS.m||master);IA.bus=bus;IA.lp=lp;IA.nodes=[];
   // vento: rumore filtrato che respira
   const ns=A.createBufferSource();ns.buffer=IA.nb;ns.loop=true;const bp=A.createBiquadFilter();bp.type='bandpass';bp.frequency.value=420;bp.Q.value=.8;const wg=A.createGain();wg.gain.value=0;ns.connect(bp);bp.connect(wg);wg.connect(bus);
   const lfo=A.createOscillator(),lg=A.createGain();lfo.frequency.value=.17;lg.gain.value=230;lfo.connect(lg);lg.connect(bp.frequency);
@@ -421,7 +421,7 @@ function iaImpact(big){if(!IA.bus)return;iaDrum(big?1:.6);iaNoise(big?.8:.35,big
   for(let i=0;i<(big?4:2);i++){const o=A.createOscillator(),g=A.createGain(),s=t+i*.03;o.type='square';o.frequency.value=1400+Math.random()*1600;g.gain.setValueAtTime(.04,s);g.gain.exponentialRampToValueAtTime(.001,s+.18);o.connect(g);g.connect(IA.bus);o.start(s);o.stop(s+.2);}}
 // accordo pieno quando compare lo stemma: va dritto al master e sfuma sotto il menu
 function iaChord(){if(!AC||muted)return;const A=AC,t=A.currentTime,g=A.createGain(),lp=A.createBiquadFilter();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+2.2);g.gain.setTargetAtTime(0,t+5,2.5);
-  lp.type='lowpass';lp.frequency.value=1800;lp.connect(g);g.connect(master);for(const f of[55,110,164.8,220,277.2,329.6,440,554.4]){const o=A.createOscillator();o.type=f<200?'sawtooth':'triangle';o.frequency.value=f;o.detune.value=(Math.random()-.5)*8;o.connect(lp);o.start(t);o.stop(t+16);}}
+  lp.type='lowpass';lp.frequency.value=1800;lp.connect(g);g.connect(BUS.m||master);for(const f of[55,110,164.8,220,277.2,329.6,440,554.4]){const o=A.createOscillator();o.type=f<200?'sawtooth':'triangle';o.frequency.value=f;o.detune.value=(Math.random()-.5)*8;o.connect(lp);o.start(t);o.stop(t+16);}}
 function iaStop(){if(!IA.bus)return;const b=IA.bus,n=IA.nodes;b.gain.setTargetAtTime(0,AC.currentTime,.25);IA.bus=null;setTimeout(()=>{for(const o of n)try{o.stop();}catch(e){}b.disconnect();},1500);}
 
 /* ---------- regia ---------- */
