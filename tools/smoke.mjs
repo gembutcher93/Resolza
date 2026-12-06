@@ -285,6 +285,11 @@ console.log('  ', await pg.evaluate(() => new Promise(async r => { const sl = ms
   r((no ? 'ok senza chiavi non parte (' + l0 + ')' : 'FAIL parte senza chiavi') + ', ' + (inLab && l1 === 'STUDIO' ? 'ok laboratorio' : 'FAIL laboratorio ' + l1) + ', ' + (l2 === 'PRENDI' && k ? 'ok chiavi prese' : 'FAIL chiavi ' + l2) + ', ' +
     (up ? 'ok scale fino al tetto' : 'FAIL scale') + ', ' + (on ? 'ok ' + l3 : 'FAIL non sale ' + l3) + ', ' + (l4 === 'DECOLLA' && alt > .5 ? 'ok decollo quota ' + alt.toFixed(2) : 'FAIL decollo ' + l4 + ' ' + alt.toFixed(2)) + ', volato ' + dx + ' m, ' +
     (l5 === 'ATTERRA' && INT === ROOF && HELI.where === 'tetto' ? 'ok atterrato sulla H' : 'FAIL atterraggio ' + l5 + ' ' + HELI.where)); })));
+// 0.25: vita notturna. Soldi per strada, bere al bar, fumo e allucinazioni, Hangar, il 46 e Pattada
+await pg.evaluate(() => { if (INT) exitInterior(); while (dlgOpen) nextLine(); player.inCar = null; document.body.classList.remove('incar'); QST = null; SIDE = null; wanted = 0; player.hp = 100; const p = freeSpotNear(30420 * 10, 25060 * 10); player.x = p.x; player.y = p.y; cam.x = p.x; cam.y = p.y; });
+console.log('soldi per strada:', await pg.evaluate(() => new Promise(async r => { const sl = ms => new Promise(q => setTimeout(q, ms)); const p = makePed(player.x + 15, player.y); peds.push(p); p.temper = 'pauroso'; p.hp = 1; player.a = 0; player.weapon = 0; player.atkCd = 0;
+  const m0 = player.money || 0; attack(); const ko = p.state, n = DROPS.length, d = DROPS[n - 1]; if (d) { player.x = d.x; player.y = d.y; } await sl(400);
+  r((ko === 'ko' ? 'ok passante KO' : 'FAIL ' + ko) + ', ' + (n ? 'ok soldi per terra' : 'FAIL niente soldi') + ', ' + (player.money > m0 ? 'ok raccolti +' + (player.money - m0) + ' €' : 'FAIL non raccolti')); })));
 // 0.23: codici dal vero (i codici in chiaro stanno solo in build/qr/codici.txt, fuori da GitHub: senza quel file le due prove si saltano)
 { const fs = await import('node:fs'), f = join(ROOT, 'build', 'qr', 'codici.txt');
   const cods = fs.existsSync(f) ? [...fs.readFileSync(f, 'utf8').matchAll(/^\d+\s+([A-Z0-9]{4}-[A-Z0-9]{4})/gm)].map(m => m[1]) : [];

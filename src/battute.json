@@ -27,6 +27,12 @@
    "Tranquillo, il pronto soccorso è a cento metri. Per la macchina invece non c'è niente da fare.",
    "Questa la metto a verbale: 'Il soggetto ha baciato il cordolo con passione.'"
   ],
+  "sbronza": [
+   "Guarda chi si rivede! Ti hanno portato su in barella cantando 'No potho reposare'. Stonato, tra l'altro.",
+   "Allora, campione? Ieri sera mirto a fiumi, stamattina flebo. Bilancio in pareggio.",
+   "Ti ho visto arrivare in ambulanza. Ho alzato la sbarra al volo: per gli ubriachi faccio il servizio completo.",
+   "Prossima volta bevi acqua. O almeno bevi con Rai, che ti riporta a casa."
+  ],
   "prontosoccorso": [
    "Eccolo! Uscito dal pronto soccorso con le sue gambe. Quasi un miracolo.",
    "Allora? Ti hanno messo i punti o ti hanno solo fatto la predica?",
@@ -618,6 +624,100 @@
     "vicky",
     "Il foglio però tienilo tu. Ne parliamo con Gem... a voce bassa."
    ]
+  ]
+ },
+ "notte": {
+  "_nota": "0.25: vita notturna. Gente per strada, spacciatori (inventati), Hangar. 'il 46' = la strada della Finanza (SS128bis) col Bar 46.",
+  "aiuto": [
+   "Aiuto! Chiamate i carabinieri!",
+   "Oh! Ma sei matto?! Qualcuno chiami il 112!",
+   "Lascialo stare! Aiuto!",
+   "Vergogna! Ora chiamo i vigili!"
+  ],
+  "chiamati": "Qualcuno ha chiamato i carabinieri",
+  "provoca": [
+   "Che guardi, tu?",
+   "Ehi, mi hai spinto? Mi hai spinto!",
+   "Ma tu sei di Ozieri? Non mi pare.",
+   "Vieni qua, vieni, che ti spiego io come si cammina.",
+   "Sei sbronzo come una cuba. Levati di mezzo."
+  ],
+  "spinta": [
+   "Spostati!",
+   "Occhio a dove vai!",
+   "Ohi! Piano!"
+  ],
+  "vede_sbronzo": [
+   "Questo ha bevuto tutto il mirto del Logudoro.",
+   "Mi', come cammina storto... sembra la strada del 46.",
+   "Ajò, a casa, che è tardi.",
+   "Guarda che la strada non si muove: sei tu."
+  ],
+  "vede_fumo": [
+   "Tutto a posto? Hai gli occhi di un coniglio.",
+   "Questo sta guardando una pecora che non c'è.",
+   "Ehi, che ridi da solo?",
+   "Quello lì è in un altro mondo. Beato lui."
+  ],
+  "vede_tutti": [
+   "Ubriaco E fumato? Ma come fai a stare in piedi?",
+   "Mirto e fumo: la colazione dei campioni. No.",
+   "Questo stasera dorme sulla panchina, ve lo dico io.",
+   "Sbronzo e fatto. A Othieri non si era mai visto. Ah no, sì."
+  ],
+  "calmi": [
+   "Tranquillo, fratello.",
+   "Bella serata, eh?",
+   "Pace, amico, pace."
+  ],
+  "spaccio_saluto": [
+   "Ehi. Cerchi qualcosa? Dieci euro e non mi hai mai visto.",
+   "Psst. Roba buona, dieci euro. Non qui in mezzo: qui non c'è nessuno, appunto.",
+   "Tu non sei della Finanza, vero? Dieci euro.",
+   "Arrivi dal 46? Allora sai come funziona. Dieci euro."
+  ],
+  "spaccio_vendi": [
+   "Tieni. E non dire a nessuno dove l'hai preso.",
+   "Fatto. Ora sparisci, che io non esisto.",
+   "Ecco qua. Occhio alle pecore, poi."
+  ],
+  "spaccio_soldi": [
+   "Senza soldi? E allora cosa vuoi, l'autografo?",
+   "Dieci euro, fratello. Non faccio credito, nemmeno ai santi."
+  ],
+  "spaccio_sbirri": [
+   "Sbirri! Io non ti conosco!",
+   "Via, via, ci hanno visti!"
+  ],
+  "fumo_inizio": "Il mondo diventa morbido. Molto morbido.",
+  "fumo_fine": "Le pecore sono tornate al loro posto. Più o meno.",
+  "bar_livelli": [
+   "Lucido",
+   "Allegro",
+   "Brillo",
+   "Sbronzo",
+   "Ubriaco fradicio"
+  ],
+  "svenuto": "Il pavimento si avvicina. Buonanotte.",
+  "alt_guida": [
+   "Alt! Carabinieri! Patente e libretto... e fiato, prego.",
+   "Si fermi! Lei sta guidando a zig zag sulla strada del 46!"
+  ],
+  "hangar_fila": [
+   "Stasera all'Hangar suona uno bravo, dicono.",
+   "Fila lunga, ma ne vale la pena.",
+   "Hai visto chi c'è dentro? Mezza Ozieri e l'altra mezza sta arrivando.",
+   "Dopo l'Hangar si va a mangiare qualcosa sul 46. Tradizione."
+  ],
+  "hangar_entra": "Le luci, i bassi nello stomaco, la gente che balla: l'Hangar è pieno.",
+  "ballo_offre": [
+   "Ehi, balli da paura! Questo te lo offro io.",
+   "Mi', che movimenti! Barista, uno per lui!",
+   "Sei il re della pista stasera. Tieni, alla tua!"
+  ],
+  "ballo_male": [
+   "Ehm... hai tempo per migliorare.",
+   "Coraggio, nessuno ti ha visto. Quasi nessuno."
   ]
  }
 }

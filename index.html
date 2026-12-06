@@ -386,6 +386,12 @@ const BATTUTE={
    "Tranquillo, il pronto soccorso è a cento metri. Per la macchina invece non c'è niente da fare.",
    "Questa la metto a verbale: 'Il soggetto ha baciato il cordolo con passione.'"
   ],
+  "sbronza": [
+   "Guarda chi si rivede! Ti hanno portato su in barella cantando 'No potho reposare'. Stonato, tra l'altro.",
+   "Allora, campione? Ieri sera mirto a fiumi, stamattina flebo. Bilancio in pareggio.",
+   "Ti ho visto arrivare in ambulanza. Ho alzato la sbarra al volo: per gli ubriachi faccio il servizio completo.",
+   "Prossima volta bevi acqua. O almeno bevi con Rai, che ti riporta a casa."
+  ],
   "prontosoccorso": [
    "Eccolo! Uscito dal pronto soccorso con le sue gambe. Quasi un miracolo.",
    "Allora? Ti hanno messo i punti o ti hanno solo fatto la predica?",
@@ -977,6 +983,100 @@ const BATTUTE={
     "vicky",
     "Il foglio però tienilo tu. Ne parliamo con Gem... a voce bassa."
    ]
+  ]
+ },
+ "notte": {
+  "_nota": "0.25: vita notturna. Gente per strada, spacciatori (inventati), Hangar. 'il 46' = la strada della Finanza (SS128bis) col Bar 46.",
+  "aiuto": [
+   "Aiuto! Chiamate i carabinieri!",
+   "Oh! Ma sei matto?! Qualcuno chiami il 112!",
+   "Lascialo stare! Aiuto!",
+   "Vergogna! Ora chiamo i vigili!"
+  ],
+  "chiamati": "Qualcuno ha chiamato i carabinieri",
+  "provoca": [
+   "Che guardi, tu?",
+   "Ehi, mi hai spinto? Mi hai spinto!",
+   "Ma tu sei di Ozieri? Non mi pare.",
+   "Vieni qua, vieni, che ti spiego io come si cammina.",
+   "Sei sbronzo come una cuba. Levati di mezzo."
+  ],
+  "spinta": [
+   "Spostati!",
+   "Occhio a dove vai!",
+   "Ohi! Piano!"
+  ],
+  "vede_sbronzo": [
+   "Questo ha bevuto tutto il mirto del Logudoro.",
+   "Mi', come cammina storto... sembra la strada del 46.",
+   "Ajò, a casa, che è tardi.",
+   "Guarda che la strada non si muove: sei tu."
+  ],
+  "vede_fumo": [
+   "Tutto a posto? Hai gli occhi di un coniglio.",
+   "Questo sta guardando una pecora che non c'è.",
+   "Ehi, che ridi da solo?",
+   "Quello lì è in un altro mondo. Beato lui."
+  ],
+  "vede_tutti": [
+   "Ubriaco E fumato? Ma come fai a stare in piedi?",
+   "Mirto e fumo: la colazione dei campioni. No.",
+   "Questo stasera dorme sulla panchina, ve lo dico io.",
+   "Sbronzo e fatto. A Othieri non si era mai visto. Ah no, sì."
+  ],
+  "calmi": [
+   "Tranquillo, fratello.",
+   "Bella serata, eh?",
+   "Pace, amico, pace."
+  ],
+  "spaccio_saluto": [
+   "Ehi. Cerchi qualcosa? Dieci euro e non mi hai mai visto.",
+   "Psst. Roba buona, dieci euro. Non qui in mezzo: qui non c'è nessuno, appunto.",
+   "Tu non sei della Finanza, vero? Dieci euro.",
+   "Arrivi dal 46? Allora sai come funziona. Dieci euro."
+  ],
+  "spaccio_vendi": [
+   "Tieni. E non dire a nessuno dove l'hai preso.",
+   "Fatto. Ora sparisci, che io non esisto.",
+   "Ecco qua. Occhio alle pecore, poi."
+  ],
+  "spaccio_soldi": [
+   "Senza soldi? E allora cosa vuoi, l'autografo?",
+   "Dieci euro, fratello. Non faccio credito, nemmeno ai santi."
+  ],
+  "spaccio_sbirri": [
+   "Sbirri! Io non ti conosco!",
+   "Via, via, ci hanno visti!"
+  ],
+  "fumo_inizio": "Il mondo diventa morbido. Molto morbido.",
+  "fumo_fine": "Le pecore sono tornate al loro posto. Più o meno.",
+  "bar_livelli": [
+   "Lucido",
+   "Allegro",
+   "Brillo",
+   "Sbronzo",
+   "Ubriaco fradicio"
+  ],
+  "svenuto": "Il pavimento si avvicina. Buonanotte.",
+  "alt_guida": [
+   "Alt! Carabinieri! Patente e libretto... e fiato, prego.",
+   "Si fermi! Lei sta guidando a zig zag sulla strada del 46!"
+  ],
+  "hangar_fila": [
+   "Stasera all'Hangar suona uno bravo, dicono.",
+   "Fila lunga, ma ne vale la pena.",
+   "Hai visto chi c'è dentro? Mezza Ozieri e l'altra mezza sta arrivando.",
+   "Dopo l'Hangar si va a mangiare qualcosa sul 46. Tradizione."
+  ],
+  "hangar_entra": "Le luci, i bassi nello stomaco, la gente che balla: l'Hangar è pieno.",
+  "ballo_offre": [
+   "Ehi, balli da paura! Questo te lo offro io.",
+   "Mi', che movimenti! Barista, uno per lui!",
+   "Sei il re della pista stasera. Tieni, alla tua!"
+  ],
+  "ballo_male": [
+   "Ehm... hai tempo per migliorare.",
+   "Coraggio, nessuno ti ha visto. Quasi nessuno."
   ]
  }
 };
@@ -4835,6 +4935,49 @@ DECOR.push({x:PB.x,y:PB.y+300,r:520,lo(){ctx.save();ctx.strokeStyle='rgba(60,60,
   for(const s of CARBLK.slice(-4)){ctx.beginPath();ctx.moveTo(s.x1,s.y1);ctx.lineTo(s.x2,s.y2);ctx.stroke();}ctx.setLineDash([]);ctx.restore();},
   hi(){drawBarArm(PB);const m=M(30506.5,25788.2);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(m.x-3,m.y-2,8,8);ctx.fillStyle='#2c5aa0';ctx.fillRect(m.x-4,m.y-4,8,8);
     ctx.fillStyle='#fff';ctx.font='800 5px Rubik, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('P',m.x,m.y);ctx.fillStyle='#f2b632';ctx.font='700 3px Rubik, sans-serif';ctx.fillText(P_PARK+' €',m.x,m.y+5.5);}});
+
+/* ===== notte.js ===== */
+/* =====================================================================
+   FURO 0.25 – vita notturna, in cinque blocchi (uno per parte, ognuno con i suoi agganci):
+   4. soldi per strada (rissa → KO → soldi per terra); 5. bere in tutti i bar (4 livelli di sbronza,
+   stesso effetto di "Origas longas"); 6. il fumo dagli spacciatori (inventati, in vicoli lontani da
+   locali veri, scuole, chiese e ospedale) con le allucinazioni; 7. l'Hangar (discoteca vera nella zona
+   artigianale di Pontezzi: solo in positivo); 8. il 46 e Pattada sulla mappa grande.
+   Battute in src/battute.json → BATTUTE.notte. Prezzi: birra e mirto 3 €, filu 'e ferru 4 €, fumo 10 €.
+   ===================================================================== */
+const BN=BT.notte,P_FUMO=10;
+const NT={alc:0,fumo:0,fumoMax:150,fun:0,provT:5,talkT:6,altT:0,patT:20,hallT:2,hk:0,seen:0,faint:0};
+Object.assign(SPEAKERS,{spaccio:{n:'Tipo col cappuccio',c:'#9aa0a6'},gente:{n:'Gente',c:'#d8d2c4'}});
+const alcLvl=()=>NT.alc<.15?0:NT.alc<.4?1:NT.alc<.65?2:NT.alc<.9?3:4;
+// intensità del fumo: sale in 5 s, cala negli ultimi 20
+const fumoI=()=>NT.fumo>0?Math.max(0,Math.min(1,NT.fumo/20,(NT.fumoMax-NT.fumo)/6+.2)):0;
+const nowS=()=>performance.now()/1000;
+// fumetti della gente per strada
+const PBUB=[];
+function pedSay(p,t,d){if(!p)return;const b=PBUB.find(b=>b.p===p);if(b){b.t=t;b.d=d||3.5;return;}PBUB.push({p,t,d:d||3.5});}
+function nearPed(r,f){let best=null,bd=r;for(const p of peds){if(p.state==='dead'||p.state==='ko'||p.imb)continue;if(f&&!f(p))continue;const d=Math.hypot(p.x-player.x,p.y-player.y);if(d<bd){bd=d;best=p;}}return best;}
+const bubble=(x,y,t)=>{ctx.font='700 7px Rubik, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const w=ctx.measureText(t).width+8;ctx.fillStyle='rgba(250,247,240,.95)';rrc(x-w/2,y-6,w,12,4);ctx.fillStyle='#1b1b1e';ctx.fillText(t,x,y+.5);};
+
+/* ==[4]== soldi per strada: chi va KO lascia qualche euro; qualcuno grida, qualcuno chiama i carabinieri ========== */
+const DROPS=[];
+{const h0=hitPed;hitPed=function(p,W_){const was=p.state,l=alcLvl();
+  if(l>=1&&p.temper==='pauroso'&&Math.random()<.15*l)p.temper='normale';// da sbronzo la gente ti risponde e la rissa parte prima
+  h0(p,W_);
+  if(fumoI()>.3&&p.state==='fight'){p.state='walk';pedSay(p,pick(BN.calmi),2.5);}// col fumo nessuno ha voglia di litigare
+  if(!INT&&(p.state==='ko'||p.state==='dead')&&was!=='ko'&&was!=='dead'&&!p.cash){p.cash=1;
+    if(!p.imb)DROPS.push({x:p.x+(Math.random()-.5)*12,y:p.y+(Math.random()-.5)*12,v:5+((Math.random()*21)|0),t:90});gridaAiuto(p);}};}
+function gridaAiuto(v){const w=nearPed(320,p=>p!==v&&p.state!=='fight');if(w){pedSay(w,pick(BN.aiuto),3);scare(w,v.x,v.y);w.t=4;}
+  if(!policeNear()&&Math.random()<.45)setTimeout(()=>{if(!started||INT||wanted>0)return;crime(1);banner(BN.chiamati,'Arrivano: sparisci',2000);sfx('drum');},4000);}
+// da sbronzo picchi un po' più forte, col fumo più piano
+{const a0=attack;attack=function(){const w=WEAPONS[player.weapon],d0=w.dmg;w.dmg=d0*(1+.18*alcLvl())*(1-.45*fumoI());try{a0();}finally{w.dmg=d0;}};}
+{const t0=ospTick;ospTick=function(dt){t0(dt);
+  for(let i=PBUB.length-1;i>=0;i--){const b=PBUB[i];b.d-=dt;if(b.d<=0||!peds.includes(b.p))PBUB.splice(i,1);}
+  for(let i=DROPS.length-1;i>=0;i--){const d=DROPS[i];d.t-=dt;if(d.t<=0){DROPS.splice(i,1);continue;}
+    if(!INT&&Math.hypot(player.x-d.x,player.y-d.y)<(player.inCar?24:16)){giveMoney(d.v,'Raccolti da terra');sfx('pick');tone(1900,.06,'square',.05);DROPS.splice(i,1);}}};}
+{const d0=ospDraw;ospDraw=function(vis){d0(vis);
+  for(const d of DROPS){if(!vis(d))continue;const b=Math.sin(time*5+d.x)*.6;ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(d.x-4,d.y-1,9,5);ctx.fillStyle='#5fae6a';ctx.fillRect(d.x-5,d.y-3+b,9,5);
+    ctx.fillStyle='#e8f5e0';ctx.font='800 4px Rubik, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('€',d.x-.5,d.y-.5+b);ctx.fillStyle='#f2c230';ctx.beginPath();ctx.arc(d.x+5,d.y+2,1.8,0,6.283);ctx.fill();}};}
+{const d0=ospDrawTop;ospDrawTop=function(){d0();if(!INT)for(const b of PBUB)bubble(b.p.x,b.p.y-20,b.t);};}
 
 /* ===== ritratti.js ===== */
 /* =====================================================================
