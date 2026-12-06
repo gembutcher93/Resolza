@@ -7,7 +7,7 @@
 const PS=4,PBOX=28,OUTL='rgba(30,19,12,.92)',SILVER='#dfe4ea';
 const pCache=new Map();let pBudget=0;
 function lookKey(L){return L._k||(L._k=[L.sex,L.skin,L.skinHex,L.hair,L.hairHex,L.hs,L.style,L.beard,L.glasses,L.septum,L.plugs,L.lip,L.nose,L.rings,L.forehead,L.tattoo,
-  L.top,L.shirt,L.shirtHex,L.print,L.jersey,L.trim,L.bottom,L.pants,L.pantsHex,L.gloves,L.width,L.arm,L.mask,L.badge,L.sides,L.cap,L.capHex,L.scrub,L.bag].join('|'));}
+  L.top,L.shirt,L.shirtHex,L.print,L.jersey,L.trim,L.bottom,L.pants,L.pantsHex,L.gloves,L.width,L.arm,L.mask,L.badge,L.sides,L.cap,L.capHex,L.scrub,L.bag,L.hood].join('|'));}
 function lookChanged(L){delete L._k;}
 // fotogrammi: 0-7 camminata, 8 fermo, 9-12 colpo, 13 sdraiato, 14 seduto
 function pFrame(o){if(o.lying)return 13;if(o.sit)return 14;if(o.atk>0)return 9+Math.min(3,(Math.sin(Math.min(1,o.atk)*Math.PI)*4)|0);
@@ -63,8 +63,6 @@ function paintPerson(g,L,f,band){
   if(top==='cappotto'){g.beginPath();g.ellipse(-1.3,0,dp+2,sh*.92,0,0,6.2832);pFill(g,dark(shirt),-1.3,0,sh,.9);
     g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=.4;g.beginPath();g.moveTo(-dp-2.6,0);g.lineTo(-1,0);g.stroke();}
   else if(skirt){g.beginPath();g.ellipse(-.3,0,dp+.9,sh*.8,0,0,6.2832);pFill(g,pants,-.3,0,sh*.8,1);}
-  // capelli lunghi dietro (sopra le spalle, sotto la testa)
-  if(!L.mask)paintHairBack(g,hs,hair,hx,hr,f<8?stride:0);
   // braccia: parte alta (manica) sotto il busto, avambraccio e mano sopra, così si vedono tatuaggi e guanti
   const FA=[];
   for(const s of[-1,1]){const shx=-.2,shy=s*(sh-1.9);let hx2,hy2;
@@ -92,12 +90,16 @@ function paintPerson(g,L,f,band){
     const ds=L.jersey.split('');ds.forEach((d,i)=>g.fillText(d,(i-(ds.length-1)/2)*2.5,0));g.restore();}
   if(L.print){g.save();g.translate(-dp*.45,0);g.fillStyle=L.print;g.beginPath();g.arc(0,0,1.7,0,6.2832);g.fill();g.fillStyle=shirt;g.beginPath();g.arc(.3,-.6,.45,0,6.2832);g.arc(.3,.6,.45,0,6.2832);g.fill();
     g.fillStyle=L.print;g.fillRect(-2.6,-.35,1.2,.7);g.restore();}
-  if(top==='felpa'){g.beginPath();g.ellipse(-dp-.2,0,2.3,3.7,0,0,6.2832);pFill(g,dark(shirt),-dp-.2,0,3.7,.9,.45);g.beginPath();g.ellipse(-dp+.3,0,1.2,2.6,0,0,6.2832);g.fillStyle='rgba(0,0,0,.35)';g.fill();
+  const hood=L.hood&&top==='felpa';
+  if(top==='felpa'&&!hood){g.beginPath();g.ellipse(-dp-.2,0,2.3,3.7,0,0,6.2832);pFill(g,dark(shirt),-dp-.2,0,3.7,.9,.45);g.beginPath();g.ellipse(-dp+.3,0,1.2,2.6,0,0,6.2832);g.fillStyle='rgba(0,0,0,.35)';g.fill();
     g.strokeStyle=shade(shirt,.5);g.lineWidth=.35;for(const s of[-1,1]){g.beginPath();g.moveTo(dp*.55,s*1.4);g.lineTo(dp+.4,s*1.5);g.stroke();}}
   if(top==='giubbotto'){g.strokeStyle='rgba(220,220,225,.7)';g.lineWidth=.35;g.beginPath();g.moveTo(2,0);g.lineTo(dp+.3,0);g.stroke();
     g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=.6;for(const s of[-1,1]){g.beginPath();g.moveTo(-dp*.4,s*sh*.45);g.lineTo(dp*.2,s*sh*.7);g.stroke();}
     g.beginPath();g.ellipse(hx-.4,0,hr+.9,hr+1.2,0,0,6.2832);pFill(g,dark(shirt),hx,0,hr+1.2,.8,.45);}
   if(top==='cappotto'){g.fillStyle=dark(shirt);for(const s of[-1,1]){g.beginPath();g.moveTo(hx+1,s*1.2);g.lineTo(dp+.4,s*.4);g.lineTo(dp*.3,s*3.6);g.closePath();g.fill();g.strokeStyle=OUTL;g.lineWidth=.4;g.stroke();}}
+  // capelli lunghi sulla schiena: dopo busto e vestiti (scendono sopra spalle, colletto e cappuccio abbassato), prima della testa.
+  // Ondeggiano con il passo, un po' in ritardo. Con il cappuccio alzato restano dentro il cappuccio
+  if(!L.mask&&!hood){const sw=f<8?Math.sin((f/8-.15)*6.2832)*4.6:0,k=sw*.035;g.save();g.transform(1,k,0,1,0,-k*hx);paintHairBack(g,hs,hair,hx,hr,sw);g.restore();}
   // testa
   if(L.mask)return paintMask(g,hx,hr);
   // orecchie: piccoli accenni ai lati (sotto la testa, ne sporge solo la punta)
@@ -108,6 +110,11 @@ function paintPerson(g,L,f,band){
   paintHair(g,hs,hair,hx,hr,skin);
   // corona di capelli ai lati e dietro (pelato in alto)
   if(L.sides){g.strokeStyle=hair;g.lineCap='round';g.lineWidth=1.25;g.beginPath();g.arc(hx-.1,0,hr-.55,1.15,6.2832-1.15);g.stroke();g.strokeStyle=shade(hair,-.25);g.lineWidth=.3;g.beginPath();g.arc(hx-.1,0,hr+.05,1.2,6.2832-1.2);g.stroke();}
+  // cappuccio alzato: copre la nuca e la testa, lascia scoperto il viso; dei capelli lunghi si vede solo una ciocca ai lati del viso
+  if(hood){const hc=shirt;g.beginPath();g.ellipse(hx-.9,0,hr+1.35,hr+1.15,0,0,6.2832);pFill(g,hc,hx-1.4,0,hr+1.4,1.1,.45);
+    g.strokeStyle=shade(hc,-.3);g.lineWidth=.3;g.beginPath();g.moveTo(hx-hr-1.8,0);g.lineTo(hx+.2,0);g.stroke();
+    if(LONG_HS.has(hs)){g.fillStyle=hair;for(const s of[-1,1]){g.beginPath();g.ellipse(hx+hr*.35,s*(hr*.78),1.1,.55,s*.3,0,6.2832);g.fill();}}
+    g.beginPath();g.ellipse(hx+.75,0,hr*.72,hr*.78,0,0,6.2832);g.fillStyle=skin;g.fill();g.strokeStyle=shade(hc,-.45);g.lineWidth=.45;g.beginPath();g.ellipse(hx+.75,0,hr*.78,hr*.84,0,-1.9,1.9);g.stroke();}
   // berretto di lana: calotta che copre dietro e in alto, risvolto sulla fronte, capelli che escono ai lati
   if(L.cap){const cc=L.capHex||'#2a2a30';g.beginPath();g.ellipse(hx-.75,0,hr+.25,hr+.55,0,0,6.2832);pFill(g,cc,hx-1,0,hr+.6,1,.45);
     g.strokeStyle=shade(cc,-.35);g.lineWidth=.25;for(let k=-2;k<=2;k++){g.beginPath();g.moveTo(hx-hr-.3,k*1.1);g.lineTo(hx+.9,k*1.25);g.stroke();}
@@ -144,6 +151,7 @@ function paintPerson(g,L,f,band){
 function hairCap(g,hx,hr,a0,grow){g.beginPath();g.arc(hx-.25,0,hr+(grow||.25),a0,6.2832-a0);g.quadraticCurveTo(hx+hr*.35,0,(hx-.25)+Math.cos(a0)*(hr+(grow||.25)),Math.sin(a0)*(hr+(grow||.25)));g.closePath();}
 function strands(g,hair,x0,x1,yw,n,wave){g.strokeStyle=shade(hair,.22);g.globalAlpha=.55;g.lineWidth=.28;
   for(let i=0;i<n;i++){const y=-yw+2*yw*(i+.5)/n;g.beginPath();g.moveTo(x0,y*.7);if(wave)g.bezierCurveTo((x0*2+x1)/3,y+.8,(x0+x1*2)/3,y-.8,x1,y);else g.lineTo(x1,y);g.stroke();}g.globalAlpha=1;}
+const LONG_HS=new Set(['lunghiLisci','lunghiMossi','coda','chignon','raccolti','afro','dreadlock']);
 function paintHairBack(g,hs,hair,hx,hr,sw){
   if(hs==='lunghiLisci'||hs==='lunghiMossi'){const e=hs==='lunghiMossi',x1=hx-hr-5.6,yw=hr+1.7;g.beginPath();g.moveTo(hx+.6,-hr-.3);
     g.bezierCurveTo(hx-2,-yw-.4,x1+2,-yw+.3,x1+.4,-yw+1.4);if(e){for(let i=0;i<5;i++){const y=-yw+.6+(2*yw-1.2)*(i+1)/5;g.quadraticCurveTo(x1-1.2,y-(2*yw)/10,x1,y);}}else g.quadraticCurveTo(x1-1.2,0,x1+.4,yw-1.4);

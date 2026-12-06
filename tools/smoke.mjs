@@ -19,7 +19,7 @@ const BASE = 'http://127.0.0.1:' + srv.address().port + '/';
 const b = await chromium.launch();
 const errs = [];
 // intro e menu su un telefono a densità 2 (come il gioco vero): fotogrammi di tutte le scene, poi tutta l'intro di fila
-if (!['026', '027'].includes(process.argv[2])) { const pi = await b.newPage({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }); pi.on('pageerror', e => errs.push('intro: ' + e.message));
+if (!['026', '027', '028'].includes(process.argv[2])) { const pi = await b.newPage({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }); pi.on('pageerror', e => errs.push('intro: ' + e.message));
   await pi.goto(BASE); await pi.waitForTimeout(2000); await pi.screenshot({ path: join(OUT, '00-avvio-tocca.png') });
   await pi.evaluate(() => { try { localStorage.clear(); } catch (e) {} document.getElementById('boot').click(); }); await pi.waitForTimeout(300);
   for (const [n, t] of [['1-notte', 6], ['2-navi', 15.5], ['3-richiamo', 24], ['4-battaglia', 33.4], ['4b-mischia', 38], ['5-caduta', 45.6], ['5b-amsicora', 48.5], ['6-secoli', 54], ['6b-oggi', 58.4], ['7-tanit', 64.5], ['7b-stemma', 68.4]]) {
@@ -43,6 +43,7 @@ const wait = ms => pg.waitForTimeout(ms);
 const flush = () => pg.evaluate(() => { let n = 0; while (dlgOpen && n++ < 50) nextLine(); });
 const tp = (x, y) => pg.evaluate(([x, y]) => { const v = player.inCar; if (v) { v.x = x; v.y = y; v.vx = v.vy = 0; } player.x = x; player.y = y; cam.x = x; cam.y = y; }, [x, y]);
 const act = () => pg.evaluate(() => { const l = ACT && ACT.label; if (ACT) ACT.fn(); return l || 'nessuno'; });
+if (process.argv[2] === '028') { await prova028(); console.log(errs.length ? 'ERRORI:'+String.fromCharCode(10) + errs.join(String.fromCharCode(10)) : 'Nessun errore JS'); await b.close(); srv.close(); process.exit(0); }
 if (process.argv[2] === '027') { await prova027(); console.log(errs.length ? 'ERRORI:'+String.fromCharCode(10) + errs.join(String.fromCharCode(10)) : 'Nessun errore JS'); await b.close(); srv.close(); process.exit(0); }
 if (process.argv[2] === '026') { await prova026(); console.log(errs.length ? 'ERRORI:'+String.fromCharCode(10) + errs.join(String.fromCharCode(10)) : 'Nessun errore JS'); await b.close(); srv.close(); process.exit(0); }
 await pg.waitForTimeout(2500); await pg.screenshot({ path: join(OUT, '01-avvio.png') });
@@ -338,6 +339,7 @@ await pg.evaluate(() => { bv.cx = 30780 * PXM; bv.cy = 25560 * PXM; bv.s = bW / 
   } }
 await prova026();
 await prova027();
+await prova028();
 console.log(errs.length ? 'ERRORI:\n' + errs.join('\n') : 'Nessun errore JS');
 await b.close(); srv.close();
 
@@ -567,4 +569,31 @@ async function prova027elicottero() {
     out.push(HELI.where === m0 ? 'ok il moscone del dottore resta dov\'era (' + m0 + ')' : 'FAIL moscone ' + HELI.where);
     Object.assign(HELI2, HELI2.park()); r(out.join(', ')); })));
   await pg.evaluate(() => { removeItem('chiavi_avio'); player.x = (AVIO_KEY.x + HELI2.x) / 2; player.y = (AVIO_KEY.y + HELI2.y) / 2; cam.x = player.x; cam.y = player.y; }); await shot('chilivani-elicottero-chiavi', 0.32);
+}
+
+
+// ===== 0.28: creazione del personaggio, capelli lunghi sopra i vestiti, interni nuovi =====
+async function prova028() {
+  // capelli lunghi sopra i vestiti: capelli rossi, maglia blu; sulla schiena (dietro la testa) deve vincere il rosso
+  console.log('capelli sopra i vestiti:', await pg.evaluate(() => { const bad = [], c = document.createElement('canvas'); c.width = c.height = 120; const g = c.getContext('2d', { willReadFrequently: true });
+    // nella zona dove schiena e capelli si sovrappongono (dietro la testa) contano i pixel rossi: prima erano ~11 (la maglia copriva tutto)
+    let n = 0; for (const hs of ['lunghiLisci', 'lunghiMossi', 'coda', 'chignon', 'dreadlock']) for (const top of ['maglietta', 'canotta', 'felpa', 'giubbotto', 'cappotto']) for (const sex of ['m', 'f']) {
+      const L = { sex, skin: 1, hs, hairHex: '#ff0000', top, shirtHex: '#0000ff', pantsHex: '#00ff00' }; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 120, 120); g.setTransform(4, 0, 0, 4, 60, 60); paintPerson(g, L, 8);
+      let r = 0; for (let y = -5; y <= 5; y += .25) for (let x = -4.1; x <= -2.6; x += .25) { if (Math.hypot(x - .6, y) < 3.9) continue; const d = g.getImageData(Math.round(60 + x * 4), Math.round(60 + y * 4), 1, 1).data; if (d[0] > 150 && d[2] < 90) r++; }
+      n++; if (r < (hs === 'coda' || hs === 'chignon' ? 14 : 60)) bad.push(hs + '/' + top + '/' + sex + ' ' + r); }
+    // cappuccio alzato: niente capelli che escono dietro
+    const L = { sex: 'm', skin: 1, hs: 'dreadlock', hairHex: '#ff0000', top: 'felpa', hood: 1, shirtHex: '#0000ff', pantsHex: '#00ff00' }; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 120, 120); g.setTransform(4, 0, 0, 4, 60, 60); paintPerson(g, L, 8);
+    let red = 0; const D = g.getImageData(0, 0, 50, 120).data; for (let i = 0; i < D.length; i += 4) if (D[i] > 150 && D[i + 2] < 80 && D[i + 3] > 200) red++;
+    return (bad.length ? 'FAIL ' + bad.join(', ') : 'ok ' + n + ' combinazioni (5 tagli lunghi × 5 vestiti × uomo e donna; afro e raccolti stanno sulla testa)') + ', ' + (red < 20 ? 'ok col cappuccio alzato i dread restano dentro' : 'FAIL col cappuccio escono ' + red + ' px'); }));
+  for (const [n, vw, vh] of [['verticale', 412, 915], ['orizzontale', 915, 412]]) {
+    const p = await b.newPage({ viewport: { width: vw, height: vh }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }); p.on('pageerror', e => errs.push('creazione: ' + e.message));
+    await p.goto(BASE); await p.waitForTimeout(1500); await p.evaluate(() => { try { localStorage.setItem(INTRO_KEY, '1'); } catch (e) {} document.getElementById('boot').click(); }); await p.waitForTimeout(500);
+    await p.evaluate(() => { $('btnNew').click(); $('cname').value = 'Pedru Simula'; const L = player.look; L.sex = 'm'; L.style = HAIRSTYLES.indexOf('dreadlock'); delete L.hs; L.top = 'felpa'; L.hood = 1; L.shirt = 4; lookChanged(L); openCreator(true); });
+    await p.waitForTimeout(800); await p.screenshot({ path: join(OUT, 'creazione-' + n + '.png') });
+    console.log('creazione ' + n + ':', await p.evaluate(async () => { const r = e => e.getBoundingClientRect(), sc = $('crscroll'), pv0 = r($('preview')), nm0 = r($('cname')), st0 = r($('cstart'));
+      sc.scrollTop = sc.scrollHeight; await new Promise(q => setTimeout(q, 200)); const pv1 = r($('preview')), nm1 = r($('cname')), st1 = r($('cstart'));
+      const fixed = Math.abs(pv0.top - pv1.top) < 1 && Math.abs(nm0.top - nm1.top) < 1 && Math.abs(st0.top - st1.top) < 1, scrolled = sc.scrollTop > 50, inView = st1.bottom <= innerHeight + 1 && pv1.top >= -1;
+      const icons = $('cstyle').querySelectorAll('canvas').length; return (fixed && scrolled ? 'ok anteprima, nome e Inizia fermi mentre le opzioni scorrono' : 'FAIL fermi ' + fixed + ' scorre ' + scrolled) + ', ' + (inView ? 'ok tutto dentro lo schermo' : 'FAIL fuori schermo') + ', ' + (icons === HAIRSTYLES.length ? 'ok ' + icons + ' tagli con la loro icona' : 'FAIL icone ' + icons); }));
+    await p.evaluate(() => { $('crscroll').scrollTop = 0; $('crot').click(); }); await p.waitForTimeout(700); if (n === 'verticale') await p.screenshot({ path: join(OUT, 'creazione-dread-cappuccio-ruotato.png') });
+    await p.close(); }
 }
