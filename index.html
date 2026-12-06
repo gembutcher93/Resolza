@@ -2960,8 +2960,13 @@ const CENTRALE=placePOI({n:'La Centrale',c:0,t:'bar',custom:'centrale',x:30310,y
 const TOR_D=[30330.8,25269],TOR_A=-0.549;
 fixPOI(/^Torino$/,{n:'Caffè Torino',dx:TOR_D[0]+.6*Math.cos(TOR_A),dy:TOR_D[1]+.6*Math.sin(TOR_A),a:TOR_A});
 const CARDINALE=placePOI({n:'Cardinale caffè',c:0,t:'cafe',custom:'cardinale',x:30357,y:25302,dx:30356.1,dy:25298.7,a:-1.338});
-{const m=POIS.find(p=>p.n==='Manunta'&&/shoes/.test(p.t));if(m){m.n='Manunta Sport Calzature';const d=doorOf(m),t=roadTangent(d.x,d.y);
-  POIS.push({i:9000+POIS.length,c:2,n:'Armeria',t:'weapons',custom:'armeria',x:m.x-t[0]*90,y:m.y-t[1]*90,door:{x:d.x-t[0]*90,y:d.y-t[1]*90,a:d.a}});}}
+// 0.26: Manunta Sport Calzature e l'Armeria stanno sotto i portici di piazza Garibaldi, poco più su del Caffè Torino (verso San Sebastiano),
+// con le porte sul porticato (prima erano finite su via Trento, la via dietro). Facciata del porticato: PORTICO(30280,25177.5,30321,25253) più giù.
+const POR_U=[.477,.879],POR_O=[.879,-.477],POR_A=-0.497;// lungo la facciata (verso sud), normale verso la piazza, verso delle porte
+const porDoor=s=>({x:(30280+POR_U[0]*s-POR_O[0]*1.6)*PXM,y:(25177.5+POR_U[1]*s-POR_O[1]*1.6)*PXM,a:POR_A});// s = metri dall'inizio della facciata
+const porShop=(p,s)=>{const d=porDoor(s);p.door=d;p.x=d.x-POR_O[0]*80;p.y=d.y-POR_O[1]*80;return p;};
+{const m=POIS.find(p=>p.n==='Manunta'&&/shoes/.test(p.t));if(m){m.n='Manunta Sport Calzature';porShop(m,67);
+  POIS.push(porShop({i:9000+POIS.length,c:2,n:'Armeria',t:'weapons',custom:'armeria'},77));}}
 // Oschiri: bar pizzeria Rosso 27, viale Italia 24 (indirizzo da Gem; il civico è stimato lungo la via). Posto amico: lì lavoricchia Vicky.
 const ROSSO27=placePOI({n:'Rosso 27',c:0,t:'bar',x:39047,y:10451,dx:39045,dy:10445.5,a:-1.926});
 placePOI({n:"L'Isola fiorita di Pietro Amati",c:2,t:'florist',custom:'fioraio',x:30283,y:25381,dx:30280.2,dy:25381,a:Math.PI});

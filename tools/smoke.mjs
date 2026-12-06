@@ -414,6 +414,14 @@ async function prova026() {
     const p = makePed(x, y); p.state = 'hang'; p.ha = 0; peds.push(p); player.x = x + 40; player.y = y + 10; cam.x = x; cam.y = y; window.__sc = { x, y }; await sl(600);
     r((p.top && !p.tet ? 'ok il pedone sulla scalinata si disegna sopra (come il giocatore)' : 'FAIL top ' + p.top + ' tet ' + p.tet) + ' · ' + (f.name || 'scalinata') + ' (' + Math.round(x / PXM) + ', ' + Math.round(y / PXM) + ')'); })));
   await shot('pedone-sulle-scale', 3.2);
+  // portici: Manunta Sport Calzature e Armeria con la porta sul porticato, poco più su del Caffè Torino; nessuna attività del porticato sulla via dietro
+  console.log('portici:', await pg.evaluate(() => { while (dlgOpen) nextLine(); const out = [], P = PORTICI[0];
+    for (const n of ['Manunta Sport Calzature', 'Armeria']) { const p = POIS.find(p => p.n === n), d = p && doorOf(p); out.push(d && porticoAt(d.x, d.y) && Math.abs(angDiff(d.a, POR_A)) < .1 ? 'ok ' + n + ' sotto i portici' : 'FAIL ' + n); }
+    const bad = POIS.filter(p => { const d = doorOf(p); if (!d || p.c > 2) return false; const dx = d.x - P.cx, dy = d.y - P.cy, u = dx * P.c + dy * P.s, v = dx * P.ox + dy * P.oy; return Math.abs(u) < P.hl && v < -P.hw && v > -P.hw - 250 && Math.abs(angDiff(d.a, POR_A)) > 2; });
+    out.push(bad.length ? 'FAIL sulla via dietro: ' + bad.map(p => p.n).join(', ') : 'ok nessun negozio del porticato sulla via dietro');
+    const m = POIS.find(p => p.n === 'Manunta Sport Calzature').door; player.inCar = null; document.body.classList.remove('incar'); player.x = m.x + 30; player.y = m.y + 10; cam.x = player.x; cam.y = player.y;
+    return out.join(', '); }));
+  await shot('portici-manunta-armeria', 1.5);
   { const { execFileSync } = await import('node:child_process'); const o = execFileSync(process.execPath, [join(ROOT, 'tools', 'strade.mjs'), '--ozieri'], { encoding: 'utf8' }).split(String.fromCharCode(10));
     const n = +((o.find(l => l.startsWith('Bloccate al centro')) || '').match(/: (\d+)/) || [0, -1])[1], m = +((o.find(l => l.startsWith('Bloccate sulla corsia')) || '').match(/: (\d+)/) || [0, -1])[1];
     console.log('strade di Ozieri:', (n <= 1 && m <= 1 ? 'ok ' : 'FAIL ') + o[0] + ', bloccate ' + n + ' (Panda) e ' + m + ' (traffico)'); }
