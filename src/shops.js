@@ -132,27 +132,6 @@ function placePiazzaGaribaldi(){const M=PXM;
         const sp=(time*2.2+q[4])%1;ctx.strokeStyle='rgba(230,245,255,'+(.6*(1-sp)*h)+')';ctx.lineWidth=1;ctx.beginPath();ctx.arc(q[2],q[3],2+sp*6,0,6.283);ctx.stroke();
         ctx.beginPath();ctx.arc(q[0],q[1],1.5+h*1.5,0,6.283);ctx.stroke();}}});}
 }placePiazzaGaribaldi();
-/* ---------- piazza Cantareddu: rialzata, con il parcheggio sotterraneo ----------
-   Ingresso: in alto a sinistra della piazza, dove la strada di servizio accanto a Canalis Sport finisce ed entra sotto la piazza.
-   Si entra a piedi o in macchina passando sulla rampa (cartello P); si esce dalla rampa in basso a sinistra dentro il parcheggio. */
-const CANT={x:30398,y:25355,ux:.496,uy:.868};
-{const E=CANT,M=PXM,vx=-E.uy,vy=E.ux,loc=(x,y)=>{const dx=x/M-E.x,dy=y/M-E.y;return[dx*E.ux+dy*E.uy,dx*vx+dy*vy];};
-  E.ox=(E.x-E.ux*4)*M;E.oy=(E.y-E.uy*4)*M;E.oa=Math.atan2(-E.uy,-E.ux);
-  E.in=(x,y)=>{const [u,v]=loc(x,y);return u>1.2&&u<6&&Math.abs(v)<2.8;};
-  const sq=grid[gi(Math.floor(30418*M/CS),Math.floor(25385*M/CS))].find(f=>f.L===0&&f.t===13&&pip(f.p,30418*M,25385*M));
-  if(sq)RAISED.push({p:sq.p,bb:sq.bb,allow:(x,y)=>{const [u,v]=loc(x,y);return u>-1&&u<7&&Math.abs(v)<3.2;}});
-  const a=Math.atan2(E.uy,E.ux),cx=E.x*M,cy=E.y*M;
-  DECOR.push({x:cx,y:cy,r:120,lo(){ctx.save();ctx.translate(cx,cy);ctx.rotate(a);
-      const g=ctx.createLinearGradient(0,0,62,0);g.addColorStop(0,'#5a5b60');g.addColorStop(1,'#141417');ctx.fillStyle=g;ctx.fillRect(0,-27,62,54);
-      ctx.fillStyle='#b9b3a6';ctx.fillRect(0,-31,62,4);ctx.fillRect(0,27,62,4);ctx.fillStyle='rgba(0,0,0,.35)';for(let u=6;u<62;u+=8)ctx.fillRect(u,-27,1.5,54);
-      for(let v=-27;v<27;v+=9){ctx.fillStyle='#e8c13a';ctx.fillRect(-2,v,5,4.5);ctx.fillStyle='#1b1b1e';ctx.fillRect(-2,v+4.5,5,4.5);}
-      ctx.restore();},
-    hi(){ctx.save();ctx.translate(cx+(-E.ux*4+vx*3.8)*M,cy+(-E.uy*4+vy*3.8)*M);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(-9,-7,24,24);
-      ctx.fillStyle='#3a3a3e';ctx.fillRect(-1.5,-1.5,3,3);ctx.fillStyle='#1e5bd0';ctx.fillRect(-12,-12,24,24);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(-10.5,-10.5,21,21);
-      ctx.fillStyle='#fff';ctx.font='900 18px Rubik, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('P',0,1);
-      if(Math.hypot(player.x-cx,player.y-cy)<400){ctx.font='800 8px Rubik, sans-serif';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.8)';ctx.strokeText('PARCHEGGIO',0,20);ctx.fillText('PARCHEGGIO',0,20);}
-      ctx.restore();}});}
-function cantUpdate(){if(INT)return;const o=player.inCar||player;if(CANT.in(o.x,o.y))enterGarage(CANT);}
 /* ---------- tipo di locale dal nome e dal tipo OSM ---------- */
 function shopKind(p){const t=(p.t||'')+' '+p.n.toLowerCase();
   if(p.custom==='pizzeria')return'pizzeria';if(p.custom==='cardinale')return'cardinale';if(p.custom==='nazionale')return'gelateria';if(p.custom==='centrale')return'centrale';if(p.custom==='armeria')return'armeria';

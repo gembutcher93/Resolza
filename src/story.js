@@ -152,7 +152,7 @@ function storyUpdate(dt){
       ['gem','Aspetta. Prendi questa. Non si sa mai, di questi tempi.'],
       ['narr','Hai ricevuto la LEPPA. Tocca COLPISCI per usarla.'],
       ['gem','Prendi una macchina, a piedi non arrivi più. Esci dalla porta in basso.']],()=>{player.weapon=1;addItem('leppa');goStep(2);});}
-  if(M1.step===2&&INT===STAZ_INT&&player.x>150){spawnFight();goStep(3);say([
+  if(M1.step===2&&INT&&INT===STAZ_INT&&player.x>150){spawnFight();goStep(3);say([
       ['corvo','Ehi tu! Quel pacco non è roba tua.','arrabbiato'],
       ['tu','È di un amico. Me lo prendo e me ne vado.'],
       ['corvo','Il tuo amico tatuatore ha già fatto abbastanza casino. Su Corvu manda i saluti.','arrabbiato']]);}

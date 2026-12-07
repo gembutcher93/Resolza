@@ -102,18 +102,18 @@ console.log('scalinata del vicolo:', await pg.evaluate(() => new Promise(res => 
 await pg.screenshot({ path: join(OUT, 'map-scalinata-vicolo.png') });
 // parcheggio sotterraneo di piazza Cantareddu: una macchina entra dalla rampa, fa il giro delle corsie ed esce
 console.log('parcheggio Cantareddu:', await pg.evaluate(() => new Promise(res => { if (INT) exitInterior();
-  const E = CANT, c = makeCar((E.x - E.ux * 9) * 10, (E.y - E.uy * 9) * 10, Math.atan2(E.uy, E.ux), null, '#c0392b'); cars.push(c); player.inCar = c; document.body.classList.add('incar');
-  const steps = []; let ph = 0, k = 0, t0 = performance.now(); const W = [[60, 220], [85, 120], [200, 100], [420, 102], [470, 160], [462, 270], [380, 292], [150, 292], [75, 330], [60, 420]]; let stuckT = 0, revT = 0;
+  const s0 = ctW(-5, 0), s1 = ctW(CT_RL + .6, 0), c = makeCar(s0[0] * 10, s0[1] * 10, Math.atan2(CT_U[1], CT_U[0]), null, '#c0392b'); cars.push(c); player.inCar = c; document.body.classList.add('incar');
+  const steps = []; let ph = 0, k = 0, t0 = performance.now(); const W = [[80, 140], [300, 100], [650, 100], [820, 125], [650, 150], [300, 150], [95, 160], [80, 270]]; let stuckT = 0, revT = 0;
   const steer = (tx, ty, m) => { const dx = tx - c.x, dy = ty - c.y, L = Math.hypot(dx, dy); joy.x = dx / L; joy.y = dy / L; joy.mag = m; return L; };
   const go = () => { const el = performance.now() - t0;
     if (el > 40000) { joy.mag = 0; return res('FAIL fermo in fase ' + ph + ' tappa ' + k + ' a ' + Math.round(c.x) + ',' + Math.round(c.y) + (INT ? ' (dentro)' : ' (fuori)')); }
-    if (ph === 0) { if (INT === GARAGE) { ph = 1; steps.push('entrata'); } else steer((E.x + E.ux * 3) * 10, (E.y + E.uy * 3) * 10, .6); }
-    else if (ph === 1) { if (!INT) { ph = 2; joy.mag = 0; steps.push('uscita'); return res((cars.includes(c) && k >= 8 ? 'ok ' : 'FAIL ') + steps.join(' → ') + ' in ' + (el / 1000).toFixed(1) + ' s'); }
+    if (ph === 0) { if (INT === GARAGE) { ph = 1; steps.push('entrata'); } else steer(s1[0] * 10, s1[1] * 10, .6); }
+    else if (ph === 1) { if (!INT) { ph = 2; joy.mag = 0; steps.push('uscita'); return res((cars.includes(c) && k >= W.length - 1 ? 'ok ' : 'FAIL ') + steps.join(' → ') + ' in ' + (el / 1000).toFixed(1) + ' s'); }
       if (revT > 0) { revT -= 1 / 60; joy.x = -Math.cos(c.a); joy.y = -Math.sin(c.a); joy.mag = .5; }
       else if (k < W.length && steer(W[k][0], W[k][1], .32) < 36) { steps.push('giro ' + (k + 1)); k++; }
       stuckT = Math.hypot(c.vx, c.vy) < 6 ? stuckT + 1 / 60 : 0; if (stuckT > 1) { revT = .7; stuckT = 0; } }
     requestAnimationFrame(go); }; go(); })));
-await pg.evaluate(() => { joy.mag = 0; if (player.inCar) { player.inCar = null; document.body.classList.remove('incar'); } player.x = (CANT.x - CANT.ux * 6) * 10; player.y = (CANT.y - CANT.uy * 6) * 10; enterGarage(CANT); player.x = 300; player.y = 300; });
+await pg.evaluate(() => { joy.mag = 0; if (player.inCar) { player.inCar = null; document.body.classList.remove('incar'); } enterGarage(false); player.x = 420; player.y = 125; });
 await pg.waitForTimeout(1500); await pg.screenshot({ path: join(OUT, 'int-parcheggio-cantareddu.png') });
 await pg.evaluate(() => exitInterior());
 // viste della mappa: ponte, piazza, campo da calcio, parcheggio, La Centrale
@@ -618,6 +618,7 @@ async function prova028() {
 async function prova029() {
   await prova029interni();
   await prova029stazione();
+  await prova029cantareddu();
 }
 // tutti gli interni generati di Ozieri passano il controllo automatico (mobili obbligatori, personale dentro e illuminato, niente zone buie o fuori forma, uscita)
 async function prova029interni() {
@@ -648,4 +649,35 @@ async function prova029stazione() {
     return out.join(', '); }));
   await pg.evaluate(() => { enterDoor({ kind: 'poi', p: pStaz }); while (dlgOpen) nextLine(); player.x = 165; player.y = 150; }); await wait(900); await pg.screenshot({ path: join(OUT, 'stazione-dentro.png') });
   await pg.evaluate(() => { exitInterior(); });
+}
+// piazza Carlo Alberto (Cantareddu): a piedi dall'alto all'uovo solo dalle scale, in macchina nel parcheggio dalla rampa, niente macchine nella strettoia di Canalis
+async function prova029cantareddu() {
+  console.log('Cantareddu:', await pg.evaluate(() => { if (INT) exitInterior(); if (player.inCar) { player.inCar = null; document.body.classList.remove('incar'); } const out = [], M = v => v * PXM;
+    // a piedi: dalla piazza alta (vicino al gazebo) fino all'uovo, cercando la strada su una griglia di mezzo metro
+    const x0 = 30366, y0 = 25326, nx = 192, ny = 192, seen = new Int32Array(nx * ny).fill(-1), q = [], cell = (x, y) => Math.round((y - y0) * 2) * nx + Math.round((x - x0) * 2);
+    const st = cell(30420, 25389), goal = cell(CT_UOVO.x - 3.5, CT_UOVO.y); seen[st] = st; q.push(st); let found = false;
+    for (let h = 0; h < q.length && !found; h++) { const c = q[h], i = c % nx, j = (c / nx) | 0; if (c === goal) { found = true; break; }
+      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = i + di, b = j + dj, k = b * nx + a; if (a < 0 || b < 0 || a >= nx || b >= ny || seen[k] >= 0) continue; if (freeCircle(M(x0 + a / 2), M(y0 + b / 2), 6)) { seen[k] = c; q.push(k); } } }
+    let viaScale = false; if (found) { let c = goal; while (c !== st) { const x = x0 + (c % nx) / 2, y = y0 + ((c / nx) | 0) / 2; if ([CT_WS, CT_PIZ, CT_STE, CT_STS].some(z => pip(ctF(z), M(x), M(y)))) viaScale = true; c = seen[c]; } }
+    out.push(found && viaScale ? "ok a piedi dall'alto fino all'uovo, passando dalle scale" : 'FAIL a piedi ' + (found ? 'senza scale' : "non si arriva all'uovo"));
+    // dalla piazzetta di mezzo al basso non si salta il muretto: a metà del muretto, mezzo metro di qua e di là, c'è il blocco
+    const pm = [(30386 + 30395) / 2, (25377 + 25381) / 2]; out.push(!freeCircle(M(pm[0]), M(pm[1]), 6) ? 'ok il muretto tra mezzo e basso ferma chi va a piedi' : 'FAIL muretto');
+    // in macchina: la rampa è libera dall'inizio alla soletta, la piazza no
+    const c = makeCar(M(BNL_END[0]), M(BNL_END[1]), Math.atan2(CT_U[1], CT_U[0]), null); cars.push(c); player.inCar = c; curO = c; document.body.classList.add('incar');
+    let rb = 0; for (let t = 0; t <= CT_RL; t += .5) { const [x, y] = ctW(t, 0); if (carBlocked(M(x), M(y))) rb++; }
+    out.push(rb ? 'FAIL rampa bloccata in ' + rb + ' punti' : 'ok la rampa si fa in macchina');
+    out.push(carBlocked(M(CT_UOVO.x), M(CT_UOVO.y)) && carBlocked(M(30398), M(25387)) ? "ok niente macchine sull'uovo e sulla piazzetta" : 'FAIL macchine nella piazza');
+    // la strettoia di Canalis e la fine di via Eritrea: chi ci prova in macchina si ferma ai paletti
+    const cross = (a, b) => { for (let k = 0; k <= 40; k++) { const x = a[0] + (b[0] - a[0]) * k / 40, y = a[1] + (b[1] - a[1]) * k / 40; if (carBlocked(M(x), M(y))) return true; } return false; };
+    out.push(cross([30387.6, 25339.4], [30388.6, 25352]) && cross([30372.5, 25342], [30381, 25350.5]) ? 'ok nessuna macchina passa nella strettoia di Canalis' : 'FAIL strettoia aperta');
+    // dentro dalla rampa nuova
+    const [ex, ey] = ctW(CT_RL - .8, 0); c.x = M(ex); c.y = M(ey); player.x = c.x; player.y = c.y; cantUpdate();
+    out.push(INT === GARAGE && player.inCar === c && intFree(c.x, c.y, 8, 1) ? 'ok in macchina nel parcheggio sotterraneo (' + GARAGE.stalls.length + ' posti, ' + GARAGE.cars.length + ' auto)' : 'FAIL non entra (' + (INT && INT.name) + ')');
+    return out.join(', '); }));
+  await wait(900); await pg.screenshot({ path: join(OUT, 'parcheggio-dentro.png') });
+  await pg.evaluate(() => { exitInterior(); const c = player.inCar; if (c) { player.inCar = null; document.body.classList.remove('incar'); } player.x = 30388 * PXM; player.y = 25352 * PXM; cam.x = player.x; cam.y = player.y; setZoom(1); });
+  await wait(900); await pg.screenshot({ path: join(OUT, 'parcheggio-ingresso.png') });
+  await pg.evaluate(() => { player.x = 30410 * PXM; player.y = 25372 * PXM; cam.x = player.x; cam.y = player.y; cam.z = .5; userZoom = .5 / (baseZ * 1.75); });
+  await wait(900); await pg.screenshot({ path: join(OUT, 'cantareddu-dall-alto.png') }); await pg.evaluate(() => setZoom(1));
+  console.log('fps al Cantareddu:', await pg.evaluate(() => new Promise(r => { player.x = 30400 * PXM; player.y = 25370 * PXM; let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 2000) requestAnimationFrame(f); else r((n / 2).toFixed(0) + ' fps (2 s)'); }; requestAnimationFrame(f); })));
 }

@@ -262,30 +262,3 @@ function renderInterior(){if(camInt!==INT&&!INT.garage)intCam(0);const I=INT,z=c
 function rrc(x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);ctx.fill();}
 
 
-/* ---------- parcheggio sotterraneo di piazza Cantareddu (scala del mondo: 10 unità = 1 m) ----------
-   Si entra dalla rampa in fondo alla strada che finisce sotto la piazza (angolo in alto a sinistra, accanto a Canalis Sport),
-   a piedi o in macchina. Dentro: anello di corsie, stalli lungo i muri e due file al centro con i pilastri. */
-const GARAGE={name:'Parcheggio Cantareddu',garage:true,w:520,h:380,floors:[{r:[0,0,520,380],c:'#56575c'}],walls:[],solids:[],chairs:[],npcs:[],svc:[],cars:[],
-  door:{x:60,w:64},spawn:[60,350],stalls:[]};
-{const G=GARAGE,S=(x,y,a)=>G.stalls.push({x,y,a});
-  for(let x=143;x<505;x+=26)S(x,26,-Math.PI/2);// lungo il muro in alto
-  for(let x=143;x<430;x+=26){S(x,176,Math.PI/2);S(x,228,-Math.PI/2);}// doppia fila al centro
-  for(let x=183;x<505;x+=26)S(x,354,Math.PI/2);// lungo il muro in basso
-  for(let x=130;x<=430;x+=78)G.solids.push({r:[x-4,198,8,8],k:'pilastro',c:'#8d8a84'});
-  for(const [x,y] of [[130,56],[300,56],[470,56],[514,200],[300,324],[470,324]])G.solids.push({r:[x-4,y-4,8,8],k:'pilastro',c:'#8d8a84'});
-  const R=rnd(173);for(const s of G.stalls)if(R()<.55){const c=makeCar(s.x,s.y,s.a,null);c.model=pick(['panda','berlina','panda','pickup','berlina']);G.cars.push(c);}}
-function drawGarage(I){ctx.strokeStyle='rgba(240,240,235,.55)';ctx.lineWidth=1.2;ctx.beginPath();
-  for(const s of I.stalls){const up=s.a<0,y0=s.y-26,y1=s.y+26;ctx.moveTo(s.x-13,y0);ctx.lineTo(s.x-13,y1);ctx.moveTo(s.x+13,y0);ctx.lineTo(s.x+13,y1);}ctx.stroke();
-  ctx.fillStyle='rgba(240,200,60,.5)';for(const [x,y,a] of [[300,100,0],[300,292,Math.PI],[64,200,-Math.PI/2],[478,200,Math.PI/2]]){ctx.save();ctx.translate(x,y);ctx.rotate(a);
-    ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(-2,-6);ctx.lineTo(-2,-2.5);ctx.lineTo(-12,-2.5);ctx.lineTo(-12,2.5);ctx.lineTo(-2,2.5);ctx.lineTo(-2,6);ctx.closePath();ctx.fill();ctx.restore();}
-  // rampa d'uscita verso la luce
-  const d=I.door,lg=ctx.createLinearGradient(0,I.h,0,I.h-70);lg.addColorStop(0,'rgba(255,240,200,.35)');lg.addColorStop(1,'rgba(255,240,200,0)');ctx.fillStyle=lg;ctx.fillRect(d.x-d.w/2,I.h-70,d.w,70);
-  ctx.fillStyle='#e8c13a';for(let x=d.x-d.w/2;x<d.x+d.w/2;x+=12)ctx.fillRect(x,I.h-6,6,4);
-  // luci al soffitto
-  for(let x=60;x<520;x+=120)for(const y of[100,290]){const g=ctx.createRadialGradient(x,y,2,x,y,60);g.addColorStop(0,'rgba(255,250,220,.16)');g.addColorStop(1,'rgba(255,250,220,0)');ctx.fillStyle=g;ctx.fillRect(x-60,y-60,120,120);}
-  ctx.font='900 30px Rubik, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='rgba(60,120,220,.35)';ctx.fillText('P',64,120);
-  ctx.font='700 9px Rubik, sans-serif';ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillText('↓ USCITA',d.x,I.h-18);}
-function enterGarage(E){const G=GARAGE,c=player.inCar;intReturn={x:E.ox,y:E.oy,a:E.oa};INT=G;
-  if(c){const i=cars.indexOf(c);if(i>=0)cars.splice(i,1);c.x=G.door.x;c.y=G.h-34;c.a=-Math.PI/2;c.vx=0;c.vy=-60;c.lv=-1;c.br=null;player.x=c.x;player.y=c.y;}
-  else{player.x=G.spawn[0];player.y=G.spawn[1];player.a=-Math.PI/2;}
-  cam.x=player.x;cam.y=player.y;document.body.classList.add('inside','garage');sfx('door');showDistrict(G.name);}

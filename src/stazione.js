@@ -40,9 +40,9 @@ pStaz.int=null;
 {const m0=makeShopInterior;makeShopInterior=function(p){return p===pStaz?stazInterior():m0(p);};}
 {const u0=useService;useService=function(s){if(s.treno){openTrain(STAZ[0]);return;}u0(s);};}
 // uscita sui binari: dalla tacca in alto si esce dall'altra parte dell'edificio; uscendo a metà combattimento il pacco resta lì
-{const t0=ospTick;ospTick=function(dt){t0(dt);if((M1.step===3||M1.step===4)&&INT!==STAZ_INT&&!dlgOpen){foes.length=0;crate=null;goStep(2);}if(INT!==STAZ_INT||!STAZ_INT||dlgOpen)return;
+{const t0=ospTick;ospTick=function(dt){t0(dt);if((M1.step===3||M1.step===4)&&(!INT||INT!==STAZ_INT)&&foes.length&&!dlgOpen){foes.length=0;crate=null;goStep(2);}if(INT!==STAZ_INT||!STAZ_INT||dlgOpen)return;
   if(player.y<11&&Math.abs(player.x-200)<12){intReturn={x:STAZ_BIN.x,y:STAZ_BIN.y,a:-Math.PI/2};exitInterior();}};}
-{const e0=exitInterior;exitInterior=function(){const was=INT===STAZ_INT;e0();if(was&&(M1.step===3||M1.step===4)){foes.length=0;crate=null;goStep(2);}};}
+{const e0=exitInterior;exitInterior=function(){const was=!!INT&&INT===STAZ_INT;e0();if(was&&(M1.step===3||M1.step===4)){foes.length=0;crate=null;goStep(2);}};}
 // dentro: il pacco e gli scagnozzi (si disegnano come nel magazzino di Oschiri)
 {const d0=ospDrawInt;ospDrawInt=function(I){d0(I);if(I!==STAZ_INT)return;
   if(crate){ctx.save();ctx.translate(crate.x,crate.y);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(-7,-5,16,14);ctx.fillStyle='#b98a52';ctx.fillRect(-9,-7,16,14);
