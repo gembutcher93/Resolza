@@ -43,6 +43,7 @@ const wait = ms => pg.waitForTimeout(ms);
 const flush = () => pg.evaluate(() => { let n = 0; while (dlgOpen && n++ < 50) nextLine(); });
 const tp = (x, y) => pg.evaluate(([x, y]) => { const v = player.inCar; if (v) { v.x = x; v.y = y; v.vx = v.vy = 0; } player.x = x; player.y = y; cam.x = x; cam.y = y; }, [x, y]);
 const act = () => pg.evaluate(() => { const l = ACT && ACT.label; if (ACT) ACT.fn(); return l || 'nessuno'; });
+if (process.argv[2] === '030') { await prova030(); console.log(errs.length ? 'ERRORI:'+String.fromCharCode(10) + errs.join(String.fromCharCode(10)) : 'Nessun errore JS'); await b.close(); srv.close(); process.exit(0); }
 if (process.argv[2] === '029') { await prova029(); console.log(errs.length ? 'ERRORI:'+String.fromCharCode(10) + errs.join(String.fromCharCode(10)) : 'Nessun errore JS'); await b.close(); srv.close(); process.exit(0); }
 if (process.argv[2] === '028') { await prova028(); console.log(errs.length ? 'ERRORI:'+String.fromCharCode(10) + errs.join(String.fromCharCode(10)) : 'Nessun errore JS'); await b.close(); srv.close(); process.exit(0); }
 if (process.argv[2] === '027') { await prova027(); console.log(errs.length ? 'ERRORI:'+String.fromCharCode(10) + errs.join(String.fromCharCode(10)) : 'Nessun errore JS'); await b.close(); srv.close(); process.exit(0); }
@@ -342,6 +343,7 @@ await prova026();
 await prova027();
 await prova028();
 await prova029();
+await prova030();
 console.log(errs.length ? 'ERRORI:\n' + errs.join('\n') : 'Nessun errore JS');
 await b.close(); srv.close();
 
@@ -680,4 +682,21 @@ async function prova029cantareddu() {
   await pg.evaluate(() => { player.x = 30410 * PXM; player.y = 25372 * PXM; cam.x = player.x; cam.y = player.y; cam.z = .5; userZoom = .5 / (baseZ * 1.75); });
   await wait(900); await pg.screenshot({ path: join(OUT, 'cantareddu-dall-alto.png') }); await pg.evaluate(() => setZoom(1));
   console.log('fps al Cantareddu:', await pg.evaluate(() => new Promise(r => { player.x = 30400 * PXM; player.y = 25370 * PXM; let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 2000) requestAnimationFrame(f); else r((n / 2).toFixed(0) + ' fps (2 s)'); }; requestAnimationFrame(f); })));
+}
+
+// 0.30: l'editor della mappa si apre e disegna; una bozza vale in "Prova nel gioco" ma non nel gioco normale; il file del repo vale per tutti
+async function prova030() {
+  const tel = await b.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true }); // lo stesso telefono: stesse bozze
+  const ep = await tel.newPage(); ep.on('pageerror', e => errs.push('editor: ' + e.message));
+  await ep.goto(BASE + 'editor.html?x=30405&y=25385&z=1'); await ep.waitForTimeout(2500);
+  console.log('editor della mappa:', await ep.evaluate(() => { const o = [];
+    o.push(typeof ED === 'object' && document.querySelectorAll('#edtools .edb').length === ED_TOOLS.length && !menuOn && !introOn ? 'ok si apre con ' + ED_TOOLS.length + ' strumenti' : 'FAIL non si apre');
+    localStorage.setItem(CORR_KEY, JSON.stringify({ versione: 1, correzioni: [{ id: 'prova', tipo: 'muro', punti: [[30424, 25397], [30432, 25391.5]], stile: 'muretto', ferma: 'tutti' }] })); return o.join(', '); }));
+  await ep.close();
+  for (const [q, want] of [['index.html?prova=1&x=30428&y=25394', true], ['index.html', false]]) {
+    const gp = await tel.newPage(); gp.on('pageerror', e => errs.push('prova: ' + e.message)); await gp.goto(BASE + q); await gp.waitForTimeout(3000);
+    const r = await gp.evaluate(() => ({ wall: solidAt(30428 * PXM, 25394.25 * PXM), st: started, save: localStorage.getItem(SAVE_KEY) }));
+    console.log(want ? 'prova nel gioco:' : 'gioco normale:', r.wall === want && (!want || (r.st && r.save === null)) ? (want ? 'ok la bozza vale, si parte nel punto, niente salvataggi' : 'ok qui la bozza non vale') : 'FAIL ' + JSON.stringify(r));
+    if (!want) await gp.evaluate(() => localStorage.removeItem(CORR_KEY)); await gp.close(); }
+  await tel.close();
 }

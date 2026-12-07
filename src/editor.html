@@ -1,0 +1,46 @@
+<style>
+body.editor>*:not(#game):not(.edui){display:none!important}
+body.editor #game{touch-action:none}
+.edui{font:600 14px Rubik,system-ui,sans-serif;color:#eee;-webkit-user-select:none;user-select:none}
+#edlayer{position:fixed;inset:0;z-index:5;touch-action:none;cursor:grab}
+#edtop{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;gap:6px;align-items:center;padding:8px calc(8px + env(safe-area-inset-right)) 8px calc(8px + env(safe-area-inset-left));background:linear-gradient(#14161aee,#14161acc);flex-wrap:wrap}
+#edtop input{flex:1 1 100%;min-width:120px;background:#23262c;border:1px solid #3a3e46;border-radius:10px;color:#fff;padding:9px 10px;font:inherit}
+.edb{background:#2a2d34;color:#eee;border:1px solid #3d414a;border-radius:10px;padding:8px 10px;font:inherit;cursor:pointer;white-space:nowrap}
+.edb:active,.edb.on{background:#f2b632;color:#1b1206;border-color:#f2b632}
+.edb.go{background:#2f7d4f;border-color:#3f9a63}
+#edtools{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:6px;overflow-x:auto;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(#14161acc,#14161aee)}
+#edtools .edb{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:62px;font-size:11px;padding:6px 6px}
+#edtools .edb b{font-size:19px;line-height:1}
+#edpanel{position:fixed;right:8px;bottom:84px;z-index:21;width:min(340px,calc(100vw - 16px));max-height:52vh;overflow:auto;background:#191b20f2;border:1px solid #3a3e46;border-radius:14px;padding:10px 12px;display:none;box-shadow:0 8px 24px #0008}
+#edpanel h4{margin:0 0 8px;font-size:15px;color:#f2b632}
+#edpanel label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:7px 0;font-size:13px}
+#edpanel input[type=text],#edpanel select,#edpanel textarea{background:#23262c;border:1px solid #3a3e46;border-radius:8px;color:#fff;padding:7px;font:inherit;max-width:190px}
+#edpanel textarea{max-width:none;width:100%;min-height:54px}
+#edpanel input[type=range]{flex:1}
+#edpanel .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#edpanel .note{opacity:.65;font-size:12px;margin-top:6px;font-weight:500}
+#edlayers{position:fixed;right:8px;top:110px;z-index:22;background:#191b20f2;border:1px solid #3a3e46;border-radius:14px;padding:8px 12px;display:none}
+#edlayers label{display:flex;gap:8px;align-items:center;margin:6px 0}
+#edmsg{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:30;background:#f2b632;color:#1b1206;border-radius:10px;padding:8px 14px;display:none;font-weight:700;max-width:90vw;text-align:center}
+#edhint{position:fixed;left:8px;bottom:84px;z-index:19;background:#14161acc;border-radius:10px;padding:6px 10px;font-size:12px;max-width:60vw;pointer-events:none}
+#edsearch{position:fixed;left:8px;top:58px;z-index:22;background:#191b20f2;border:1px solid #3a3e46;border-radius:12px;max-height:40vh;overflow:auto;display:none;min-width:240px}
+#edsearch div{padding:9px 12px;border-bottom:1px solid #2a2d34;cursor:pointer}
+#edsearch div:active{background:#2a2d34}
+@media (min-width:700px){#edtop input{flex:1 1 200px}}
+</style>
+<div id="edlayer" class="edui"></div>
+<div id="edtop" class="edui">
+  <input id="edq" placeholder="Cerca una via o un posto" autocomplete="off">
+  <button class="edb" id="edundo" title="Annulla (Ctrl+Z)">↶</button><button class="edb" id="edredo" title="Ripeti (Ctrl+Y)">↷</button>
+  <button class="edb" id="edsnap" title="Aggancio ad assi e angoli">🧲</button>
+  <button class="edb" id="edlay" title="Livelli">☰</button>
+  <button class="edb" id="edref" title="Ridisegna la mappa con le correzioni">⟳</button>
+  <button class="edb go" id="edplay" title="Prova nel gioco">▶ Prova</button>
+  <button class="edb" id="edexp" title="Esporta il pacchetto">⬇ Zip</button><button class="edb" id="edimp" title="Importa correzioni">⬆</button><input type="file" id="edfile" accept=".json,.zip" style="display:none">
+</div>
+<div id="edsearch" class="edui"></div>
+<div id="edlayers" class="edui"></div>
+<div id="edtools" class="edui"></div>
+<div id="edpanel" class="edui"></div>
+<div id="edhint" class="edui"></div>
+<div id="edmsg" class="edui"></div>
