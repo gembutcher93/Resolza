@@ -841,5 +841,55 @@
    "Senti questo vento: è il vento delle macchine veloci.",
    "Tienila bene la tua macchina, eh. Le macchine si vogliono bene."
   ]
+ },
+ "carlo": {
+  "_nota": "Carlo al bar Taras, sotto i portici (persona vera, amico di Gem, d'accordo): sempre allegro, un bicchiere di troppo, ci prova con tutti. Simpatico e provocatorio, mai volgare né umiliante. {nome} = nome del giocatore.",
+  "sobrio": [
+   "Ehi, {nome}! Vieni qua, che oggi offri tu e io ti racconto come si vince un campionato.",
+   "Guarda chi c'è! Più bello di ieri. Non ci voleva molto, eh.",
+   "Al Taras si entra tristi e si esce campioni. Siediti, va'.",
+   "Io a quest'ora sono ancora in fase di riscaldamento. Tu invece sembri già in panchina."
+  ],
+  "brillo": [
+   "Tu hai una faccia che mi ricorda qualcuno... me da giovane! Bello come il sole.",
+   "Balla con me, {nome}! Tranquillo, guido io. Il ballo, non la macchina.",
+   "Ho allenato mezza Sardegna. L'altra metà non mi ha voluto: sbagliando.",
+   "Questo mirto è come la difesa a zona: se non stai attento, ti frega."
+  ],
+  "ubriaco": [
+   "Ti voglio bene, {nome}. Anche se mi hai pestato un piede tre volte.",
+   "Barista! Un altro giro per tutti! ...Paga {nome}.",
+   "Il mondo gira, ma io gioco in difesa. Fermo. Fermissimo.",
+   "Questa canzone è dedicata a te. Non so quale sia, ma è dedicata a te."
+  ],
+  "ci_prova": [
+   "Ma tu vieni spesso qui? Perché da oggi ci vengo spesso anch'io.",
+   "Hai degli occhi che... aspetta, quanti occhi hai? Mi sembravano quattro.",
+   "Se fossi un pallone ti terrei sempre tra i piedi.",
+   "Dammi il tuo numero. Quello di maglia, dai, non pensare male.",
+   "Con quel sorriso potresti vendere ghiaccio in Barbagia a gennaio.",
+   "Sei single? No, te lo chiedo per statistica. Statistica mia."
+  ],
+  "bicchiere": [
+   "Carlo ti prende il bicchiere dalle mani e lo finisce in un sorso.",
+   "Carlo brinda con il tuo bicchiere. Il tuo bicchiere, però, non c'è più.",
+   "Carlo ti fa l'occhiolino e intanto ti beve il mirto."
+  ],
+  "bolle": [
+   "Che ritmo!",
+   "Signora, lei balla da dio!",
+   "Barista, il solito!",
+   "Ozieri campione!",
+   "Balliamo?",
+   "Tu sì che hai stile!",
+   "Un mirto per tutti!",
+   "Ancora uno e vado...",
+   "Chi mi ama mi segua!",
+   "Ehi bello, ehi bella!",
+   "Ti offro un sorriso, il resto lo paghi tu",
+   "Oggi sono in formissima"
+  ],
+  "crollato": "Carlo dorme con la testa sul tavolo e russa come un trattore. Meglio lasciarlo stare.",
+  "risveglio": "Chi ha spento la luce?"
  }
 }

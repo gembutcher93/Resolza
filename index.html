@@ -1234,12 +1234,63 @@ const BATTUTE={
    "Senti questo vento: è il vento delle macchine veloci.",
    "Tienila bene la tua macchina, eh. Le macchine si vogliono bene."
   ]
+ },
+ "carlo": {
+  "_nota": "Carlo al bar Taras, sotto i portici (persona vera, amico di Gem, d'accordo): sempre allegro, un bicchiere di troppo, ci prova con tutti. Simpatico e provocatorio, mai volgare né umiliante. {nome} = nome del giocatore.",
+  "sobrio": [
+   "Ehi, {nome}! Vieni qua, che oggi offri tu e io ti racconto come si vince un campionato.",
+   "Guarda chi c'è! Più bello di ieri. Non ci voleva molto, eh.",
+   "Al Taras si entra tristi e si esce campioni. Siediti, va'.",
+   "Io a quest'ora sono ancora in fase di riscaldamento. Tu invece sembri già in panchina."
+  ],
+  "brillo": [
+   "Tu hai una faccia che mi ricorda qualcuno... me da giovane! Bello come il sole.",
+   "Balla con me, {nome}! Tranquillo, guido io. Il ballo, non la macchina.",
+   "Ho allenato mezza Sardegna. L'altra metà non mi ha voluto: sbagliando.",
+   "Questo mirto è come la difesa a zona: se non stai attento, ti frega."
+  ],
+  "ubriaco": [
+   "Ti voglio bene, {nome}. Anche se mi hai pestato un piede tre volte.",
+   "Barista! Un altro giro per tutti! ...Paga {nome}.",
+   "Il mondo gira, ma io gioco in difesa. Fermo. Fermissimo.",
+   "Questa canzone è dedicata a te. Non so quale sia, ma è dedicata a te."
+  ],
+  "ci_prova": [
+   "Ma tu vieni spesso qui? Perché da oggi ci vengo spesso anch'io.",
+   "Hai degli occhi che... aspetta, quanti occhi hai? Mi sembravano quattro.",
+   "Se fossi un pallone ti terrei sempre tra i piedi.",
+   "Dammi il tuo numero. Quello di maglia, dai, non pensare male.",
+   "Con quel sorriso potresti vendere ghiaccio in Barbagia a gennaio.",
+   "Sei single? No, te lo chiedo per statistica. Statistica mia."
+  ],
+  "bicchiere": [
+   "Carlo ti prende il bicchiere dalle mani e lo finisce in un sorso.",
+   "Carlo brinda con il tuo bicchiere. Il tuo bicchiere, però, non c'è più.",
+   "Carlo ti fa l'occhiolino e intanto ti beve il mirto."
+  ],
+  "bolle": [
+   "Che ritmo!",
+   "Signora, lei balla da dio!",
+   "Barista, il solito!",
+   "Ozieri campione!",
+   "Balliamo?",
+   "Tu sì che hai stile!",
+   "Un mirto per tutti!",
+   "Ancora uno e vado...",
+   "Chi mi ama mi segua!",
+   "Ehi bello, ehi bella!",
+   "Ti offro un sorriso, il resto lo paghi tu",
+   "Oggi sono in formissima"
+  ],
+  "crollato": "Carlo dorme con la testa sul tavolo e russa come un trattore. Meglio lasciarlo stare.",
+  "risveglio": "Chi ha spento la luce?"
  }
 };
 const RITRATTI={
  "_nota": "Ritratti dei dialoghi. Ogni personaggio è descritto a parole-chiave e il gioco lo disegna in vettoriale. Se esiste assets/ritratti/<id>_<espressione>.png (512x512, sfondo trasparente) si usa quello. Elenco dei file in docs/ritratti.md. 'base' = parte da un altro personaggio e cambia solo quello che scrivi.",
  "personaggi": {
   "luciennn": {"nome": "Luciennn", "sfondo": ["#4a0f2e", "#12060d"], "sesso": "m", "viso": "ovale", "pelle": "#e3b48e", "capelli": {"stile": "ricci", "colore": "#120c08"}, "occhiali": {"tipo": "scuri", "colore": "#050505"}, "vestiti": {"tipo": "racing", "colore": "#c4161c", "accento": "#121212", "scritta": "07"}, "spalle": 1.0, "bocca": "sorriso"},
+  "carlo": {"nome": "Carlo", "soprannome": "il re del Taras", "sfondo": ["#7a1418", "#1a1030"], "sesso": "m", "viso": "lungo", "pelle": "#e3b08c", "capelli": {"stile": "corti", "colore": "#9a7550"}, "sopracciglia": {"colore": "#7a5a3a"}, "segni": ["rughe"], "vestiti": {"tipo": "racing", "colore": "#d42a2a", "accento": "#1f2a7a"}, "spalle": 1.0, "bocca": "sorriso"},
   "testarossa": {"nome": "Testarossa", "soprannome": "quello delle rosse veloci", "sfondo": ["#5a1010", "#1a0606"], "sesso": "m", "viso": "lungo", "pelle": "#e8c1a0", "capelli": {"stile": "corti", "colore": "#d8d6d0"}, "sopracciglia": {"colore": "#bdb9b0"}, "segni": ["rughe"], "vestiti": {"tipo": "giubbotto", "colore": "#b3261e"}, "spalle": 0.92, "bocca": "sorriso"},
   "gem": {"nome": "Gem", "soprannome": "GemButcher", "sfondo": ["#3a2f12", "#15110a"], "sesso": "m", "viso": "lungo", "pelle": "#ecc6a4",
    "capelli": {"stile": "tirati", "colore": "#0b0909"}, "barba": {"tipo": "corta", "colore": "#0b0909"}, "occhiali": {"tipo": "sottili", "colore": "#101010"},
@@ -1309,7 +1360,7 @@ const RITRATTI={
   "gem": "gem", "incognito": "gem_maschera", "luca": "luca", "vicky": "vicky", "aldo": "aldo", "rai": "rai", "manunta": "manunta", "radio": "manunta", "alessia": "alessia",
   "suppio": "supio", "marilena": "marilena", "timpanari": "timpanari", "corvo": "corvo", "commendatore": "commendatore", "sucorvu": "sucorvu",
   "bonaria": "bonaria", "annetta": "annetta", "peppina": "peppina", "bachis": "bachis", "larentu": "larentu", "antoni": "antoni",
-  "furbu": "furbu", "agente": "agente", "infermiera": "infermiera", "bachisia": "bachisia", "gavinu": "gavinu", "cliente": "cliente", "luciennn": "luciennn", "testarossa": "testarossa", "tu": "tu"
+  "furbu": "furbu", "agente": "agente", "infermiera": "infermiera", "bachisia": "bachisia", "gavinu": "gavinu", "cliente": "cliente", "luciennn": "luciennn", "testarossa": "testarossa", "carlo": "carlo", "tu": "tu"
  }
 };
 const CODVERO={
@@ -7137,6 +7188,54 @@ function cantUpdate(){if(INT)return;const o=player.inCar||player,[t,v]=ctR(o.x/P
 // dal parcheggio: dalla rampa si torna in cima alla rampa, dalle scale pedonali si torna davanti al chiosco
 {const t0=ospTick;ospTick=function(dt){t0(dt);const G=GARAGE;if(INT!==G||player.inCar||dlgOpen)return;if(Math.hypot(player.x-G.ped.x,player.y-G.ped.y)<16){intReturn=CT_KOUT;exitInterior();}};}
 {const e0=exitInterior;exitInterior=function(){if(INT===GARAGE&&intReturn===CT_KOUT&&player.y>GARAGE.h-20)intReturn=CT_OUT;e0();};}
+
+/* ===== carlo.js ===== */
+/* =====================================================================
+   FURO 0.30 – Carlo al bar Taras, sotto i portici. Persona vera, amico di Gem e d'accordo: in chiave affettuosa.
+   Sempre un bicchiere di troppo e ci prova con tutti: battute simpatiche e provocatorie, mai volgari (battute.json → carlo).
+   La barra dell'alcol sopra la testa sale piano da sola e di colpo quando gli parli (ti ruba il bicchiere).
+   Finché non è piena balla e chiacchiera con tutti (nuvolette); quando è piena crolla sul tavolo e non fa più niente,
+   dopo qualche minuto si risveglia.
+   ===================================================================== */
+const BC=BATTUTE.carlo;
+Object.assign(SPEAKERS,{carlo:{n:'Carlo',c:'#e8473b'}});
+// capelli corti castano chiaro, tuta da allenatore rossa e blu (niente marchi né stemmi)
+const CARLO_LOOK={sex:'m',skin:1,hairHex:'#9a7550',hs:'corti',top:'giubbotto',shirtHex:'#d42a2a',trim:'#1f2a7a',pantsHex:'#1f2a7a',width:1.05};
+const CARLO={alc:35,sleep:0,bub:null,bubT:0,next:2};
+// nel bar Taras: in mezzo alla sala, dove c'è posto per ballare
+{const m0=makeShopInterior;makeShopInterior=function(p){const I=m0(p);if(p.n!=='Taras'||!I||I.carlo)return I;
+  const F=I.front||{x0:20,x1:I.w-20,y0:20,y1:I.h-40};let bx=(F.x0+F.x1)/2,by=(F.y0+F.y1)/2+10;
+  for(let d=0;d<80&&!intFreeOn(I,bx,by,12);d+=4){const a=d*.7;bx=(F.x0+F.x1)/2+Math.cos(a)*d;by=(F.y0+F.y1)/2+Math.sin(a)*d;}
+  const n={x:bx,y:by,bx,by,a:Math.PI/2,look:CARLO_LOOK,name:'Carlo',carlo:1,walk:0,path:[0],ph:0};I.npcs.push(n);I.carlo=n;I.act=1;return I;};}
+function carloLine(){const a=CARLO.alc;return fill(pick(a<35?BC.sobrio:a<75?BC.brillo:BC.ubriaco));}
+function talkCarlo(){const L=[['carlo',carloLine()]];if(Math.random()<.6)L.push(['carlo',fill(pick(BC.ci_prova))]);L.push(['narr',pick(BC.bicchiere)]);
+  say(L,()=>{CARLO.alc=Math.min(100,CARLO.alc+14);if(CARLO.alc>=100)carloSleep();});}
+function carloSleep(){CARLO.sleep=240;CARLO.bub=null;banner('Carlo è crollato','La barra è piena: ora dorme sul tavolo',2200);}
+// vita: beve da solo, balla, parla con chi gli sta vicino; dorme quando la barra è piena
+{const t0=ospTick;ospTick=function(dt){t0(dt);
+  if(CARLO.sleep>0){CARLO.sleep-=dt;if(CARLO.sleep<=0){CARLO.alc=30;CARLO.bub=BC.risveglio;CARLO.bubT=3;}}
+  else{CARLO.alc=Math.min(100,CARLO.alc+dt*.05);if(CARLO.alc>=100)carloSleep();}
+  const I=INT,n=I&&I.carlo;if(!n||dlgOpen)return;
+  if(CARLO.sleep>0){n.lying=1;n.path.length=0;return;}n.lying=0;
+  // balla: piccoli giri attorno al suo posto, più larghi quanto più è brillo
+  n.ph+=dt*(2+CARLO.alc/40);const r=4+CARLO.alc/12,x=n.bx+Math.cos(n.ph*.6)*r,y=n.by+Math.sin(n.ph*1.2)*r*.5;
+  if(intFree(x,y,9)){n.x=x;n.y=y;}n.walk+=dt*8;n.path.length=1;
+  // parla con chi c'è: il giocatore se è vicino, se no un cliente
+  CARLO.bubT-=dt;CARLO.next-=dt;
+  if(CARLO.next<=0){CARLO.next=3.5+Math.random()*3;CARLO.bub=pick(BC.bolle);CARLO.bubT=2.6;
+    let t=null,bd=1e9;for(const o of[player,...I.npcs]){if(o===n)continue;const d=Math.hypot(o.x-n.x,o.y-n.y);if(d<bd){bd=d;t=o;}}n.tgt=t;}
+  n.a=n.tgt?Math.atan2(n.tgt.y-n.y,n.tgt.x-n.x)+Math.sin(n.ph*2)*.6:n.a+dt*2;};}
+// parlarci: solo se è sveglio
+{const a0=ospAct;ospAct=function(){if(a0())return true;if(dlgOpen)return false;const n=INT&&INT.carlo;
+  if(n&&CARLO.sleep<=0&&Math.hypot(player.x-n.x,player.y-n.y)<30){setAct('PARLA',talkCarlo);return true;}return false;};}
+// sopra la testa: la barra dell'alcol, le nuvolette, gli zZz
+{const d0=ospDrawIntTop;ospDrawIntTop=function(I){d0(I);const n=I&&I.carlo;if(!n)return;const a=CARLO.alc/100,w=26,x=n.x-w/2,y=n.y-24;
+  ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(x-1,y-1,w+2,5);ctx.fillStyle=a<.5?'#7be38f':a<.8?'#f2b632':'#e8473b';ctx.fillRect(x,y,w*a,3);
+  ctx.font='700 5px Rubik, sans-serif';ctx.textAlign='left';ctx.fillStyle='#fff';ctx.fillText('🍷',x-8,y+2.5);
+  if(CARLO.sleep>0){const t=time%2;ctx.font='800 7px Rubik, sans-serif';ctx.fillStyle='rgba(255,255,255,'+(1-t/2)+')';ctx.fillText('z',n.x+6+t*3,n.y-10-t*5);ctx.fillText('Z',n.x+10+t*3,n.y-16-t*5);return;}
+  if(CARLO.bub&&CARLO.bubT>0){ctx.font='700 6px Rubik, sans-serif';const tw=ctx.measureText(CARLO.bub).width,bx=n.x-tw/2-4,by=n.y-40;ctx.fillStyle='rgba(255,255,255,.95)';
+    ctx.beginPath();if(ctx.roundRect)ctx.roundRect(bx,by,tw+8,11,4);else ctx.rect(bx,by,tw+8,11);ctx.fill();ctx.beginPath();ctx.moveTo(n.x-2,by+11);ctx.lineTo(n.x+2,by+11);ctx.lineTo(n.x,by+14);ctx.fill();
+    ctx.fillStyle='#1b1206';ctx.textAlign='center';ctx.fillText(CARLO.bub,n.x,by+7.8);}};}
 
 /* ===== correzioni-dopo.js ===== */
 /* =====================================================================

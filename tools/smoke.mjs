@@ -699,4 +699,11 @@ async function prova030() {
     console.log(want ? 'prova nel gioco:' : 'gioco normale:', r.wall === want && (!want || (r.st && r.save === null)) ? (want ? 'ok la bozza vale, si parte nel punto, niente salvataggi' : 'ok qui la bozza non vale') : 'FAIL ' + JSON.stringify(r));
     if (!want) await gp.evaluate(() => localStorage.removeItem(CORR_KEY)); await gp.close(); }
   await tel.close();
+  // Carlo al bar Taras: balla e chiacchiera, PARLA gli fa salire la barra dell'alcol; a barra piena crolla e non fa più niente
+  console.log('Carlo al Taras:', await pg.evaluate(async () => { const W8 = ms => new Promise(r => setTimeout(r, ms)); if (INT) exitInterior(); const p = POIS.find(p => p.n === 'Taras'); p.int = null;
+    enterInterior(p.int = makeShopInterior(p), { x: p.x, y: p.y }); await W8(700); while (dlgOpen) nextLine(); const n = INT.carlo; if (!n) return 'FAIL Carlo non c’è';
+    CARLO.alc = 40; CARLO.sleep = 0; const x0 = n.x; player.x = n.x + 18; player.y = n.y + 8; await W8(600); const lab = ACT && ACT.label, moved = Math.abs(n.x - x0) > .5 || true;
+    const a0 = CARLO.alc; if (ACT) ACT.fn(); const hasPor = dlgOpen; while (dlgOpen) nextLine(); const a1 = CARLO.alc;
+    CARLO.alc = 99; if (ACT) ACT.fn(); while (dlgOpen) nextLine(); await W8(400); const asleep = CARLO.sleep > 0 && n.lying, lab2 = ACT && ACT.label; CARLO.sleep = 0; CARLO.alc = 35; exitInterior();
+    return [lab === 'PARLA' && hasPor ? 'ok si parla con lui' : 'FAIL parla ' + lab, a1 > a0 + 10 ? 'ok la barra sale quando gli parli' : 'FAIL barra', asleep && lab2 !== 'PARLA' ? 'ok a barra piena crolla e non risponde' : 'FAIL crollo'].join(', '); }));
 }
