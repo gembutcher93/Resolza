@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>FURO – Othieri · bozza 0.29</title>
+<title>FURO – Othieri · bozza 0.29.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
@@ -332,7 +332,7 @@ body.inside #btnPause{top:calc(env(safe-area-inset-top,0px) + 10px);}
 <canvas id="introcv"></canvas>
 <button id="skip">Salta ›</button>
 <div class="overlay" id="boot"><div><canvas id="bootlogo" width="512" height="512" aria-label="FURO"></canvas><div class="bootsub">Othieri</div><p>Tocca per iniziare</p><small>Meglio con l'audio acceso · telefono in verticale</small></div></div>
-<div id="menu"><div class="mdemo">DEMO · 0.29</div><canvas id="stemma" width="1200" height="896" aria-label="FURO – Frades Unidos pro sa Rinàschida de Othieri"></canvas><div class="mbtn"><button id="btnNew">Nuova partita</button><button id="btnContinue">Continua</button><button id="btnIntro">Rivedi l'intro</button><button id="btnHelp">Comandi</button><button id="btnSet">Impostazioni</button><button id="btnMute">Audio: sì</button></div><div class="mver">FURO · Othieri · versione 0.29</div></div>
+<div id="menu"><div class="mdemo">DEMO · 0.29.1</div><canvas id="stemma" width="1200" height="896" aria-label="FURO – Frades Unidos pro sa Rinàschida de Othieri"></canvas><div class="mbtn"><button id="btnNew">Nuova partita</button><button id="btnContinue">Continua</button><button id="btnIntro">Rivedi l'intro</button><button id="btnHelp">Comandi</button><button id="btnSet">Impostazioni</button><button id="btnMute">Audio: sì</button></div><div class="mver">FURO · Othieri · versione 0.29.1</div></div>
 <div class="overlay" id="help"><div class="card"><h3>Comandi</h3>
 <p><b>Telefono:</b> joystick con il pollice sinistro, a destra SALI/SCENDI, COLPISCI (a piedi) e FRENO (in auto). Tocca la minimappa per la mappa grande. Tocca il riquadro dei dialoghi per andare avanti.</p>
 <p><b>Tastiera:</b> WASD o frecce per muoverti, E per salire e scendere, F per colpire, Spazio per il freno a mano e i dialoghi, M per la mappa.</p>
@@ -364,7 +364,7 @@ body.inside #btnPause{top:calc(env(safe-area-inset-top,0px) + 10px);}
 <div id="banner"></div>
 <button id="btnPause" aria-label="Pausa">II</button>
 <div id="zoomctl"><button id="zin" aria-label="Avvicina">+</button><button id="zout" aria-label="Allontana">−</button></div>
-<div class="overlay" id="pause"><div class="card pz"><h3>Pausa</h3><p style="margin:-6px 0 8px;opacity:.6;font-size:12px">FURO · Othieri · 0.29</p>
+<div class="overlay" id="pause"><div class="card pz"><h3>Pausa</h3><p style="margin:-6px 0 8px;opacity:.6;font-size:12px">FURO · Othieri · 0.29.1</p>
 <button id="presume">Riprendi</button><button id="pcodes">Codici</button><button id="pdemo">La demo</button><button id="psave">Salva partita</button><button id="phelp">Comandi</button><button id="pset">Impostazioni</button><button id="paudio">Audio: sì</button><button id="pquit">Salva ed esci al menu</button>
 <p id="psaved"></p></div></div>
 <div class="overlay" id="demoend"><div class="de"><canvas id="dstemma" width="600" height="448" aria-label="FURO"></canvas><div id="detext"></div>
@@ -1518,7 +1518,7 @@ const PIANTE={
 };
 const RADIO_FILES={};
 const MOSTRA_SPACCIATORI=true;
-const VERSIONE="0.29";
+const VERSIONE="0.29.1";
 /* ===== cantaro-strade.js ===== */
 /* =====================================================================
    FURO 0.27 – le strade del Parco del Cantaro che OSM non ha (docs/riferimenti/cantaro-schema.jpg).
@@ -4171,11 +4171,11 @@ $('btnIntro').addEventListener('click',()=>{sfx('tick');hideMenu();startIntro();
    Livelli preparati una volta, poi solo spostati in parallasse (inclinando il telefono, o da soli); finestre che si
    spengono, uccelli, e nella larga il sole e il fumo del comignolo. Coordinate: u, v sulla foto (0..1).
    ===================================================================== */
-const PNV={L:null,lit:[],smoke:[],birds:[],tilt:null,tiltT:-1};
+const PNV={L:null,lit:[],smoke:[],birds:[],tilt:null,tiltT:-1,base:null};
 let PSC=PANO.centrale;// la scena in uso: si sceglie quando si preparano i livelli
 const pvScene=()=>{PSC=IV.W<IV.SH?PANO.centrale:PANO.larga;PSC.k=PSC===PANO.centrale?'c':'l';return PSC;};
 // cima della collina (u, v) dove sorge Tanit, e altri dati che non vengono dalla foto
-const PV_CFG={c:{peak:[.516,.514],uc:.5,zoom:1.15,vc:.587,split:.625,bosco:.07,depth:[0,.08,.18,.32,.7]},l:{peak:[.556,.43],uc:.6,zoom:1,vc:.5,split:.585,bosco:.022,depth:[0,.08,.2,.35,.65,1]}};
+const PV_CFG={c:{peak:[.516,.514],uc:.5,zoom:1.15,vc:.587,split:.625,bosco:.07,depth:[0,.06,.2,.4,.95]},l:{peak:[.556,.43],uc:.6,zoom:1,vc:.5,split:.585,bosco:.022,depth:[0,.06,.22,.42,.75,1]}};
 // dalla foto allo schermo della scena (IV.W × IV.SH)
 function pvMap(){const W=IV.W,S=IV.SH,A=PSC.aspetto,C=PV_CFG[PSC.k],s=Math.max(S*C.zoom,(W+2*IV.mx)/(A*.98)),half=(W/2+IV.mx)/(A*s),uc=clamp(W<S?PV_CFG[PSC.k].uc:.5,half,1-half);
   return{s,A,X:u=>W/2+(u-uc)*A*s,Y:v=>S/2+(v-C.vc)*s,u0:uc-half,u1:uc+half};}
@@ -4205,6 +4205,18 @@ function pvFar(){return layer((g,W,S)=>{const M=pvMap(),R=srnd(5),[cL,cH,cP]=PSC
   const hz=g.createLinearGradient(0,M.Y(pk[1]-.05),0,M.Y(pk[1]+.12));hz.addColorStop(0,'rgba(255,190,140,0)');hz.addColorStop(1,'rgba(190,175,175,.22)');g.fillStyle=hz;g.fillRect(-IV.mx,-IV.my,W+2*IV.mx,S+2*IV.my);g.restore();
   // il crinale preso dalla luce di Tanit (e del sole nella larga)
   g.lineWidth=Math.max(1,M.s*.003);for(let u=u0;u<u1;u+=.004){const d=Math.abs(u-pk[0]);if(d>.3)continue;g.strokeStyle=`rgba(255,185,105,${.85*(1-d/.3)})`;g.beginPath();g.moveTo(M.X(u),M.Y(pvRidge(u)));g.lineTo(M.X(u+.004),M.Y(pvRidge(u+.004)));g.stroke();}
+  // la chiesa di Monserrato in cima alla collina: facciata col timpano, campanile a fianco, bordo acceso dalla luce di dietro
+  {let cu=pk[0],cv=pvRidge(cu);for(let u=pk[0]-.02;u<=pk[0]+.02;u+=.002){const v=pvRidge(u);if(v<cv){cv=v;cu=u;}}
+    const x=M.X(cu),y=M.Y(cv)+M.s*.004,w=M.s*(PSC.k==='c'?.028:.02),h=w*.62,tw=w*.3,th=w*1.15,tx=x+w*.42;
+    g.fillStyle='rgba(30,25,20,.35)';g.fillRect(x-w/2-w*.1,y-h*.15,w*1.3,h*.3);
+    g.fillStyle='#cdbfa6';g.fillRect(tx,y-th,tw,th);g.beginPath();g.moveTo(tx-tw*.08,y-th);g.lineTo(tx+tw/2,y-th-tw*.9);g.lineTo(tx+tw*1.08,y-th);g.closePath();g.fillStyle='#9a5a3e';g.fill();
+    g.fillStyle='#3a2e28';g.fillRect(tx+tw*.32,y-th*.86,tw*.36,th*.16);
+    g.fillStyle='#e6d9bf';g.beginPath();g.moveTo(x-w/2,y);g.lineTo(x-w/2,y-h);g.lineTo(x,y-h-w*.28);g.lineTo(x+w/2,y-h);g.lineTo(x+w/2,y);g.closePath();g.fill();
+    g.fillStyle='rgba(120,100,90,.35)';g.fillRect(x,y-h,w/2,h);
+    g.fillStyle='#4a3a30';g.beginPath();g.arc(x,y-h*.62,w*.07,0,TAU);g.fill();g.fillRect(x-w*.08,y-h*.32,w*.16,h*.32);
+    g.strokeStyle='rgba(255,190,110,.9)';g.lineWidth=Math.max(1,M.s*.0025);g.beginPath();g.moveTo(x-w/2,y-h);g.lineTo(x,y-h-w*.28);g.lineTo(x+w/2,y-h);g.moveTo(tx,y-th);g.lineTo(tx+tw/2,y-th-tw*.9);g.lineTo(tx+tw,y-th);g.stroke();
+    // qualche albero attorno, davanti alla base
+    const R2=srnd(9);for(let i=0;i<7;i++){const ax=x+(R2()-.5)*w*2.2;g.fillStyle=R2()<.5?'#4f5932':'#5c6238';g.beginPath();g.arc(ax,y+M.s*(.002+R2()*.004),M.s*(.006+R2()*.005),0,TAU);g.fill();}}
   if(PSC.k==='l'){g.strokeStyle='#2a2a30';g.lineWidth=1;for(const u of[.552,.715,.171]){const v=pvRidge(u);g.beginPath();g.moveTo(M.X(u),M.Y(v));g.lineTo(M.X(u),M.Y(v-.012));g.stroke();}}});}
 // 3–4. il paese: le celle della foto diventano case, tetti e alberi. La luce viene dalla foto: i gruppi di colore più chiari
 // sono le case prese dalla luce (calde, dorate), gli altri in ombra (fresche, ma non cupe)
@@ -4289,15 +4301,20 @@ function pvHouse(){return layer((g,W,S)=>{const M=pvMap(),R=srnd(3),H=1034,Wp=25
     for(const [u,v] of pts.slice(1))for(let l=0;l<2;l++){g.fillStyle=pick(['#c99a3a','#a8752c','#6f8a3a','#d8b04a','#8a5a2a']);g.beginPath();g.ellipse(M.X(u+(R()-.5)*.01),M.Y(v+(R()-.5)*.02),M.s*.008,M.s*.004,R()*3,0,TAU);g.fill();}}});}
 const pvJobs=()=>(pvScene().k==='c'?[pvSky,pvFar,()=>pvTown(0),()=>pvTown(1),pvFgC]:[pvSky,pvFar,()=>pvTown(0),()=>pvTown(1),pvFg,pvHouse]);
 // inclinazione del telefono, se c'è il sensore
-addEventListener('deviceorientation',e=>{if(e.gamma==null)return;PNV.tilt=[clamp(e.gamma/25,-1,1),clamp(((e.beta||0)-45)/30,-1,1)];PNV.tiltT=performance.now();});
+// 0.29: conta quanto lo inclini rispetto a come lo tieni (la posizione di riposo si aggiorna piano), così l'effetto non arriva subito in fondo corsa
+addEventListener('deviceorientation',e=>{if(e.gamma==null)return;const g=e.gamma,b=e.beta||0,now=performance.now();
+  if(!PNV.base||now-PNV.tiltT>3000)PNV.base=[g,b];const k=Math.min(1,(now-PNV.tiltT)/4000);PNV.base[0]+=(g-PNV.base[0])*k;PNV.base[1]+=(b-PNV.base[1])*k;
+  PNV.tilt=[clamp((g-PNV.base[0])/14,-1,1),clamp((b-PNV.base[1])/14,-1,1)];PNV.tiltT=now;});
+// iPhone: il sensore va chiesto con un tocco
+addEventListener('pointerdown',function ask(){removeEventListener('pointerdown',ask);try{const D=window.DeviceOrientationEvent;if(D&&D.requestPermission)D.requestPermission().catch(()=>{});}catch(e){}});
 // disegno di un fotogramma: t = secondi da quando si vede, L = i livelli della scena
 function pvDraw(t,L,dt){const W=IV.W,S=IV.SH,M=pvMap(),C=PV_CFG[PSC.k],D=C.depth,pk=C.peak,pu=.5+.5*Math.sin(t*1.2);
-  const tl=PNV.tilt&&performance.now()-PNV.tiltT<1500?PNV.tilt:[Math.sin(t*.11),Math.sin(t*.07)*.5];IV.cx+=(tl[0]*W*.045-IV.cx)*Math.min(1,dt*3);IV.cy+=(tl[1]*S*.012-IV.cy)*Math.min(1,dt*3);
+  const tl=PNV.tilt&&performance.now()-PNV.tiltT<1500?PNV.tilt:[Math.sin(t*.11),Math.sin(t*.07)*.5];IV.cx+=(tl[0]*W*.09-IV.cx)*Math.min(1,dt*5);IV.cy+=(tl[1]*S*.045-IV.cy)*Math.min(1,dt*5);
   blit(L[0],0);
   if(PSC.sole){const su=PSC.sole[0]/1000,sv=.512-.07*Math.min(1,t/150);icam(.06);ix.globalCompositeOperation='lighter';ix.globalAlpha=.45;const gr=M.s*.22;ix.drawImage(soft('255,180,100'),M.X(su)-gr,M.Y(sv)-gr,2*gr,2*gr);
     ix.globalAlpha=1;ix.globalCompositeOperation='source-over';ix.fillStyle='#fff3cf';ix.beginPath();ix.arc(M.X(su),M.Y(sv),M.s*.013,0,TAU);ix.fill();}
   // il segno di Tanit che sorge dietro la cima: la sua luce accende il crinale e la parte alta del paese
-  const T=S*(PSC.k==='c'?.17:.24),rise=iease(Math.min(1,t/4)),tx=M.X(pk[0]),ty=M.Y(pk[1])+T*(.08+.5*(1-rise));
+  const T=S*(PSC.k==='c'?.17:.24),rise=iease(Math.min(1,t/4)),tx=M.X(pk[0]),ty=M.Y(pk[1])+T*(-.08+.55*(1-rise));
   icam(.07);ix.globalCompositeOperation='lighter';const lr=T*(1.5+.15*pu);ix.globalAlpha=.42+.15*pu;ix.drawImage(soft('255,150,60'),tx-lr,ty-lr*.75,2*lr,1.5*lr);
   ix.globalCompositeOperation='source-over';if(!PNV.tan||PNV.tan.T!==IV.SH*.36)PNV.tan=s7Tanit();ix.globalAlpha=(.88+.12*pu)*Math.min(1,t/1.2+.2);ix.drawImage(PNV.tan,tx-T/2,ty-T*.62,T,T);ix.globalAlpha=1;
   // uccelli lontani
