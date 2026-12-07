@@ -18,13 +18,13 @@ const CONFIG = { MOSTRA_SPACCIATORI: true };
 // Per cambiarlo basta questa riga: il build lo mette al posto di {{SUPIO}} in tutti i sorgenti (testi, battute, ritratti)
 const SUPIO = 'Supio';
 // ordine di caricamento: conta, perché i moduli usano const/let globali dei precedenti
-const MODULES = ['cantaro-strade.js', 'cantareddu-strade.js', 'core.js', 'interior.js', 'shops.js', 'story.js', 'intro.js', 'panorama.js', 'people.js', 'life.js', 'demo.js', 'ospedale.js', 'ospstrade.js', 'notte.js', 'ritratti.js', 'oschiri.js', 'luciennn.js', 'aerei.js', 'paese.js', 'cantaro.js', 'interni.js', 'stazione.js', 'cantareddu.js', 'codici.js', 'impostazioni.js', 'audio.js'];
+const MODULES = ['cantaro-strade.js', 'cantareddu-strade.js', 'correzioni.js', 'core.js', 'interior.js', 'shops.js', 'story.js', 'intro.js', 'panorama.js', 'people.js', 'life.js', 'demo.js', 'ospedale.js', 'ospstrade.js', 'notte.js', 'ritratti.js', 'oschiri.js', 'luciennn.js', 'aerei.js', 'paese.js', 'cantaro.js', 'interni.js', 'stazione.js', 'cantareddu.js', 'correzioni-dopo.js', 'codici.js', 'impostazioni.js', 'audio.js'];
 
 // musica vera della radio: assets/radio/<stazione>/*.mp3|ogg (vedi docs/radio.md). Il gioco non può elencare le cartelle, quindi lo fa il build
 const RADIO_FILES = {}, RDIR = join(ROOT, 'assets', 'radio');
 if (existsSync(RDIR)) for (const st of readdirSync(RDIR, { withFileTypes: true })) if (st.isDirectory())
   RADIO_FILES[st.name] = readdirSync(join(RDIR, st.name)).filter(f => /\.(mp3|ogg|m4a|opus)$/i.test(f)).sort().map(f => 'assets/radio/' + st.name + '/' + f);
-let js = "'use strict';\nlet INT=null,intReturn=null;\nconst D=" + src('data.json').trim() + ";\nconst FERMATE=" + readFileSync(join(ROOT, 'data', 'fermate.json'), 'utf8').trim() + ";\nconst BATTUTE=" + src('battute.json').trim() + ";\nconst RITRATTI=" + src('ritratti.json').trim() + ";\nconst CODVERO=" + src('codici-vero.json').trim() + ";\nconst CREDITI=" + src('crediti.json').trim() + ";\nconst RADIO_DATI=" + src('radio.json').trim() + ";\nconst PANO=" + src('panorama.json').trim() + ";\nconst PIANTE=" + src('interni.json').trim() + ";\nconst RADIO_FILES=" + JSON.stringify(RADIO_FILES) + ";\n" + Object.entries(CONFIG).map(([k, v]) => 'const ' + k + '=' + JSON.stringify(v) + ';').join('') + "\nconst VERSIONE=" + JSON.stringify(VERSION) + ";\n" +
+let js = "'use strict';\nlet INT=null,intReturn=null;\nconst D=" + src('data.json').trim() + ";\nconst FERMATE=" + readFileSync(join(ROOT, 'data', 'fermate.json'), 'utf8').trim() + ";\nconst BATTUTE=" + src('battute.json').trim() + ";\nconst RITRATTI=" + src('ritratti.json').trim() + ";\nconst CODVERO=" + src('codici-vero.json').trim() + ";\nconst CREDITI=" + src('crediti.json').trim() + ";\nconst RADIO_DATI=" + src('radio.json').trim() + ";\nconst PANO=" + src('panorama.json').trim() + ";\nconst PIANTE=" + src('interni.json').trim() + ";\nconst CORREZIONI=" +(existsSync(join(ROOT, 'data', 'correzioni.json')) ? readFileSync(join(ROOT, 'data', 'correzioni.json'), 'utf8').trim() : '{"versione":1,"correzioni":[]}') + ";\nconst RADIO_FILES=" + JSON.stringify(RADIO_FILES) + ";\n" + Object.entries(CONFIG).map(([k, v]) => 'const ' + k + '=' + JSON.stringify(v) + ';').join('') + "\nconst VERSIONE=" + JSON.stringify(VERSION) + ";\n" +
   MODULES.map(m => `/* ===== ${m} ===== */\n` + src(m)).join('\n');
 js = js.replaceAll('{{SUPIO}}', SUPIO);
 
@@ -34,6 +34,14 @@ writeFileSync(tmp, js);
 try { execFileSync(process.execPath, ['--check', tmp], { stdio: 'pipe' }); }
 catch (e) { console.error('ERRORE DI SINTASSI:\n' + e.stderr.toString()); process.exit(1); }
 
+const NL = String.fromCharCode(10);
+const jsEd = 'const EDITOR=1;' + NL + js + NL + '/* ===== editor.js ===== */' + NL + src('editor.js');
+writeFileSync(tmp, jsEd);
+try { execFileSync(process.execPath, ['--check', tmp], { stdio: 'pipe' }); }
+catch (e) { console.error('ERRORE DI SINTASSI (editor):' + NL + e.stderr.toString()); process.exit(1); }
+const page = (j, pre) => src('head.html').replaceAll('{{SUPIO}}', SUPIO).replace(/bozza [\d.]+/, 'bozza ' + VERSION).replaceAll('__VER__', VERSION).replace('<h3>Pausa</h3>', '<h3>Pausa</h3><p style="margin:-6px 0 8px;opacity:.6;font-size:12px">' + GIOCO + ' · ' + CAPITOLO + ' · ' + VERSION + '</p>') + (pre || '') + '<script>' + NL + j + NL + '</script>' + src('tail.html');
+// l'editor della mappa: stessa pagina e stesso codice del gioco, più editor.js e i suoi pannelli (non collegato dal gioco, niente service worker)
+writeFileSync(join(ROOT, 'editor.html'), page(jsEd, src('editor.html')).replace('<title>', '<title>Editor · '));
 let html = src('head.html').replaceAll('{{SUPIO}}', SUPIO).replace(/bozza [\d.]+/, 'bozza ' + VERSION).replaceAll('__VER__', VERSION).replace('<h3>Pausa</h3>', '<h3>Pausa</h3><p style="margin:-6px 0 8px;opacity:.6;font-size:12px">' + GIOCO + ' · ' + CAPITOLO + ' · ' + VERSION + '</p>') + '<script>\n' + js + '\n</script>' + src('tail.html');
 html = html.replace('<meta name="theme-color" content="#14181d">',
   '<meta name="theme-color" content="#14181d">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icons/icon-192.png">\n<meta name="apple-mobile-web-app-capable" content="yes">');
@@ -65,5 +73,5 @@ self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
   if(e.request.mode==='navigate'||p.endsWith('/')||p.endsWith('index.html')){e.respondWith(fetch(e.request,{cache:'no-store'}).then(keep).catch(()=>caches.match(e.request).then(r=>r||caches.match('index.html'))));return;}
   e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(keep)));});
 `);
-writeFileSync(join(ROOT, '_headers'), '/sw.js\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n');
+writeFileSync(join(ROOT, '_headers'), '/sw.js\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n/editor.html\n  Cache-Control: no-cache\n');
 console.log(`FURO ${VERSION}: index.html ${(html.length / 1e6).toFixed(2)} MB, cache resolza-v${VERSION}`);

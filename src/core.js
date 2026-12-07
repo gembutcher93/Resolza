@@ -42,18 +42,19 @@ function obbOf(p){let bl=0,ang=0;const n=p.length/2;for(let i=0;i<n;i++){const j
 const PRIO={motorway:7,trunk:7,footway:0,path:0,cycleway:0,steps:0,track:1,service:2,pedestrian:3,living_street:4,residential:4,unclassified:4,tertiary_link:5,tertiary:5,secondary_link:6,secondary:6,primary_link:7,primary:7};
 const ROADCOL={0:'#d4c6a4',1:'#ad8f60',2:'#4a4c51',3:'#c9b795',4:'#3f4146',5:'#3c3e43',6:'#393b40',7:'#36383d'};
 D.A.forEach((a,i)=>{const p=dec(a,1);addF({L:0,t:a[0],o:AREA_ORDER[a[0]],p,bb:bbOf(p),sp:D.AS&&D.AS[i]});});
-for(const s of D.SQ||[]){const p=dec(s,0);addF({L:0,t:13,o:AREA_ORDER[13],p,bb:bbOf(p)});}
+(D.SQ||[]).forEach((s,si)=>{const p=dec(s,0);if(p.length<6)return;addF({L:0,t:13,o:AREA_ORDER[13],p,bb:bbOf(p),si,pav:D.SQP&&D.SQP[si]});});// si: indice nei dati (editor), pav: pavimento scelto nell'editor
 for(const w of D.WW){const p=dec(w,1);const r=w[0]===1?80:w[0]===2?40:24;const b=bbOf(p);b[0]-=r;b[1]-=r;b[2]+=r;b[3]+=r;addF({L:1,t:w[0],p,bb:b});}
 const ROADS=[];
-for(const r of D.R){const p=dec(r,4);const cls=D.cls[r[0]],w=D.rw[r[0]]*PXM,b=bbOf(p);b[0]-=w;b[1]-=w;b[2]+=w;b[3]+=w;
-  ROADS.push(addF({L:2,cls,pr:PRIO[cls],w,ow:r[1],name:r[2]>=0?D.names[r[2]]:'',urb:r[3],p,bb:b}));}
+// D.RWX: larghezze cambiate a mano (data/correzioni.json); le strade cancellate restano senza punti, così gli indici non cambiano
+D.R.forEach((r,rdi)=>{const p=dec(r,4);if(p.length<4)return;const cls=D.cls[r[0]],w=(D.RWX&&D.RWX[rdi]!=null?D.RWX[rdi]:D.rw[r[0]])*PXM,b=bbOf(p);b[0]-=w;b[1]-=w;b[2]+=w;b[3]+=w;
+  ROADS.push(addF({L:2,cls,pr:PRIO[cls],w,ow:r[1],name:r[2]>=0?D.names[r[2]]:'',urb:r[3],p,bb:b,rdi}));});
 for(const r of D.RL){const p=dec(r,1),b=bbOf(p);b[0]-=30;b[1]-=30;b[2]+=30;b[3]+=30;addF({L:3,t:r[0],p,bb:b});}
 const ROOFS=['#b5583a','#a24c33','#c06a43','#9c5a3e','#b8714e','#a8452f','#b9633f','#97503a'];
 const BLDS=[],TETTOIE=[];
 // tettoie (pensiline, gazebo): non bloccano, si disegnano sopra auto e persone e diventano trasparenti quando ci passi sotto
 function addTettoia(p,fuel,col){const t=addF(Object.assign({L:5,fuel,col,p,bb:bbOf(p)},obbOf(p)));TETTOIE.push(t);return t;}
-D.B.forEach((b,bi)=>{const p=dec(b,1);if(D.RF&&bi in D.RF){addTettoia(p,D.RF[bi]===1);return;}
-  const f=addF(Object.assign({L:4,k:b[0],p,bb:bbOf(p)},obbOf(p)));f.ri=b[0]===1?ROOFS.length:((h2(BLDS.length,7)*ROOFS.length)|0);BLDS.push(f);});
+D.B.forEach((b,bi)=>{const p=dec(b,1);if(p.length<6)return;if(D.RF&&bi in D.RF){addTettoia(p,D.RF[bi]===1);return;}
+  const f=addF(Object.assign({L:4,k:b[0],p,bb:bbOf(p),bi},obbOf(p)));f.ri=b[0]===1?ROOFS.length:((h2(BLDS.length,7)*ROOFS.length)|0);BLDS.push(f);});
 // griglia collisioni edifici
 const BCS=500,BGW=Math.ceil(WX/BCS)+1,BGH=Math.ceil(WY/BCS)+1,bgrid=Array.from({length:BGW*BGH},()=>[]);
 function bgAdd(f){const b=f.bb;for(let y=Math.max(0,Math.floor(b[1]/BCS));y<=Math.min(BGH-1,Math.floor(b[3]/BCS));y++)
@@ -807,6 +808,8 @@ function cellTrees(ci,cx,cy){if(treeCache.has(ci))return treeCache.get(ci);const
 /* ---------- aree disegnate come sono: campi, parcheggi, piscine, cimiteri, piazze, giardini ----------
    Ogni area ha una sua immagine (in cache, ritagliata sul poligono) disegnata nel sistema dell'area: u lungo, v largo, origine al centro. */
 const AREA_SPR=new Map(),SPR_M=24;
+// pavimenti delle piazze (si sceglie nell'editor): colore e lato della lastra
+const PAVIMENTI={lastre:['#c4b9a4',15],cotto:['#b8714e',8],porfido:['#7d766d',5],asfalto:['#4a4c51',40],ghiaia:['#b3ad9a',4],granito:['#a9a8a3',22],erba:['#86aa55',30]};
 function areaKind(f){if(f.t===5)return f.sp||'campo';if(f.t===6)return'parcheggio';if(f.t===8)return'piscina';if(f.t===7)return'cimitero';if(f.t===13)return'piazza';
   if(f.t===1&&f.area>12000&&f.hw>70)return'giardino';return null;}
 function areaSprite(f){let s=AREA_SPR.get(f.id);if(s!==undefined){AREA_SPR.delete(f.id);AREA_SPR.set(f.id,s);return s;}
@@ -884,7 +887,7 @@ const PAINT={
       g.fillStyle='rgba(0,0,0,.25)';g.fillRect(u+2,v+3,10,22);g.fillStyle=m<.5?'#e9e5db':m<.8?'#d3cfc5':'#a9a59c';g.fillRect(u,v,10,22);
       g.fillStyle='#6d6a63';g.fillRect(u+4,v+3,2,7);g.fillRect(u+2,v+5,6,2);if(m<.35){g.fillStyle=['#e8473b','#f2b632','#e9e2f0'][(m*9|0)%3];circ(g,u+5,v+17,2.5,1);}}
     g.fillStyle='#22402a';for(let u=-L/2+20;u<L/2-10;u+=48){circ(g,u,-av/2-7,7,1);circ(g,u,av/2+7,7,1);}},
-  piazza:(g,L,W,R)=>{g.fillStyle='#c4b9a4';g.fillRect(-L/2-SPR_M,-W/2-SPR_M,L+2*SPR_M,W+2*SPR_M);const T=15;
+  piazza:(g,L,W,R,f)=>{const pv=PAVIMENTI[f&&f.pav]||PAVIMENTI.lastre;g.fillStyle=pv[0];g.fillRect(-L/2-SPR_M,-W/2-SPR_M,L+2*SPR_M,W+2*SPR_M);const T=pv[1];
     for(let u=-L/2-SPR_M;u<L/2+SPR_M;u+=T)for(let v=-W/2-SPR_M;v<W/2+SPR_M;v+=T){const m=R();g.fillStyle=m<.5?'rgba(255,255,255,.07)':'rgba(70,50,30,.07)';g.fillRect(u,v,T,T);}
     g.strokeStyle='rgba(90,75,55,.28)';g.lineWidth=1;g.beginPath();for(let u=-L/2-SPR_M;u<L/2+SPR_M;u+=T){g.moveTo(u,-W/2-SPR_M);g.lineTo(u,W/2+SPR_M);}
     for(let v=-W/2-SPR_M;v<W/2+SPR_M;v+=T){g.moveTo(-L/2-SPR_M,v);g.lineTo(L/2+SPR_M,v);}g.stroke();},
@@ -959,6 +962,9 @@ function drawBridge(B){const o=player.inCar||player,under=o.br===B&&o.lv===0;
   for(const s of[-1,1]){ctx.fillStyle='#2e3034';ctx.fillRect(-B.lh,s*B.wh-(s>0?3:0),2*B.lh,3);ctx.fillStyle='#6d7077';for(let u=-B.lh;u<=B.lh;u+=7)ctx.fillRect(u-1,s*B.wh-(s>0?4:-1)-1,2,3);}
   ctx.restore();ctx.globalAlpha=1;}
 let stamp=1;
+// livelli che l'editor può spegnere (nel gioco restano tutti accesi)
+const EDL={strade:1,marciapiedi:1,scale:1,edifici:1,ponti:1,verde:1,attivita:1,any:0};
+const EDL_FOOT=new Set(['footway','path','cycleway','pedestrian']),EDL_GREEN=new Set([1,2,3,5,10,12]);
 function render(){
   if(INT){renderInterior();if(started)storyDrawScreen();return;}
   ctx.setTransform(1,0,0,1,0,0);
@@ -970,6 +976,8 @@ function render(){
   for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++){const ci=gi(cx,cy);cells.push([ci,cx,cy]);for(const f of grid[ci]){if(f.stamp===stamp)continue;f.stamp=stamp;
     const b=f.bb;if(b[2]<vx0||b[0]>vx1||b[3]<vy0||b[1]>vy1)continue;
     if(!f.P)f.P=mkPath(f.p,f.L===0||f.L>=4);(f.L===0?AR:f.L===1?WA:f.L===2?RO:f.L===3?RA:f.L===5?TE:BL).push(f);}}
+  if(EDL.any){const keep=(arr,f)=>{for(let i=arr.length-1;i>=0;i--)if(!f(arr[i]))arr.splice(i,1);};
+    keep(RO,f=>f.cls==='steps'?EDL.scale:EDL_FOOT.has(f.cls)?EDL.marciapiedi:EDL.strade);if(!EDL.edifici){BL.length=0;TE.length=0;}if(!EDL.verde)keep(AR,f=>!EDL_GREEN.has(f.t));}
   AR.sort((a,b)=>a.o-b.o||(b.bb[2]-b.bb[0])*(b.bb[3]-b.bb[1])-(a.bb[2]-a.bb[0])*(a.bb[3]-a.bb[1]));
   for(const f of AR){if(f.t===2||f.t===3||f.t===10||f.t===12||f.t===9)continue;if(drawArea(f))continue;
     // acqua: riva di sabbia bagnata, poi l'acqua con un riflesso chiaro lungo il bordo e increspature leggere
@@ -982,8 +990,8 @@ function render(){
   for(const f of WA){if(f.t===2){ctx.fillStyle='#2f5e2a';const p=f.p;for(let i=2;i<p.length;i+=2){const L=Math.hypot(p[i]-p[i-2],p[i+1]-p[i-1]);for(let d=0;d<L;d+=70){const x=p[i-2]+(p[i]-p[i-2])*d/L,y=p[i-1]+(p[i+1]-p[i-1])*d/L;ctx.beginPath();ctx.arc(x,y,24,0,6.283);ctx.fill();}}continue;}
     const lw=f.t===1?80:24;ctx.strokeStyle='rgba(168,152,112,.9)';ctx.lineWidth=lw+20;ctx.stroke(f.P);ctx.strokeStyle='#4a86ad';ctx.lineWidth=lw;ctx.stroke(f.P);ctx.strokeStyle='rgba(180,220,240,.28)';ctx.lineWidth=lw*.3;ctx.stroke(f.P);}
   RO.sort((a,b)=>a.pr-b.pr);
-  ctx.strokeStyle='#aaa69c';for(const f of RO){if(f.urb&&f.pr>=2&&f.cls!=='pedestrian'){ctx.lineWidth=f.w+22;ctx.stroke(f.P);}}
-  ctx.strokeStyle='#8d897f';for(const f of RO){if(f.urb&&f.pr>=2&&f.cls!=='pedestrian'){ctx.lineWidth=f.w+6;ctx.stroke(f.P);}}
+  if(EDL.marciapiedi){ctx.strokeStyle='#aaa69c';for(const f of RO){if(f.urb&&f.pr>=2&&f.cls!=='pedestrian'){ctx.lineWidth=f.w+22;ctx.stroke(f.P);}}
+  ctx.strokeStyle='#8d897f';for(const f of RO){if(f.urb&&f.pr>=2&&f.cls!=='pedestrian'){ctx.lineWidth=f.w+6;ctx.stroke(f.P);}}}
   for(const f of RO){if(f.cls==='steps'){drawSteps(f);continue;}
     ctx.strokeStyle=ROADCOL[f.pr];ctx.lineWidth=f.w;ctx.stroke(f.P);}
   ctx.strokeStyle='rgba(240,232,200,.75)';ctx.lineWidth=2.5;ctx.setLineDash([28,36]);ctx.lineCap='butt';
@@ -1003,13 +1011,13 @@ function render(){
   for(const p of peds)if(p.lv===0&&vis(p))drawPed(p);
   for(const c of cars)if(c.lv===0&&vis(c))drawCar(c);
   const pUnder=!player.inCar&&player.lv===0;if(pUnder)drawPed(player,true);
-  for(const [ci] of cells){const bl=bridgeGrid.get(ci);if(bl)for(const B of bl)if(B.st!==stamp){B.st=stamp;drawBridge(B);}}
+  if(EDL.ponti)for(const [ci] of cells){const bl=bridgeGrid.get(ci);if(bl)for(const B of bl)if(B.st!==stamp){B.st=stamp;drawBridge(B);}}
   for(const p of peds)if((p.state==='dead'||p.state==='ko')&&p.lv!==0&&vis(p))drawPed(p);
   // i pedoni in piedi si disegnano come il giocatore: sopra tetti, scale e passaggi che tagliano le case (dopo i tetti, più giù);
   // restano sotto solo dentro un portico chiuso (il giocatore lontano) e sotto le tettoie
   for(const p of peds){if(p.state==='dead'||p.state==='ko'||p.lv===0||!vis(p)){p.top=0;continue;}const P=PORTICI.length?porticoAt(p.x,p.y):null;p.top=P?P.open>.5:pedOnTop(p);if(!p.top)drawPed(p);}
   storyDraw(vis);
-  drawDoors(vis);
+  if(EDL.attivita)drawDoors(vis);
   if(!player.inCar){const c=nearestCar();if(c){ctx.strokeStyle='rgba(242,182,50,'+(0.5+0.4*Math.sin(time*6))+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(c.x,c.y,30,0,6.283);ctx.stroke();}}
   for(const c of cars)if(c.lv!==0&&vis(c))drawCar(c);
   for(const d of DECOR)if(d.hi&&visR(d,d.r))d.hi(d);
@@ -1029,7 +1037,7 @@ function render(){
   for(const p of peds)if(p.top&&p.tet)drawPed(p);
   for(const t of TE)drawTettoia(t);
   drawAnimals(vis);
-  drawCanopy(cells,vis);
+  if(EDL.verde)drawCanopy(cells,vis);
   drawHillShade(vx0,vy0,vx1,vy1);
   if(!player.inCar&&!pUnder)drawPed(player,true);
   storyDrawTop();
