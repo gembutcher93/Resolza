@@ -43,6 +43,7 @@ const wait = ms => pg.waitForTimeout(ms);
 const flush = () => pg.evaluate(() => { let n = 0; while (dlgOpen && n++ < 50) nextLine(); });
 const tp = (x, y) => pg.evaluate(([x, y]) => { const v = player.inCar; if (v) { v.x = x; v.y = y; v.vx = v.vy = 0; } player.x = x; player.y = y; cam.x = x; cam.y = y; }, [x, y]);
 const act = () => pg.evaluate(() => { const l = ACT && ACT.label; if (ACT) ACT.fn(); return l || 'nessuno'; });
+if (process.argv[2] === '031') { await prova031(); console.log(errs.length ? 'ERRORI:'+String.fromCharCode(10) + errs.join(String.fromCharCode(10)) : 'Nessun errore JS'); await b.close(); srv.close(); process.exit(0); }
 if (process.argv[2] === '030') { await prova030(); console.log(errs.length ? 'ERRORI:'+String.fromCharCode(10) + errs.join(String.fromCharCode(10)) : 'Nessun errore JS'); await b.close(); srv.close(); process.exit(0); }
 if (process.argv[2] === '029') { await prova029(); console.log(errs.length ? 'ERRORI:'+String.fromCharCode(10) + errs.join(String.fromCharCode(10)) : 'Nessun errore JS'); await b.close(); srv.close(); process.exit(0); }
 if (process.argv[2] === '028') { await prova028(); console.log(errs.length ? 'ERRORI:'+String.fromCharCode(10) + errs.join(String.fromCharCode(10)) : 'Nessun errore JS'); await b.close(); srv.close(); process.exit(0); }
@@ -344,6 +345,7 @@ await prova027();
 await prova028();
 await prova029();
 await prova030();
+await prova031();
 console.log(errs.length ? 'ERRORI:\n' + errs.join('\n') : 'Nessun errore JS');
 await b.close(); srv.close();
 
@@ -688,7 +690,7 @@ async function prova029cantareddu() {
 async function prova030() {
   const tel = await b.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true }); // lo stesso telefono: stesse bozze
   const ep = await tel.newPage(); ep.on('pageerror', e => errs.push('editor: ' + e.message));
-  await ep.goto(BASE + 'editor.html?x=30405&y=25385&z=1'); await ep.waitForTimeout(2500);
+  await ep.goto(BASE + 'editor-app.html?x=30405&y=25385&z=1'); await ep.waitForTimeout(2500);
   console.log('editor della mappa:', await ep.evaluate(() => { const o = [];
     o.push(typeof ED === 'object' && document.querySelectorAll('#edtools .edb').length === ED_TOOLS.length && !menuOn && !introOn ? 'ok si apre con ' + ED_TOOLS.length + ' strumenti' : 'FAIL non si apre');
     localStorage.setItem(CORR_KEY, JSON.stringify({ versione: 1, correzioni: [{ id: 'prova', tipo: 'muro', punti: [[30424, 25397], [30432, 25391.5]], stile: 'muretto', ferma: 'tutti' }] })); return o.join(', '); }));
@@ -706,4 +708,25 @@ async function prova030() {
     const a0 = CARLO.alc; if (ACT) ACT.fn(); const hasPor = dlgOpen; while (dlgOpen) nextLine(); const a1 = CARLO.alc;
     CARLO.alc = 99; if (ACT) ACT.fn(); while (dlgOpen) nextLine(); await W8(400); const asleep = CARLO.sleep > 0 && n.lying, lab2 = ACT && ACT.label; CARLO.sleep = 0; CARLO.alc = 35; exitInterior();
     return [lab === 'PARLA' && hasPor ? 'ok si parla con lui' : 'FAIL parla ' + lab, a1 > a0 + 10 ? 'ok la barra sale quando gli parli' : 'FAIL barra', asleep && lab2 !== 'PARLA' ? 'ok a barra piena crolla e non risponde' : 'FAIL crollo'].join(', '); }));
+}
+
+// 0.31: oggetti nei dati, Hangar nel posto giusto, pendenze, editor v2 (guscio + mappa che si rifà)
+async function prova031() {
+  console.log('oggetti della mappa:', await pg.evaluate(() => { const n = OGG_REG.size, miss = Object.keys(OGGETTI.oggetti).filter(k => !OGG_REG.has(k));
+    return (n >= 128 && !miss.length ? 'ok ' + n + ' oggetti letti da src/oggetti.json' : 'FAIL ' + n + ' letti, non usati: ' + miss.slice(0, 5).join(', ')); }));
+  console.log('Hangar:', await pg.evaluate(() => { const ok = !!HANG_B && HANG_B.hl > HANG_B.hw && Math.hypot(HANG.cx / PXM - 29008, HANG.cy / PXM - 22585) < 15, d = nearestRoadPoint(HANG.door.x, HANG.door.y);
+    return (ok ? 'ok nel capannone in verticale' : 'FAIL capannone') + ', ' + (d && Math.hypot(d[0] - HANG.door.x, d[1] - HANG.door.y) < 250 ? 'ok porta verso la strada' : 'FAIL porta lontana dalla strada'); }));
+  console.log('pendenze:', await pg.evaluate(() => { if (INT) exitInterior(); if (player.inCar) { player.inCar = null; document.body.classList.remove('incar'); }
+    // la salita più ripida vicino al centro: a piedi si rallenta al massimo del 15%
+    let best = null; for (let i = 0; i < 400; i++) { const x = (30200 + Math.random() * 500) * PXM, y = (25150 + Math.random() * 500) * PXM, g = (hAt(x + 20, y) - hAt(x - 20, y)) / 4; if (!best || g > best.g) best = { x, y, g }; }
+    const f = clamp(1 - best.g * 2.6, 1 - PENDENZA.piedi, 1 + PENDENZA.giu);
+    return (f >= .849 ? 'ok a piedi al massimo −' + Math.round((1 - f) * 100) + '% (pendenza ' + Math.round(best.g * 100) + '%)' : 'FAIL rallenta del ' + Math.round((1 - f) * 100) + '%') + ', ' + (ROADS.some(f => roadSteep(f).length) ? 'ok vie in salita ombreggiate' : 'FAIL vie'); }));
+  const tel = await b.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true }), sh = await tel.newPage(); sh.on('pageerror', e => errs.push('guscio: ' + e.message));
+  await sh.goto(BASE + 'editor.html?x=30271&y=25370&z=1.2'); await sh.waitForTimeout(3500);
+  const app = () => sh.frames().find(f => f.url().includes('editor-app') && !f.url().includes('foto'));
+  await app().evaluate(() => { localStorage.removeItem(CORR_KEY); ED.corr = []; const o = edPickAll(30271.5, 25370.3).find(o => o.k === 'ponte'); ED.sel = o; const c = edSelCorr(true); c.da[0] -= 3; c.a[0] += 3; edChanged(); });
+  await sh.waitForTimeout(7000);
+  console.log('editor v2:', await app().evaluate(() => { const B = BRIDGES.find(B => B.bri != null && Math.abs(B.cx / PXM - 30271.25) < 3); const r = (B && 2 * B.lh / PXM > 12 ? 'ok il ponte si allunga e la mappa si rifà da sola' : 'FAIL ponte') + ', ' + (ED.sel && ED.sel.c ? 'ok la selezione resta' : 'FAIL selezione');
+    localStorage.removeItem(CORR_KEY); return r; }));
+  await tel.close();
 }

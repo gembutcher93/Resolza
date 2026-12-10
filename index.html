@@ -1634,7 +1634,7 @@ const OGGETTI={"versione":1,"_nota":"Oggetti della mappa messi a mano (prima era
   "loc.bar_il_cantaro": {"n":"Bar Il Cantaro","v":{"pos":[30156.3,25351.2],"porta":[30155.9,25348.2],"a":-1.724904443360335}},
   "loc.bar_nazionale": {"n":"Bar Nazionale","v":{"pos":[30487.5,25386],"porta":[30487.5,25390.3],"a":1.82}},
   "loc.cardinale_caffe": {"n":"Cardinale caffè","v":{"pos":[30357,25302],"porta":[30356.1,25298.7],"a":-1.338}},
-  "loc.hangar": {"n":"Hangar 07014: un punto dentro il capannone ([x, y, angolo se non c'è il capannone])","v":[28965,22670,-0.44]},
+  "loc.hangar": {"n":"Hangar 07014: un punto dentro il capannone ([x, y, angolo se non c'è il capannone])","v":[29008,22585,-0.44]},
   "loc.l_isola_fiorita_di_pietro_amati": {"n":"L'Isola fiorita di Pietro Amati","v":{"pos":[30283,25381],"porta":[30280.2,25381],"a":3.141592653589793}},
   "loc.la_centrale": {"n":"La Centrale","v":{"pos":[30310,25371],"porta":[30310,25366.4],"a":-1.795}},
   "loc.pizzeria_sanna": {"n":"Pizzeria Sanna","v":{"pos":[30165.2,25349.8],"porta":[30164.8,25346.9],"a":-1.724904443360335}},
@@ -1800,6 +1800,13 @@ const PASS=P('cantareddu.passaggio_canalis');
    Coordinate in metri, stessa proiezione dei dati (px = metri × 10). Nei dati D l'unità è 0,5 m.
    ===================================================================== */
 // URLQ, PROVA, CORR_KEY e CORR (l'elenco delle correzioni in uso) stanno in oggetti.js, che gira per primo.
+// 0.31: il terreno. 'terreno' = ritocchi a celle da 2 m ({celle:{"i,j":metri}}); 'livello' con altezza = area a quota (bordo a muro o a scarpata).
+// core.js li somma all'altimetria in hAt(): camminata, macchine, ombre e quota li vedono. Valgono anche per Godot (stessa griglia).
+const TERR=new Map(),TERR_Q=[],TERR_CELL=20;
+for(const c of CORR){if(c.tipo==='terreno'&&c.celle)for(const k in c.celle)TERR.set(k,(TERR.get(k)||0)+c.celle[k]);
+  if(c.tipo==='livello'&&c.altezza&&c.poligono&&c.poligono.length>2){const p=c.poligono.flatMap(([x,y])=>[x*10,y*10]);let a=1e18,b=1e18,e=-1e18,f=-1e18;
+    for(let i=0;i<p.length;i+=2){a=Math.min(a,p[i]);b=Math.min(b,p[i+1]);e=Math.max(e,p[i]);f=Math.max(f,p[i+1]);}TERR_Q.push({p,h:+c.altezza,sc:c.bordo==='scarpata',bb:[a,b,e,f]});}}
+const TERR_ON=TERR.size>0||TERR_Q.length>0;
 // per l'editor: quale correzione ha toccato quale elemento dei dati, e quelle che non hanno trovato il loro elemento
 const CORR_IDX={R:{},B:{},SQ:{}},CORR_ERR=[];
 {const Q=m=>Math.round(m*2),cls=n=>D.cls.indexOf(n);
@@ -1840,7 +1847,11 @@ const CORR_IDX={R:{},B:{},SQ:{}},CORR_ERR=[];
     edificio(c){let i=c.rif?findPoly(D.B,1,c.rif.centro):-1;if(c.rif&&i<0)return'edificio non trovato';const k=i>=0?D.B[i][0]:0;
       const ent=c.elimina?[k]:[k,...enc(c.poligono||dec(D.B[i],1))];if(i>=0)D.B[i]=ent;else{D.B.push(ent);i=D.B.length-1;}CORR_IDX.B[i]=c.id;
       if(c.piani!=null||c.altezza!=null){D.BH=D.BH||{};D.BH[i]={piani:c.piani,altezza:c.altezza};}},
-    ponte(c){if(!c.da||!c.a)return'ponte senza estremi';D.BR=D.BR||[];let k=cls(c.classe||'residential');if(k<0)k=cls('residential');D.BR.push([Q(c.da[0]),Q(c.da[1]),Q(c.a[0]),Q(c.a[1]),k]);}};
+    // ponte: nuovo, oppure uno dei dati (rif: i suoi estremi di prima) spostato, allungato, allargato o tolto
+    ponte(c){D.BR=D.BR||[];let i=-1;if(c.rif){for(let j=0;j<D.BR.length;j++){const b=D.BR[j];if(b.length<5)continue;const A=[b[0]/2,b[1]/2],B=[b[2]/2,b[3]/2];
+        if((near(A,c.rif.da,1)&&near(B,c.rif.a,1))||(near(A,c.rif.a,1)&&near(B,c.rif.da,1))){i=j;break;}}if(i<0)return'ponte non trovato';}
+      if(c.elimina){if(i>=0)D.BR[i]=[];return;}if(!c.da||!c.a)return'ponte senza estremi';let k=cls(c.classe||(i>=0?D.cls[D.BR[i][4]]:'residential'));if(k<0)k=cls('residential');
+      const ent=[Q(c.da[0]),Q(c.da[1]),Q(c.a[0]),Q(c.a[1]),k];if(c.larghezza)ent.push(c.larghezza);if(i>=0)D.BR[i]=ent;else D.BR.push(ent);}};
   for(const c of CORR){const f=apply[c.tipo];if(!f)continue;try{const e=f(c);if(e)CORR_ERR.push({id:c.id,tipo:c.tipo,e});}catch(err){CORR_ERR.push({id:c.id,tipo:c.tipo,e:String(err)});}}
   if(CORR_ERR.length)console.warn('correzioni non applicate',CORR_ERR);}
 
@@ -1859,8 +1870,19 @@ function pip(p,x,y){let c=false;const n=p.length/2;for(let i=0,j=n-1;i<n;j=i++){
 
 /* ---------- rilievi ---------- */
 const HG=D.HG,HGB=Uint8Array.from(atob(HG.b),c=>c.charCodeAt(0)),HGV=Uint8Array.from(atob(HG.v),c=>c.charCodeAt(0)),HCELL=HG.c*PXM;
+// 0.31: le pendenze, regolabili da qui. piedi = quanto rallenta al massimo in salita a piedi (0,15 = −15%), giu = quanto si va più svelti in discesa,
+// camera = quanto la camera si inclina e guarda verso la salita (0 = niente), vie = quanto si scuriscono le vie in salita e le frecce (0 = niente)
+const PENDENZA={piedi:.15,giu:.08,camera:1,vie:1};
+const CAMT={k:0,a:0,ox:0,oy:0};
 const hValid=i=>(HGV[i>>3]>>(7-(i&7)))&1;
-function hAt(x,y){let gx=clamp(x/HCELL,0,HG.w-1.001),gy=clamp(y/HCELL,0,HG.h-1.001);const ix=gx|0,iy=gy|0,fx=gx-ix,fy=gy-iy,i=iy*HG.w+ix;
+// 0.31: il terreno ritoccato con l'editor (pennelli e aree a quota, vedi correzioni.js) si somma all'altimetria
+function hAt(x,y){return hAt0(x,y)+(TERR_ON?terrD(x,y):0);}
+function terrD(x,y){const c=TERR_CELL,gx=x/c-.5,gy=y/c-.5,i=Math.floor(gx),j=Math.floor(gy),fx=gx-i,fy=gy-j,g=(a,b)=>TERR.get(a+','+b)||0;
+  let d=(g(i,j)*(1-fx)+g(i+1,j)*fx)*(1-fy)+(g(i,j+1)*(1-fx)+g(i+1,j+1)*fx)*fy;
+  for(const q of TERR_Q){const b=q.bb,m=q.sc?30:0;if(x<b[0]-m||x>b[2]+m||y<b[1]-m||y>b[3]+m)continue;if(pip(q.p,x,y)){d+=q.h;continue;}
+    if(q.sc){let e=1e18;for(let k=0;k<q.p.length;k+=2){const k2=(k+2)%q.p.length;e=Math.min(e,segD2(x,y,q.p[k],q.p[k+1],q.p[k2],q.p[k2+1]));}e=Math.sqrt(e);if(e<30)d+=q.h*(1-e/30);}}
+  return d;}
+function hAt0(x,y){let gx=clamp(x/HCELL,0,HG.w-1.001),gy=clamp(y/HCELL,0,HG.h-1.001);const ix=gx|0,iy=gy|0,fx=gx-ix,fy=gy-iy,i=iy*HG.w+ix;
   return HG.mn+HG.st*((HGB[i]*(1-fx)+HGB[i+1]*fx)*(1-fy)+(HGB[i+HG.w]*(1-fx)+HGB[i+HG.w+1]*fx)*fy);}
 const shadeCv=document.createElement('canvas');shadeCv.width=HG.w;shadeCv.height=HG.h;
 (()=>{const x=shadeCv.getContext('2d'),id=x.createImageData(HG.w,HG.h),hv=(a,b)=>HG.mn+HG.st*HGB[clamp(b,0,HG.h-1)*HG.w+clamp(a,0,HG.w-1)];
@@ -1960,12 +1982,13 @@ function slopeAt(x,y){const i=clamp(Math.round(x/HCELL),0,HG.w-1),j=clamp(Math.r
    Sopra: la ringhiera blocca i fianchi. Sotto: le spalle del ponte bloccano le testate.
    Per aggiungere un ponte a mano: BRIDGE([x1,y1,x2,y2] in metri, classe della strada di sopra). */
 const BRIDGES=[],bridgeGrid=new Map();
-function BRIDGE(x1,y1,x2,y2,cls){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,w=D.rw[D.cls.indexOf(cls)]*PXM;
+function BRIDGE(x1,y1,x2,y2,cls,wm){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,w=(wm||D.rw[D.cls.indexOf(cls)])*PXM;
   const B={cx:(x1+x2)/2,cy:(y1+y2)/2,ux:dx/L,uy:dy/L,ang:Math.atan2(dy,dx),lh:L/2+10,w,wh:w/2+11,pr:PRIO[cls],st:0};B.zh=B.wh+30;
   const r=Math.hypot(B.lh+60,B.zh+40);for(let cy=Math.floor((B.cy-r)/CS);cy<=Math.floor((B.cy+r)/CS);cy++)for(let cx=Math.floor((B.cx-r)/CS);cx<=Math.floor((B.cx+r)/CS);cx++){
     const k=gi(cx,cy);if(!bridgeGrid.has(k))bridgeGrid.set(k,[]);bridgeGrid.get(k).push(B);}
   BRIDGES.push(B);return B;}
-for(const b of D.BR||[])BRIDGE(b[0]*U,b[1]*U,b[2]*U,b[3]*U,D.cls[b[4]]);
+// D.BR: [x1,y1,x2,y2,classe,(larghezza m)] in mezzi metri; quelli tolti dall'editor restano vuoti (gli indici non cambiano)
+(D.BR||[]).forEach((b,bri)=>{if(b.length<5)return;const B=BRIDGE(b[0]*U,b[1]*U,b[2]*U,b[3]*U,D.cls[b[4]],b[5]);B.bri=bri;B.m=[b[0]/2,b[1]/2,b[2]/2,b[3]/2];});
 let BU=0,BV=0;
 function bridgeAt(x,y){const c=bridgeGrid.get(gi(Math.floor(x/CS),Math.floor(y/CS)));if(!c)return null;
   for(const B of c){const rx=x-B.cx,ry=y-B.cy,u=rx*B.ux+ry*B.uy,v=ry*B.ux-rx*B.uy;if(Math.abs(u)<B.lh&&Math.abs(v)<B.zh){BU=u;BV=v;return B;}}return null;}
@@ -2083,7 +2106,9 @@ const crom=(a,b,c,d,t)=>b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a)));
 function shadeAt(x,y){const gx=x/HCELL,gy=y/HCELL,ix=Math.floor(gx),iy=Math.floor(gy),fx=gx-ix,fy=gy-iy,W=HG.w;let r0=0,r1=0,r2=0,r3=0;
   const c0=clamp(ix-1,0,W-1),c1=clamp(ix,0,W-1),c2=clamp(ix+1,0,W-1),c3=clamp(ix+2,0,W-1);
   for(let k=0;k<4;k++){const j=clamp(iy-1+k,0,HG.h-1)*W,v=crom(SHN[j+c0],SHN[j+c1],SHN[j+c2],SHN[j+c3],fx);if(k===0)r0=v;else if(k===1)r1=v;else if(k===2)r2=v;else r3=v;}
-  return crom(r0,r1,r2,r3,fy);}
+  const v=crom(r0,r1,r2,r3,fy);if(!TERR_ON)return v;
+  // i ritocchi del terreno fanno la loro ombra (luce da nord-ovest, come le colline)
+  const dx=(terrD(x+10,y)-terrD(x-10,y))/2*3.4,dy=(terrD(x,y+10)-terrD(x,y-10))/2*3.4;if(!dx&&!dy)return v;return v+((dx*.5+dy*.5+.7071)/Math.hypot(dx,dy,1)-.7071);}
 const shadeCache=new Map();
 function shadeChunk(cx,cy){const key=gKey(cx,cy);let c=shadeCache.get(key);if(c){shadeCache.delete(key);shadeCache.set(key,c);return c;}
   c=shadeCache.size>=90?shadeCache.get(shadeCache.keys().next().value):null;if(c)shadeCache.delete(shadeCache.keys().next().value);else c=mkCv(GN,GN);
@@ -2563,7 +2588,7 @@ function stepFoot(dt){curO=INT?null:player;stepFoot2(dt);curO=null;if(!INT)updLv
 function stepFoot2(dt){
   let jx=(kd('KeyD','ArrowRight')?1:0)-(kd('KeyA','ArrowLeft')?1:0),jy=(kd('KeyS','ArrowDown')?1:0)-(kd('KeyW','ArrowUp')?1:0);
   let m=Math.hypot(jx,jy);if(m>0){jx/=m;jy/=m;m=1;}if(joy.mag>0.15){jx=joy.x/(joy.mag||1);jy=joy.y/(joy.mag||1);m=joy.mag;}
-  if(m>0){const slp=INT?0:(hAt(player.x+jx*20,player.y+jy*20)-hAt(player.x-jx*20,player.y-jy*20))/4,sp=95*m*clamp(1-slp*2.6,0.4,1.3)*(INT?1:forestAt(player.x,player.y)?0.78:vegC(player.x,player.y)===2?0.85:1),nx=player.x+jx*sp*dt,ny=player.y+jy*sp*dt;if(freeCircle(nx,player.y,7)&&(INT||!trunkHit(nx,player.y,6)))player.x=nx;if(freeCircle(player.x,ny,7)&&(INT||!trunkHit(player.x,ny,6)))player.y=ny;
+  if(m>0){const slp=INT?0:(hAt(player.x+jx*20,player.y+jy*20)-hAt(player.x-jx*20,player.y-jy*20))/4,_s=(player.slp=slp,player.run=m),sp=95*m*clamp(1-slp*2.6,1-PENDENZA.piedi,1+PENDENZA.giu)*(INT?1:forestAt(player.x,player.y)?0.78:vegC(player.x,player.y)===2?0.85:1),nx=player.x+jx*sp*dt,ny=player.y+jy*sp*dt;if(freeCircle(nx,player.y,7)&&(INT||!trunkHit(nx,player.y,6)))player.x=nx;if(freeCircle(player.x,ny,7)&&(INT||!trunkHit(player.x,ny,6)))player.y=ny;
     player.a=Math.atan2(jy,jx);player.walk+=dt*sp*0.25;}
   for(const c of cars){const dx=player.x-c.x,dy=player.y-c.y,d=Math.hypot(dx,dy);if(d<22&&d>0.1&&!lvClash(player,c)){const nx=c.x+dx/d*22,ny=c.y+dy/d*22;if(freeCircle(nx,ny,7)){player.x=nx;player.y=ny;}}}}
 function collisions(){
@@ -2615,7 +2640,12 @@ function update(dt){
   storyUpdate(dt);
   if(player.hp<=0)return gameOver('FATTO FUORI');
   const tg=player.inCar||player,sp=player.inCar?Math.hypot(tg.vx,tg.vy):0,lx=player.inCar?tg.vx*0.4:0,ly=player.inCar?tg.vy*0.4:0,k=Math.min(1,dt*4.5);
-  cam.x+=(tg.x+lx-cam.x)*k;cam.y+=(tg.y+ly-cam.y)*k;
+  // in salita: la camera guarda un po' verso l'alto e si inclina appena; il personaggio si china e, se corre a lungo, ha il fiatone
+  {const air=player.inCar&&(player.inCar.heli||player.inCar.plane)&&player.inCar.alt>.05,gx=air?0:(hAt(tg.x+60,tg.y)-hAt(tg.x-60,tg.y))/12,gy=air?0:(hAt(tg.x,tg.y+60)-hAt(tg.x,tg.y-60))/12,gs=Math.hypot(gx,gy),q=Math.min(1,dt*1.5);
+    CAMT.k+=(Math.min(.05,gs*.35)*PENDENZA.camera-CAMT.k)*q;if(gs>.01)CAMT.a=Math.atan2(gy,gx);const off=Math.min(45,gs*380)*PENDENZA.camera;CAMT.ox+=((gs>.01?gx/gs*off:0)-CAMT.ox)*q;CAMT.oy+=((gs>.01?gy/gs*off:0)-CAMT.oy)*q;
+    const up=!player.inCar&&(player.run||0)>.05?Math.max(0,player.slp||0):0;player.lean=(player.lean||0)+(clamp(up*7,0,1)-(player.lean||0))*Math.min(1,dt*4);
+    player.fiato=(player.run||0)>.8&&up>.06?Math.min(12,(player.fiato||0)+dt):Math.max(0,(player.fiato||0)-dt*.6);player.run=0;}
+  cam.x+=(tg.x+lx+CAMT.ox-cam.x)*k;cam.y+=(tg.y+ly+CAMT.oy-cam.y)*k;
   const zt=baseZ*userZoom*(player.inCar?(player.inCar.plane?1.05-0.62*player.inCar.alt:player.inCar.heli?1.05-0.42*player.inCar.alt:1.05-0.4*Math.min(1,sp/370)):1.75);cam.z+=(zt-cam.z)*Math.min(1,dt*1.8);
   infoT-=dt;if(infoT<=0){infoT=0.4;const dn=districtAt(player.x,player.y);if(dn!==curDistrict){curDistrict=dn;showDistrict(dn);}curStreet=streetAt(player.x,player.y);curAlt=Math.round(hAt(player.x,player.y));}}
 
@@ -2816,7 +2846,9 @@ function render(){
   if(INT){renderInterior();if(started)storyDrawScreen();return;}
   ctx.setTransform(1,0,0,1,0,0);
   const z=cam.z,s=DPR*z;ctx.setTransform(s,0,0,s,cv.width/2-s*cam.x,cv.height/2-s*cam.y);
-  const hw=W/(2*z),hh=H/(2*z),vx0=cam.x-hw,vy0=cam.y-hh,vx1=cam.x+hw,vy1=cam.y+hh;
+  // la camera inclinata in salita: il mondo si accorcia appena nel verso della pendenza (come guardare un pendio un po' di sbieco)
+  const tk=CAMT.k>.003?CAMT.k:0;if(tk){ctx.translate(cam.x,cam.y);ctx.rotate(CAMT.a);ctx.scale(1-tk,1);ctx.rotate(-CAMT.a);ctx.translate(-cam.x,-cam.y);}
+  const hw=W/(2*z)/(1-tk),hh=H/(2*z)/(1-tk),vx0=cam.x-hw,vy0=cam.y-hh,vx1=cam.x+hw,vy1=cam.y+hh;
   drawGround(vx0,vy0,vx1,vy1);
   stamp++;sprMade=0;pBudget=5;const AR=[],WA=[],RO=[],RA=[],BL=[],TE=[],cells=[];
   const cx0=Math.floor(vx0/CS),cx1=Math.floor(vx1/CS),cy0=Math.floor(vy0/CS),cy1=Math.floor(vy1/CS);
@@ -2841,6 +2873,11 @@ function render(){
   ctx.strokeStyle='#8d897f';for(const f of RO){if(f.urb&&f.pr>=2&&f.cls!=='pedestrian'){ctx.lineWidth=f.w+6;ctx.stroke(f.P);}}}
   for(const f of RO){if(f.cls==='steps'){drawSteps(f);continue;}
     ctx.strokeStyle=ROADCOL[f.pr];ctx.lineWidth=f.w;ctx.stroke(f.P);}
+  // le vie in salita: più scure in basso e più chiare in alto, con le frecce leggere verso l'alto
+  if(PENDENZA.vie)for(const f of RO){if(f.cls==='steps')continue;const S=roadSteep(f);if(!S.length)continue;ctx.lineCap='butt';ctx.lineWidth=f.w;
+    for(const q of S){ctx.strokeStyle='rgba(10,8,6,'+q[4]+')';ctx.beginPath();ctx.moveTo(q[0],q[1]);ctx.lineTo((q[0]+q[2])/2,(q[1]+q[3])/2);ctx.stroke();ctx.strokeStyle='rgba(255,250,235,'+q[4]*.5+')';ctx.beginPath();ctx.moveTo((q[0]+q[2])/2,(q[1]+q[3])/2);ctx.lineTo(q[2],q[3]);ctx.stroke();
+      ctx.strokeStyle='rgba(240,236,220,'+Math.min(.45,q[4]*2)+')';ctx.lineWidth=2;const L=Math.hypot(q[2]-q[0],q[3]-q[1]),ux=(q[2]-q[0])/L,uy=(q[3]-q[1])/L,a=Math.min(f.w*.25,9);
+      for(let t=70;t<L-30;t+=140){const x=q[0]+ux*t,y=q[1]+uy*t;ctx.beginPath();ctx.moveTo(x-ux*a-uy*a,y-uy*a+ux*a);ctx.lineTo(x,y);ctx.lineTo(x-ux*a+uy*a,y-uy*a-ux*a);ctx.stroke();}ctx.lineWidth=f.w;}ctx.lineCap='round';}
   ctx.strokeStyle='rgba(240,232,200,.75)';ctx.lineWidth=2.5;ctx.setLineDash([28,36]);ctx.lineCap='butt';
   for(const f of RO)if(f.pr>=4&&!f.ow&&f.w>=60)ctx.stroke(f.P);
   ctx.setLineDash([]);ctx.lineCap='round';
@@ -2932,8 +2969,15 @@ function drawCar(c){const sp=carSprite(c.model||'panda',c.color);ctx.save();ctx.
   if(c.police){const on=(time*6|0)%2===0;ctx.fillStyle=on?'#2d7bff':'#cfe2ff';ctx.fillRect(-3,-7,5,6);ctx.fillStyle=on?'#cfe2ff':'#2d7bff';ctx.fillRect(-3,1,5,6);
     if(c.ai==='police'&&wanted>0){ctx.fillStyle=on?'rgba(45,123,255,.22)':'rgba(200,220,255,.12)';ctx.beginPath();ctx.arc(-1,0,36,0,6.283);ctx.fill();}}
   ctx.restore();}
+// i tratti in salita di una via (calcolati una volta): [da x,y (in basso), a x,y (in alto), quanto scurire]
+function roadSteep(f){if(f.steep)return f.steep;f.steep=[];const P=f.p;for(let i=2;i<P.length;i+=2){const ax=P[i-2],ay=P[i-1],bx=P[i],by=P[i+1],L=Math.hypot(bx-ax,by-ay);if(L<60)continue;
+  const ha=hAt(ax,ay),hb=hAt(bx,by),sl=Math.abs(hb-ha)/(L/PXM);if(sl<.05)continue;const al=Math.min(.22,(sl-.04)*1.4)*PENDENZA.vie;f.steep.push(ha<hb?[ax,ay,bx,by,al]:[bx,by,ax,ay,al]);}return f.steep;}
 function drawPed(p,isPlayer){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);
-  if(isPlayer){drawPerson(ctx,player.look,{walk:player.walk,atk:player.atk,weapon:player.weapon,a:player.a});ctx.restore();return;}
+  if(isPlayer){const ln=player.lean||0;if(ln>.05&&!player.inCar){ctx.translate(ln*2.5,0);ctx.scale(1+ln*.06,1-ln*.04);}
+    drawPerson(ctx,player.look,{walk:player.walk,atk:player.atk,weapon:player.weapon,a:player.a});
+    // il fiatone: nuvolette di fiato davanti alla faccia
+    if((player.fiato||0)>4){const ph=(time*1.6)%1;ctx.fillStyle='rgba(255,255,255,'+(.55*(1-ph))+')';for(let k=0;k<2;k++){ctx.beginPath();ctx.arc(9+ph*9+k*3,(k?-2:2)*(1+ph),1.6+ph*2.2,0,6.283);ctx.fill();}}
+    ctx.restore();return;}
   if(p.state==='ko'){ctx.fillStyle=p.shirt;ctx.fillRect(-8,-5,14,10);ctx.fillStyle=p.hair;ctx.beginPath();ctx.arc(9,0,4,0,6.283);ctx.fill();
     ctx.restore();ctx.save();ctx.translate(p.x,p.y-14);ctx.rotate(time*3);ctx.fillStyle='#ffe27a';for(let k=0;k<3;k++){const a=k*2.09;ctx.beginPath();ctx.arc(Math.cos(a)*6,Math.sin(a)*3,1.6,0,6.283);ctx.fill();}ctx.restore();return;}
   if(p.state==='dead'){ctx.fillStyle='rgba(120,10,10,.75)';for(let k=0;k<5;k++){const s=h2(p.seed|0,k);ctx.beginPath();ctx.arc((s-.5)*16,(h2(k,p.seed|0)-.5)*16,4+s*6,0,6.283);ctx.fill();}
@@ -5936,8 +5980,11 @@ if(MOSTRA_SPACCIATORI){{const m0=demoMini;demoMini=function(c,ox,oy,sc){m0(c,ox,
 /* ==[7]== l'Hangar: discoteca nella zona artigianale di Pontezzi (San Nicola). Sempre aperto: dentro è sempre notte ========== */
 const HANG_M=P('loc.hangar');
 const HANG_B=(()=>{const x=HANG_M[0]*PXM,y=HANG_M[1]*PXM;for(const f of bgrid[Math.floor(y/BCS)*BGW+Math.floor(x/BCS)])if(f.L===4&&pip(f.p,x,y))return f;return null;})();
-const HANG=(()=>{const f=HANG_B,cx=f?f.cx:HANG_M[0]*PXM,cy=f?f.cy:HANG_M[1]*PXM,ang=f?f.ang:HANG_M[2],ux=Math.cos(ang),uy=Math.sin(ang);let nx=Math.sin(ang),ny=-Math.cos(ang);if(ny>0){nx=-nx;ny=-ny;}// lato verso la strada (nord)
-  const door=wallDoor((cx+nx*(f?f.hw+40:140))/PXM,(cy+ny*(f?f.hw+40:140))/PXM,-nx,-ny);return{cx,cy,ang,ux,uy,nx,ny,door};})();
+// 0.31: la porta va sul lato del capannone più vicino a una strada (uno dei quattro); u = lungo quel muro, n = fuori dalla porta
+const HANG=(()=>{const f=HANG_B,cx=f?f.cx:HANG_M[0]*PXM,cy=f?f.cy:HANG_M[1]*PXM,ang=f?f.ang:HANG_M[2],ax=Math.cos(ang),ay=Math.sin(ang),hw=f?f.hw:100,hl=f?f.hl:150;
+  let best=null;for(const [nx,ny,off] of[[ay,-ax,hw],[-ay,ax,hw],[ax,ay,hl],[-ax,-ay,hl]]){const px=cx+nx*(off+150),py=cy+ny*(off+150),r=nearestRoadPoint(px,py),d=r?Math.hypot(r[0]-px,r[1]-py):1e9;
+    if(!best||d<best.d)best={nx,ny,off,d};}
+  const {nx,ny,off}=best,ux=-ny,uy=nx,door=wallDoor((cx+nx*(off+40))/PXM,(cy+ny*(off+40))/PXM,-nx,-ny);return{cx,cy,ang,ux,uy,nx,ny,door};})();
 const pHangar={i:9000+POIS.length,c:0,n:'Hangar 07014',t:'nightclub',custom:'hangar',x:HANG.cx,y:HANG.cy,door:HANG.door};POIS.push(pHangar);
 // fuori: la fila davanti alla porta e le macchine parcheggiate nel piazzale
 const QUEUE=[];for(let k=0;k<9;k++){const s=k*13+18;QUEUE.push({x:HANG.door.x+HANG.nx*18+HANG.ux*s,y:HANG.door.y+HANG.ny*18+HANG.uy*s,a:Math.atan2(-HANG.uy,-HANG.ux)+(Math.random()-.5)*.6,look:randomLook(pick(HAIR),pick(SHIRTS)),bub:null,bt:0});}
@@ -7422,7 +7469,7 @@ const CORR_WALLS=[],CORR_FOOT=[],CORR_LV=[],CORR_OBJ=[];
       CORR_WALLS.push(c);},
     livello(c){const P=c.poligono;if(!P||P.length<3)return'livello senza contorno';const p=PP(P);RAISED.push({p,bb:bbOf(p),allow:()=>false});
       // bordo con il muretto: si passa solo vicino ai collegamenti (scale, rampe)
-      if(c.bordo){const G=c.collegamenti||[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);let t0=0;
+      if(c.bordo&&c.bordo!=='scarpata'&&c.bordo!=='nessuno'){const G=c.collegamenti||[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);let t0=0;
         const cuts=G.map(g=>{const t=((g[0]-a[0])*(b[0]-a[0])+(g[1]-a[1])*(b[1]-a[1]))/(L*L),d=Math.abs((g[0]-a[0])*(b[1]-a[1])-(g[1]-a[1])*(b[0]-a[0]))/L;return d<2.5&&t>-.1&&t<1.1?t*L:null;}).filter(v=>v!=null).sort((x,y)=>x-y);
         for(const k of[...cuts,L+99]){const t1=Math.min(L,k-1.6);if(t1-t0>.3)CORR_FOOT.push([M(a[0]+(b[0]-a[0])*t0/L),M(a[1]+(b[1]-a[1])*t0/L),M(a[0]+(b[0]-a[0])*t1/L),M(a[1]+(b[1]-a[1])*t1/L)]);t0=k+1.6;}}}
       CORR_LV.push(c);},
@@ -7461,7 +7508,7 @@ function corrDrawObj(g,c,M){const X=M(c.pos[0]),Y=M(c.pos[1]),a=c.angolo||0;g.sa
   g.restore();}
 if(CORR_WALLS.length||CORR_LV.length||CORR_OBJ.length)DECOR.push({x:0,y:0,r:1e9,lo(){const M=v=>v*PXM;
   for(const c of CORR_LV){ctx.beginPath();c.poligono.forEach(([x,y],i)=>i?ctx.lineTo(M(x),M(y)):ctx.moveTo(M(x),M(y)));ctx.closePath();ctx.fillStyle=c.quota==='basso'?'rgba(15,20,35,.2)':'rgba(255,250,235,.1)';ctx.fill();
-    if(c.bordo){ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=7;ctx.save();ctx.translate(4,5);ctx.stroke();ctx.restore();ctx.strokeStyle='#9a9282';ctx.lineWidth=5;ctx.stroke();}}
+    if(c.bordo&&c.bordo!=='scarpata'&&c.bordo!=='nessuno'){ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=7;ctx.save();ctx.translate(4,5);ctx.stroke();ctx.restore();ctx.strokeStyle='#9a9282';ctx.lineWidth=5;ctx.stroke();}}
   for(const c of CORR_WALLS)corrDrawWall(ctx,c,M);for(const c of CORR_OBJ)if(c.cosa!=='albero'&&c.cosa!=='lampione')corrDrawObj(ctx,c,M);},
   hi(){const M=v=>v*PXM;for(const c of CORR_OBJ)if(c.cosa==='lampione'){corrDrawObj(ctx,c,M);const X=M(c.pos[0]),Y=M(c.pos[1]),g=ctx.createRadialGradient(X,Y,2,X,Y,60);g.addColorStop(0,'rgba(255,230,160,.18)');g.addColorStop(1,'rgba(255,230,160,0)');ctx.fillStyle=g;ctx.fillRect(X-60,Y-60,120,120);}}});
 // ---------- "Prova nel gioco": parte subito nel punto dell'editor, con le bozze, e non salva niente ----------

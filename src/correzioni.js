@@ -8,6 +8,13 @@
    Coordinate in metri, stessa proiezione dei dati (px = metri × 10). Nei dati D l'unità è 0,5 m.
    ===================================================================== */
 // URLQ, PROVA, CORR_KEY e CORR (l'elenco delle correzioni in uso) stanno in oggetti.js, che gira per primo.
+// 0.31: il terreno. 'terreno' = ritocchi a celle da 2 m ({celle:{"i,j":metri}}); 'livello' con altezza = area a quota (bordo a muro o a scarpata).
+// core.js li somma all'altimetria in hAt(): camminata, macchine, ombre e quota li vedono. Valgono anche per Godot (stessa griglia).
+const TERR=new Map(),TERR_Q=[],TERR_CELL=20;
+for(const c of CORR){if(c.tipo==='terreno'&&c.celle)for(const k in c.celle)TERR.set(k,(TERR.get(k)||0)+c.celle[k]);
+  if(c.tipo==='livello'&&c.altezza&&c.poligono&&c.poligono.length>2){const p=c.poligono.flatMap(([x,y])=>[x*10,y*10]);let a=1e18,b=1e18,e=-1e18,f=-1e18;
+    for(let i=0;i<p.length;i+=2){a=Math.min(a,p[i]);b=Math.min(b,p[i+1]);e=Math.max(e,p[i]);f=Math.max(f,p[i+1]);}TERR_Q.push({p,h:+c.altezza,sc:c.bordo==='scarpata',bb:[a,b,e,f]});}}
+const TERR_ON=TERR.size>0||TERR_Q.length>0;
 // per l'editor: quale correzione ha toccato quale elemento dei dati, e quelle che non hanno trovato il loro elemento
 const CORR_IDX={R:{},B:{},SQ:{}},CORR_ERR=[];
 {const Q=m=>Math.round(m*2),cls=n=>D.cls.indexOf(n);
@@ -48,6 +55,10 @@ const CORR_IDX={R:{},B:{},SQ:{}},CORR_ERR=[];
     edificio(c){let i=c.rif?findPoly(D.B,1,c.rif.centro):-1;if(c.rif&&i<0)return'edificio non trovato';const k=i>=0?D.B[i][0]:0;
       const ent=c.elimina?[k]:[k,...enc(c.poligono||dec(D.B[i],1))];if(i>=0)D.B[i]=ent;else{D.B.push(ent);i=D.B.length-1;}CORR_IDX.B[i]=c.id;
       if(c.piani!=null||c.altezza!=null){D.BH=D.BH||{};D.BH[i]={piani:c.piani,altezza:c.altezza};}},
-    ponte(c){if(!c.da||!c.a)return'ponte senza estremi';D.BR=D.BR||[];let k=cls(c.classe||'residential');if(k<0)k=cls('residential');D.BR.push([Q(c.da[0]),Q(c.da[1]),Q(c.a[0]),Q(c.a[1]),k]);}};
+    // ponte: nuovo, oppure uno dei dati (rif: i suoi estremi di prima) spostato, allungato, allargato o tolto
+    ponte(c){D.BR=D.BR||[];let i=-1;if(c.rif){for(let j=0;j<D.BR.length;j++){const b=D.BR[j];if(b.length<5)continue;const A=[b[0]/2,b[1]/2],B=[b[2]/2,b[3]/2];
+        if((near(A,c.rif.da,1)&&near(B,c.rif.a,1))||(near(A,c.rif.a,1)&&near(B,c.rif.da,1))){i=j;break;}}if(i<0)return'ponte non trovato';}
+      if(c.elimina){if(i>=0)D.BR[i]=[];return;}if(!c.da||!c.a)return'ponte senza estremi';let k=cls(c.classe||(i>=0?D.cls[D.BR[i][4]]:'residential'));if(k<0)k=cls('residential');
+      const ent=[Q(c.da[0]),Q(c.da[1]),Q(c.a[0]),Q(c.a[1]),k];if(c.larghezza)ent.push(c.larghezza);if(i>=0)D.BR[i]=ent;else D.BR.push(ent);}};
   for(const c of CORR){const f=apply[c.tipo];if(!f)continue;try{const e=f(c);if(e)CORR_ERR.push({id:c.id,tipo:c.tipo,e});}catch(err){CORR_ERR.push({id:c.id,tipo:c.tipo,e:String(err)});}}
   if(CORR_ERR.length)console.warn('correzioni non applicate',CORR_ERR);}

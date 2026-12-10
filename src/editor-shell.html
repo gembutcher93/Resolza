@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Editor della mappa · FURO __VER__</title><meta name="theme-color" content="#14181d">
+<style>html,body{margin:0;height:100%;background:#0d0e10;overflow:hidden;overscroll-behavior:none}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#0d0e10}
+iframe.dietro{visibility:hidden;pointer-events:none}
+#carica{position:fixed;right:10px;top:50%;z-index:9;background:#f2b632;color:#1b1206;font:700 12px system-ui,sans-serif;padding:5px 9px;border-radius:9px;display:none;transform:translateY(-50%)}</style></head>
+<body><div id="carica">⟳ aggiorno la mappa…</div>
+<script>
+/* Guscio dell'editor (FURO 0.31): la mappa è il gioco vero (editor-app.html) dentro un riquadro.
+   Dopo ogni modifica si carica, nascosta, una mappa nuova con le correzioni; quando è pronta prende il posto della vecchia.
+   Così le modifiche si vedono come nel gioco, senza premere niente, e "Prova nel gioco" mostra la stessa cosa. */
+const Q=location.search||'',add=(q,k)=>q+(q?'&':'?')+k;
+let vis=null,next=null,again=false;
+function nuovo(extra){const f=document.createElement('iframe');f.src='editor-app.html'+(extra?add(Q,extra):Q);document.body.appendChild(f);return f;}
+vis=nuovo('');
+addEventListener('message',e=>{const m=e.data||{};
+  if(m.t==='cambiato'){if(next){next.remove();next=null;}document.getElementById('carica').style.display='block';
+    clearTimeout(nuovo.t);nuovo.t=setTimeout(()=>{next=nuovo('ripresa=1');next.className='dietro';},350);}
+  else if(m.t==='pronto'&&next&&e.source===next.contentWindow){const old=vis;vis=next;next=null;
+    try{old.contentWindow.postMessage({t:'salva'},'*');}catch(x){}
+    setTimeout(()=>{vis.contentWindow.postMessage({t:'riprendi'},'*');vis.className='';old.remove();document.getElementById('carica').style.display='none';},60);}});
+</script></body></html>

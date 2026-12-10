@@ -23,7 +23,7 @@ const ctx = await b.newContext({ viewport: { width: 412, height: 915 }, deviceSc
 const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push('editor: ' + e.message));
 const out = [], ok = (c, t) => out.push((c ? 'ok ' : 'FAIL ') + t);
 // ---- 1. le tre modifiche nell'editor ----
-await pg.goto(BASE + 'editor.html?x=30405&y=25372&z=1'); await pg.waitForTimeout(2500);
+await pg.goto(BASE + 'editor-app.html?x=30405&y=25372&z=1'); await pg.waitForTimeout(2500);
 await pg.evaluate(() => { localStorage.removeItem(CORR_KEY); ED.corr = []; });
 const r1 = await pg.evaluate(() => {
   // la scalinata: la più vicina al Cantareddu lunga almeno 6 m; si accorcia di un terzo dalla fine (maniglia dell'estremo, nel suo asse)

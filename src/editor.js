@@ -220,7 +220,7 @@ function edDrawHelp(z,vx0,vy0,vx1,vy1){
   L.addEventListener('pointerdown',e=>{L.setPointerCapture(e.pointerId);pts.set(e.pointerId,pos(e));const [sx,sy]=pos(e);
     if(pts.size===2){const [a,b]=[...pts.values()];g={pinch:1,d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:cam.z,cx:(a[0]+b[0])/2,cy:(a[1]+b[1])/2,camx:cam.x,camy:cam.y};ED.drag=null;return;}
     const h=ED.tool==='sel'||ED.sel?edHandleAt(sx,sy):null,[wx,wy]=s2w(sx,sy);
-    if(h){const c=edSelCorr(true);if(!c)return;edPush();ED.drag={h,sx,sy,st:{x:EM(wx),y:EM(wy),orig:edPts(c).map(p=>p.slice()),ang:c.angolo}};return;}
+    if(h){const c=edSelCorr(true);if(!c)return;edPush();ED.drag={h,sx,sy,st:{x:EM(wx),y:EM(wy),orig:edPts(c).map(p=>p.slice()),ang:c.angolo,w0:c.larghezza}};return;}
     if(ED.tool==='disegno'){ED.draw={pts:[rp([EM(wx),EM(wy)])],free:1};g={free:1};return;}
     g={sx,sy,camx:cam.x,camy:cam.y,t:performance.now(),moved:false};});
   L.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,pos(e));const [sx,sy]=pos(e);
@@ -267,7 +267,7 @@ function zipRead(buf,want){const v=new DataView(buf),u=new Uint8Array(buf);let p
 function edZones(){const Z=[];for(const c of ED.corr){if(c.annullata)continue;const P=edPts(c);if(!P.length)continue;const C=cenM(P);let z=Z.find(z=>Math.hypot(z.c[0]-C[0],z.c[1]-C[1])<45);
   if(!z){z={c:C.slice(),pts:[],ids:[]};Z.push(z);}z.pts.push(...P);z.ids.push(c.id);z.c=cenM(z.pts);}return Z;}
 function edShot(x,y,z,base){return new Promise(res=>{const f=document.createElement('iframe');f.className='edui';f.style.cssText='position:fixed;left:0;top:0;width:720px;height:720px;border:0;opacity:0;pointer-events:none;z-index:-1';
-  f.src='editor.html?foto=1'+(base?'&base=1':'')+'&x='+x.toFixed(1)+'&y='+y.toFixed(1)+'&z='+z.toFixed(3);document.body.appendChild(f);let done=false;const fin=v=>{if(done)return;done=true;f.remove();res(v);};
+  f.src='editor-app.html?foto=1'+(base?'&base=1':'')+'&x='+x.toFixed(1)+'&y='+y.toFixed(1)+'&z='+z.toFixed(3);document.body.appendChild(f);let done=false;const fin=v=>{if(done)return;done=true;f.remove();res(v);};
   f.onload=()=>setTimeout(()=>{try{const c=f.contentWindow.document.getElementById('game');const o=document.createElement('canvas');o.width=720;o.height=720;o.getContext('2d').drawImage(c,0,0,720,720);
     o.toBlob(b=>b.arrayBuffer().then(a=>fin(new Uint8Array(a))),'image/jpeg',.85);}catch(e){fin(null);}},2600);setTimeout(()=>fin(null),20000);});}
 async function edExport(){edSave();const zones=edZones(),files=[['correzioni.json',JSON.stringify({versione:1,gioco:'FURO',esportato:new Date().toISOString(),proiezione:'x_m=(lon-8.642)*cos(40.65°)*111320, y_m=(40.814-lat)*110540',correzioni:ED.corr},null,1)]];
@@ -304,3 +304,176 @@ addEventListener('load',()=>{document.body.classList.add('editor');resize();try{
   $('edexp').onclick=()=>edExport();$('edimp').onclick=()=>$('edfile').click();$('edfile').onchange=e=>{const f=e.target.files[0];if(f)edImport(f);e.target.value='';};
   if(CORR_ERR.length)edMsg(CORR_ERR.length+' correzioni non trovano il loro posto (vedi la console)',4000);
   setInterval(edCam,3000);});
+
+/* =====================================================================
+   0.31 – editor v2: ogni cosa si prende, si sposta, si gira, si allunga, si ridimensiona, si duplica, si cancella.
+   - Gli oggetti messi a mano (OGG_REG, src/oggetti.json) e i ponti dei dati (BRIDGES) si selezionano come il resto;
+     cambiarli crea una correzione 'ogg' {ref, v} o 'ponte' {rif, da, a, larghezza}.
+   - Dove ci sono più cose una sopra l'altra compare la lista per scegliere.
+   - Il guscio (editor.html) rifà la mappa dopo ogni modifica: qui si manda 'cambiato', si salva e si riprende lo stato.
+   ===================================================================== */
+const ED_IN_SHELL=window.parent!==window&&!ED.foto,ED_STATO='furo_editor_stato';
+ED.lay.oggetti=1;
+// ---------- gli oggetti del registro: dove sono i loro punti dentro il valore ----------
+const isPt=a=>Array.isArray(a)&&a.length>=2&&typeof a[0]==='number'&&typeof a[1]==='number'&&a[0]>5000&&a[0]<70000&&a[1]>3000&&a[1]<70000;
+// i punti (riferimenti agli array dentro v, così trascinarli cambia v) e le linee per disegnarli
+function oggPts(v,out){out=out||[];if(isPt(v))out.push(v);else if(Array.isArray(v))for(const x of v)oggPts(x,out);else if(v&&typeof v==='object')for(const k in v)oggPts(v[k],out);return out;}
+function oggLines(v,out){out=out||[];if(isPt(v))out.push([v]);else if(Array.isArray(v)){if(v.length>1&&v.every(isPt))out.push(v);else for(const x of v)oggLines(x,out);}else if(v&&typeof v==='object')for(const k in v)oggLines(v[k],out);return out;}
+// i numeri che non sono coordinate: proprietà da cambiare nel pannello, con il nome preso da "[x, y, larghezza, …]" nel nome dell'oggetto
+function oggProps(v,name){const labs=((name||'').match(/\[([^\]]+)\]/)||[,''])[1].split(',').map(s=>s.trim()).filter(Boolean),out=[];
+  const walk=(o,path)=>{if(isPt(o)){o.forEach((n,i)=>{if(i>1&&typeof n==='number')out.push({path:[...path,i],lab:labs[i]||('valore '+(i+1)),v:n});});return;}
+    if(Array.isArray(o)){o.forEach((x,i)=>{if(typeof x==='number')out.push({path:[...path,i],lab:labs[i]||('valore '+(i+1)),v:x});else walk(x,[...path,i]);});}
+    else if(o&&typeof o==='object')for(const k in o){if(typeof o[k]==='number')out.push({path:[...path,k],lab:k,v:o[k]});else walk(o[k],[...path,k]);}};
+  walk(v,[]);return out.slice(0,24);}
+const oggCor=ref=>ED.corr.find(c=>c.tipo==='ogg'&&c.ref===ref&&!c.annullata);
+const oggVal=ref=>{const c=oggCor(ref);return c?c.v:OGG_REG.get(ref).v;};
+// ---------- i punti di una correzione: anche gli oggetti e i ponti ----------
+{const p0=edPts;edPts=function(c){if(c&&c.tipo==='ogg')return c.elimina?oggPts(OGG_REG.has(c.ref)?OGG_REG.get(c.ref).v:[]):oggPts(c.v);return p0(c);};}
+// ---------- tutto quello che c'è sotto il dito ----------
+function edPickAll(x,y){const tol=EM(14/cam.z),X=EP(x),Y=EP(y),L=[],seen=new Set(),add=(o,lab)=>{const k=o.k+':'+(o.c?o.c.id:o.ref||o.bri||(o.f&&o.f.id)||(o.p&&o.p.i));if(seen.has(k))return;seen.add(k);o.lab=lab;L.push(o);};
+  const dSeg=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],LL=dx*dx+dy*dy||1;let t=((x-a[0])*dx+(y-a[1])*dy)/LL;t=Math.max(0,Math.min(1,t));return Math.hypot(a[0]+t*dx-x,a[1]+t*dy-y);};
+  const hitLines=(lines,poly)=>{for(const ln of lines){if(ln.length===1){if(Math.hypot(ln[0][0]-x,ln[0][1]-y)<tol*1.3)return true;continue;}
+      for(let i=1;i<ln.length;i++)if(dSeg(ln[i-1],ln[i])<tol)return true;
+      if(poly&&ln.length>=3){let a0=1e9,b0=1e9,a1=-1e9,b1=-1e9;for(const q of ln){a0=Math.min(a0,q[0]);b0=Math.min(b0,q[1]);a1=Math.max(a1,q[0]);b1=Math.max(b1,q[1]);}if(Math.hypot(a1-a0,b1-b0)<150&&pip(ln.flatMap(q=>[q[0],q[1]]),x,y))return true;}}return false;};
+  if(ED.lay.correzioni)for(const c of ED.corr){if(c.annullata||c.tipo==='ogg')continue;const P=edPts(c);if(P.length&&hitLines([P],!!c.poligono))add({k:'corr',c},(ED_NOMI[c.tipo]||c.tipo)+(c.commento?' · '+c.commento.slice(0,24):''));}
+  if(ED.lay.oggetti)for(const [ref,r] of OGG_REG){const v=oggVal(ref),lines=oggLines(v);if(hitLines(lines,true)){const c=oggCor(ref);add({k:'ogg',ref,c},'◆ '+r.n.replace(/\s*\[.*$/,''));}}
+  if(ED.lay.ponti)for(const B of BRIDGES){if(B.bri==null)continue;const rx=X-B.cx,ry=Y-B.cy,u=Math.abs(rx*B.ux+ry*B.uy),v=Math.abs(ry*B.ux-rx*B.uy);if(u<B.lh+tol*PXM&&v<B.wh+tol*PXM){
+      const c=ED.corr.find(c=>c.tipo==='ponte'&&c.rif&&Math.hypot(c.rif.da[0]-B.m[0],c.rif.da[1]-B.m[1])<1);add({k:'ponte',B,bri:B.bri,c},'Ponte dei dati');}}
+  const f=edPickFeature(x,y);if(f){const id=f.k==='strada'?CORR_IDX.R[f.f.rdi]:f.k==='edificio'?CORR_IDX.B[f.f.bi]:f.k==='area'?CORR_IDX.SQ[f.f.si]:f.p.corr;if(id&&edFind(id))f.c=edFind(id);
+    add(f,f.k==='strada'?((f.f.cls==='steps'?'Scalinata':'Strada')+(f.f.name?' · '+f.f.name:'')):f.k==='edificio'?'Edificio':f.k==='area'?'Piazza':'Attività · '+f.p.n);}
+  return L;}
+const ED_NOMI={strada:'Strada o scala',edificio:'Edificio',area:'Piazza',ponte:'Ponte',muro:'Muro',livello:'Livello',attivita:'Attività',oggetto:'Oggetto',nota:'Nota',terreno:'Terreno'};
+// il tocco in modalità Seleziona: una cosa sola → presa; più cose → la lista
+{const t0=edTap;edTap=function(x,y){if(ED.tool==='sel'&&!ED.cut&&!ED.addV&&!ED.link&&!ED.cutPending){const L=edPickAll(x,y);
+    if(L.length>1){ED.sel=null;ED.choose=L;edPanel();return;}ED.choose=null;ED.sel=L[0]||null;edPanel();return;}t0(x,y);};}
+// selezione → correzione, anche per oggetti del registro e ponti dei dati
+{const s0=edSelCorr;edSelCorr=function(make){const s=ED.sel;if(!s)return null;if(s.c)return s.c;
+  if(s.k==='ogg'){if(!make)return null;edPush();const c={id:edId(),tipo:'ogg',quando:edDay(),ref:s.ref,v:JSON.parse(JSON.stringify(OGG_REG.get(s.ref).v))};ED.corr.push(c);s.c=c;return c;}
+  if(s.k==='ponte'){if(!make)return null;edPush();const m=s.B.m,c={id:edId(),tipo:'ponte',quando:edDay(),rif:{da:[m[0],m[1]],a:[m[2],m[3]]},da:[m[0],m[1]],a:[m[2],m[3]],larghezza:r1(EM(s.B.w))};ED.corr.push(c);s.c=c;return c;}
+  return s0(make);};}
+// maniglie: punti, sposta, ruota e (nuovo) ridimensiona
+{const h0=edHandles;edHandles=function(){const s=ED.sel;if(!s)return[];let H;
+  if(s.k==='ogg'&&!s.c){const P=oggPts(OGG_REG.get(s.ref).v);H=P.map((q,i)=>({k:'v',i,x:q[0],y:q[1]}));if(P.length>1){const C=cenM(P);let r=0;for(const q of P)r=Math.max(r,Math.hypot(q[0]-C[0],q[1]-C[1]));H.push({k:'move',x:C[0],y:C[1]},{k:'rot',x:C[0],y:C[1]-r-EM(28/cam.z),cx:C[0],cy:C[1]});}}
+  else if(s.k==='ponte'&&!s.c){const m=s.B.m;H=[{k:'v',i:0,x:m[0],y:m[1]},{k:'v',i:1,x:m[2],y:m[3]},{k:'move',x:(m[0]+m[2])/2,y:(m[1]+m[3])/2}];}
+  else H=h0();
+  const P=H.filter(h=>h.k==='v');if(P.length>1){let x1=-1e9,y1=-1e9;for(const h of P){x1=Math.max(x1,h.x);y1=Math.max(y1,h.y);}const C=cenM(P.map(h=>[h.x,h.y]));H.push({k:'scala',x:x1+EM(14/cam.z),y:y1+EM(14/cam.z),cx:C[0],cy:C[1]});}
+  return H;};}
+{const d0=edDragHandle;edDragHandle=function(h,x,y,start){if(h.k!=='scala')return d0(h,x,y,start);const c=edSelCorr(true);if(!c)return;const P=edPts(c);
+  const f=Math.max(.1,Math.hypot(x-h.cx,y-h.cy)/(Math.hypot(start.x-h.cx,start.y-h.cy)||1));P.forEach((q,i)=>{q[0]=r1(h.cx+(start.orig[i][0]-h.cx)*f);q[1]=r1(h.cy+(start.orig[i][1]-h.cy)*f);});
+  if(c.tipo==='ponte'&&start.w0)c.larghezza=r1(start.w0*f);ED.meas='× '+f.toFixed(2);};}
+// ---------- pannello: lista dei sovrapposti, oggetti del registro, ponti, duplica ----------
+{const p0=edPanel;edPanel=function(){const P=$('edpanel'),s=ED.sel;
+  if(ED.choose&&!s){P.innerHTML='<h4>Qui ci sono più cose: quale prendi?</h4>'+ED.choose.map((o,i)=>`<div class="row"><button class="edb" style="width:100%;text-align:left" data-ch="${i}">${o.lab}</button></div>`).join('')+'<div class="row"><button class="edb" data-a="chiudi">Chiudi</button></div>';
+    P.style.display='block';$('edhint').style.display='none';P.querySelectorAll('[data-ch]').forEach(el=>el.onclick=()=>{ED.sel=ED.choose[+el.dataset.ch];ED.choose=null;edPanel();});P.querySelector('[data-a]').onclick=()=>{ED.choose=null;edPanel();};return;}
+  const c=s&&s.c;
+  if(s&&(s.k==='ogg'||(c&&c.tipo==='ogg'))){const ref=s.ref||c.ref,r=OGG_REG.get(ref),v=c?c.v:r.v,props=oggProps(v,r.n),canDel=Array.isArray(r.v)&&!isPt(r.v);
+    let h=`<h4>◆ ${r.n.replace(/\s*\[.*$/,'')}</h4><div class="note">${ref} · ${oggPts(v).length} punti${c&&c.elimina?' · <b>tolto dalla mappa</b>':''}. Trascina i punti, ✥ sposta, ⟲ gira, ◢ ridimensiona.</div>`;
+    for(const [i,pr] of props.entries())h+=`<label>${pr.lab}<input type="text" inputmode="decimal" data-op="${i}" value="${pr.v}"></label>`;
+    h+=`<div class="row">${canDel?'<button class="edb" data-a="elimina">🗑 Togli dalla mappa</button>':''}${c?'<button class="edb" data-a="ripristina">↺ Com\'era</button>':''}<button class="edb" data-a="chiudi">Chiudi</button></div>`;
+    if(!canDel)h+=`<div class="note">Questo è un punto solo: si sposta ma non si toglie. Se va tolto, scrivimelo con una nota.</div>`;
+    P.innerHTML=h;P.style.display='block';$('edhint').style.display='none';
+    P.querySelectorAll('[data-op]').forEach(el=>el.onchange=()=>{const cc=edSelCorr(true),pr=props[+el.dataset.op],n=parseFloat(String(el.value).replace(',','.'));if(isNaN(n))return;
+      let o=cc.v;for(let k=0;k<pr.path.length-1;k++)o=o[pr.path[k]];o[pr.path[pr.path.length-1]]=n;edChanged();});
+    P.querySelectorAll('[data-a]').forEach(el=>el.onclick=()=>edAction(el.dataset.a));return;}
+  if(s&&(s.k==='ponte'||(c&&c.tipo==='ponte'&&c.rif))){const w=c?c.larghezza:r1(EM(s.B.w));
+    let h=`<h4>Ponte</h4><div class="note">Trascina i due capi per allungarlo o spostarlo, ✥ per spostarlo tutto, ◢ per allargarlo.</div><label>Larghezza <span data-v="w">${(+w).toFixed(1)} m</span><input type="range" min="2" max="16" step=".1" value="${w}" data-pw="1"></label>`;
+    h+=`<div class="row"><button class="edb" data-a="elimina">🗑 Togli il ponte</button>${c?'<button class="edb" data-a="ripristina">↺ Com\'era</button>':''}<button class="edb" data-a="chiudi">Chiudi</button></div>`;
+    P.innerHTML=h;P.style.display='block';$('edhint').style.display='none';
+    const rg=P.querySelector('[data-pw]');rg.oninput=()=>{P.querySelector('[data-v]').textContent=(+rg.value).toFixed(1)+' m';};rg.onchange=()=>{const cc=edSelCorr(true);cc.larghezza=+rg.value;edChanged();};
+    P.querySelectorAll('[data-a]').forEach(el=>el.onclick=()=>edAction(el.dataset.a));return;}
+  p0();
+  // duplica: per tutto quello che si aggiunge con l'editor
+  if(c&&!c.rif&&!c.poi&&c.tipo!=='ogg'&&c.tipo!=='terreno'){const row=P.querySelector('.row:last-of-type');if(row){const b=document.createElement('button');b.className='edb';b.textContent='⧉ Duplica';b.onclick=()=>edAction('duplica');row.prepend(b);}}};}
+{const a0=edAction;edAction=function(a){const s=ED.sel,c=s&&s.c;
+  if(a==='duplica'&&c){edPush();const d=JSON.parse(JSON.stringify(c));d.id=edId();d.quando=edDay();for(const q of edPts(d)){q[0]=r1(q[0]+2);q[1]=r1(q[1]+2);}ED.corr.push(d);ED.sel={k:'corr',c:d};edMsg('Copia fatta, 2 m più in là');return edChanged();}
+  if(a==='elimina'&&s&&(s.k==='ogg'||s.k==='ponte'||(c&&(c.tipo==='ogg'||(c.tipo==='ponte'&&c.rif))))){edPush();const cc=edSelCorr(true);cc.elimina=true;ED.sel=null;return edChanged();}
+  if(a==='ripristina'&&c&&(c.tipo==='ogg'||c.tipo==='ponte')){edPush();if((typeof CORREZIONI!=='undefined')&&(CORREZIONI.correzioni||[]).some(x=>x.id===c.id))c.annullata=true;else ED.corr.splice(ED.corr.indexOf(c),1);ED.sel=null;return edChanged();}
+  return a0(a);};}
+// ---------- disegno: tutti gli oggetti del registro (sottili) e quello scelto ----------
+{const d0=edDrawCorr;edDrawCorr=function(c,z,sel){if(c.tipo!=='ogg')return d0(c,z,sel);
+  const lines=oggLines(c.elimina&&OGG_REG.has(c.ref)?OGG_REG.get(c.ref).v:c.v);ctx.save();ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle=c.elimina?'rgba(255,60,60,.9)':'#ff4fd8';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=(sel?3.5:2)/z;if(c.elimina)ctx.setLineDash([8/z,6/z]);
+  for(const ln of lines){if(ln.length===1){ctx.beginPath();ctx.arc(EP(ln[0][0]),EP(ln[0][1]),6/z,0,6.283);ctx.fill();continue;}edDrawPath(ln);ctx.stroke();}ctx.restore();};}
+{const r0=render;render=function(){r0();if(ED.foto||!ED.lay.oggetti)return;const z=cam.z,s=DPR*z;ctx.setTransform(s,0,0,s,cv.width/2-s*cam.x,cv.height/2-s*cam.y);
+  const hw=W/(2*z),hh=H/(2*z),x0=EM(cam.x-hw),x1=EM(cam.x+hw),y0=EM(cam.y-hh),y1=EM(cam.y+hh);ctx.save();ctx.lineJoin='round';
+  for(const [ref,r] of OGG_REG){if(oggCor(ref))continue;const sel=ED.sel&&ED.sel.k==='ogg'&&ED.sel.ref===ref;const P=oggPts(r.v);if(!P.some(q=>q[0]>x0-30&&q[0]<x1+30&&q[1]>y0-30&&q[1]<y1+30))continue;
+    ctx.strokeStyle=sel?'#ff4fd8':'rgba(255,79,216,.45)';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=(sel?3.5:1.3)/z;ctx.setLineDash(sel?[]:[5/z,4/z]);
+    for(const ln of oggLines(r.v)){if(ln.length===1){ctx.beginPath();ctx.arc(EP(ln[0][0]),EP(ln[0][1]),(sel?6:3.5)/z,0,6.283);ctx.fill();continue;}edDrawPath(ln);ctx.stroke();}}
+  ctx.setLineDash([]);const s0=ED.sel;if(s0&&s0.k==='ponte'&&!s0.c){const B=s0.B;ctx.save();ctx.translate(B.cx,B.cy);ctx.rotate(B.ang);ctx.strokeStyle='#81c784';ctx.lineWidth=3/z;ctx.strokeRect(-B.lh,-B.wh,2*B.lh,2*B.wh);ctx.restore();}
+  for(const h of edHandles())if(h.k==='scala'){const x=EP(h.x),y=EP(h.y),r=8/z;ctx.fillStyle='#26a69a';ctx.strokeStyle='#000';ctx.lineWidth=2/z;ctx.fillRect(x-r,y-r,2*r,2*r);ctx.strokeRect(x-r,y-r,2*r,2*r);ctx.fillStyle='#fff';ctx.font=`900 ${11/z}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('◢',x,y);}
+  ctx.restore();ctx.setTransform(DPR,0,0,DPR,0,0);};}
+// ---------- il guscio: dopo una modifica la mappa si rifà da sola; lo stato passa alla mappa nuova ----------
+function edStatoSalva(){try{const s=ED.sel;localStorage.setItem(ED_STATO,JSON.stringify({cam:[cam.x,cam.y,cam.z],tool:ED.tool,sub:ED.sub,lay:ED.lay,snap:ED.snap,
+  sel:s?(s.c?{c:s.c.id}:s.k==='ogg'?{ogg:s.ref}:null):null,undo:ED.undo.slice(-40),redo:ED.redo.slice(-40),brush:ED.brush}));}catch(e){}}
+function edStatoRiprendi(){try{const st=JSON.parse(localStorage.getItem(ED_STATO)||'null');if(!st)return;cam.x=st.cam[0];cam.y=st.cam[1];cam.z=st.cam[2];ED.tool=st.tool||'sel';ED.sub=st.sub||ED.sub;ED.snap=st.snap!==false;
+  if(st.lay)Object.assign(ED.lay,st.lay);if(st.brush)ED.brush=st.brush;ED.undo=st.undo||[];ED.redo=st.redo||[];edLoad();
+  if(st.sel&&st.sel.c){const c=edFind(st.sel.c);if(c)ED.sel=c.tipo==='ogg'?{k:'ogg',ref:c.ref,c}:{k:'corr',c};}else if(st.sel&&st.sel.ogg&&OGG_REG.has(st.sel.ogg))ED.sel={k:'ogg',ref:st.sel.ogg};
+  ED.dirty=false;edTools();edLayers();edPanel();edHint();$('edsnap').classList.toggle('on',ED.snap);}catch(e){}}
+{const c0=edChanged;edChanged=function(){c0();if(ED_IN_SHELL){edStatoSalva();clearTimeout(edChanged.t);edChanged.t=setTimeout(()=>{if(!ED.drag)window.parent.postMessage({t:'cambiato'},'*');},250);}};}
+addEventListener('message',e=>{const m=e.data||{};if(m.t==='salva')edStatoSalva();else if(m.t==='riprendi')edStatoRiprendi();});
+addEventListener('load',()=>{if(!ED_IN_SHELL)return;$('edref').onclick=()=>{edSave();edStatoSalva();window.parent.postMessage({t:'cambiato'},'*');};
+  if(URLQ.get('ripresa')==='1'){edStatoRiprendi();requestAnimationFrame(()=>requestAnimationFrame(()=>window.parent.postMessage({t:'pronto'},'*')));}
+  setInterval(edStatoSalva,1500);});
+// il suggerimento: dentro il guscio la mappa si aggiorna da sola
+{const h0=edHint;edHint=function(){h0();if(ED_IN_SHELL)$('edhint').textContent=$('edhint').textContent.replace('⟳ Tocca Aggiorna per vedere il risultato vero. ','');};}
+
+/* ---------- 0.31: il terreno a pennello (celle da 2 m) e il livello delle pendenze ---------- */
+ED.lay.terreno=0;ED.lay.pendenze=0;ED.brush={modo:'alza',raggio:6,forza:1,quota:''};
+ED_TOOLS.push(['terreno','⛰','Terreno']);
+const TC=2;// metri per cella, come TERR_CELL in correzioni.js
+function edTerr(make){let c=ED.corr.find(c=>c.tipo==='terreno'&&!c.annullata);if(!c&&make){c={id:'terreno-'+edId(),tipo:'terreno',quando:edDay(),cella:TC,celle:{}};ED.corr.push(c);}return c;}
+const tKey=(i,j)=>i+','+j,tBase=(i,j)=>hAt0(EP((i+.5)*TC),EP((j+.5)*TC));
+function edBrush(x,y,dt,st){const c=edTerr(true),b=ED.brush,R=b.raggio,i0=Math.floor((x-R)/TC),i1=Math.floor((x+R)/TC),j0=Math.floor((y-R)/TC),j1=Math.floor((y+R)/TC),C=c.celle,cur=(i,j)=>C[tKey(i,j)]||0;
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const cx=(i+.5)*TC,cy=(j+.5)*TC,d=Math.hypot(cx-x,cy-y);if(d>R)continue;const f=.5+.5*Math.cos(Math.PI*d/R),k=tKey(i,j);let v=cur(i,j);
+    if(b.modo==='alza')v+=b.forza*f*dt*2;else if(b.modo==='abbassa')v-=b.forza*f*dt*2;
+    else if(b.modo==='spiana'){const H=b.quota!==''&&!isNaN(+b.quota)?+b.quota:st.h0;v+=(H-(tBase(i,j)+v))*Math.min(1,f*b.forza*dt*4);}
+    else if(b.modo==='ammorbidisci'){let s=0,n=0;for(const [a,e] of[[1,0],[-1,0],[0,1],[0,-1]]){s+=tBase(i+a,j+e)+cur(i+a,j+e);n++;}v+=(s/n-(tBase(i,j)+v))*Math.min(1,f*b.forza*dt*4);}
+    v=Math.round(v*100)/100;if(Math.abs(v)<.01)delete C[k];else C[k]=v;}}
+// la rampa: dal primo punto al secondo il terreno sale (o scende) dritto, largo quanto il pennello
+function edRamp(A,B){const c=edTerr(true),b=ED.brush,R=b.raggio,C=c.celle,hA=tBase(Math.floor(A[0]/TC),Math.floor(A[1]/TC))+(C[tKey(Math.floor(A[0]/TC),Math.floor(A[1]/TC))]||0),
+  hB=b.quota!==''&&!isNaN(+b.quota)?+b.quota:tBase(Math.floor(B[0]/TC),Math.floor(B[1]/TC))+(C[tKey(Math.floor(B[0]/TC),Math.floor(B[1]/TC))]||0),dx=B[0]-A[0],dy=B[1]-A[1],L2=dx*dx+dy*dy||1;
+  for(let j=Math.floor((Math.min(A[1],B[1])-R)/TC);j<=Math.floor((Math.max(A[1],B[1])+R)/TC);j++)for(let i=Math.floor((Math.min(A[0],B[0])-R)/TC);i<=Math.floor((Math.max(A[0],B[0])+R)/TC);i++){
+    const cx=(i+.5)*TC,cy=(j+.5)*TC;let t=((cx-A[0])*dx+(cy-A[1])*dy)/L2;t=Math.max(0,Math.min(1,t));const d=Math.hypot(A[0]+t*dx-cx,A[1]+t*dy-cy);if(d>R)continue;
+    const f=d<R*.6?1:.5+.5*Math.cos(Math.PI*(d-R*.6)/(R*.4)),target=hA+(hB-hA)*t,k=tKey(i,j),v0=C[k]||0,v=Math.round((v0+(target-tBase(i,j)-v0)*f)*100)/100;if(Math.abs(v)<.01)delete C[k];else C[k]=v;}
+  edMsg('Rampa: da '+hA.toFixed(1)+' a '+hB.toFixed(1)+' m');}
+// il pennello col dito: si dipinge mentre si trascina (un dito); due dita spostano e zoomano come sempre
+{const L=$('edlayer');let st=null,lastT=0;
+  L.addEventListener('pointerdown',e=>{if(ED.tool!=='terreno'||ED.brush.modo==='rampa'||e.isPrimary===false)return;const [wx,wy]=s2w(e.clientX,e.clientY),x=EM(wx),y=EM(wy);
+    edPush();st={h0:hAt0(wx,wy)+((edTerr(false)||{celle:{}}).celle[tKey(Math.floor(x/TC),Math.floor(y/TC))]||0),x,y};lastT=performance.now();ED.painting=true;edBrush(x,y,.05,st);e.stopImmediatePropagation();},true);
+  L.addEventListener('pointermove',e=>{if(!st||!ED.painting)return;const [wx,wy]=s2w(e.clientX,e.clientY),now=performance.now(),dt=Math.min(.1,(now-lastT)/1000);lastT=now;st.x=EM(wx);st.y=EM(wy);edBrush(st.x,st.y,dt,st);ED.brushAt=[st.x,st.y];e.stopImmediatePropagation();},true);
+  const up=e=>{if(!st)return;st=null;ED.painting=false;edChanged();e.stopImmediatePropagation();};L.addEventListener('pointerup',up,true);L.addEventListener('pointercancel',up,true);
+  L.addEventListener('pointermove',e=>{if(ED.tool==='terreno'){const [wx,wy]=s2w(e.clientX,e.clientY);ED.brushAt=[EM(wx),EM(wy)];}});}
+// la rampa si fa con due tocchi
+{const t0=edTap;edTap=function(x,y){if(ED.tool==='terreno'&&ED.brush.modo==='rampa'){if(!ED.draw)ED.draw={pts:[]};ED.draw.pts.push([x,y]);if(ED.draw.pts.length===2){edPush();edRamp(...ED.draw.pts);ED.draw=null;edChanged();}else edMsg('Ora tocca dove finisce la rampa');return;}t0(x,y);};}
+// pannello del pennello
+{const p0=edPanel;edPanel=function(){if(ED.tool!=='terreno'||ED.sel||ED.choose)return p0();const P=$('edpanel'),b=ED.brush;
+  const M=[['alza','⬆ Alza'],['abbassa','⬇ Abbassa'],['spiana','▭ Spiana'],['ammorbidisci','≈ Ammorbidisci'],['rampa','◿ Rampa']];
+  P.innerHTML=`<h4>Terreno</h4><div class="row">${M.map(([k,l])=>`<button class="edb${b.modo===k?' on':''}" data-m="${k}">${l}</button>`).join('')}</div>
+    <label>Raggio <span data-v="r">${b.raggio} m</span><input type="range" min="1" max="25" step="1" value="${b.raggio}" data-b="raggio"></label>
+    <label>Forza <span data-v="f">${b.forza}</span><input type="range" min=".2" max="3" step=".1" value="${b.forza}" data-b="forza"></label>
+    <label>Quota (m, per spiana e rampa)<input type="text" inputmode="decimal" value="${b.quota}" data-b="quota" placeholder="dal punto toccato"></label>
+    <div class="note">${b.modo==='rampa'?'Tocca dove comincia e dove finisce: in mezzo il terreno sale dritto.':'Trascina un dito sulla mappa per dipingere; con due dita sposti la mappa.'} Rosso = più alto, blu = più basso.</div>
+    <div class="row"><button class="edb" data-a2="cancella">🗑 Togli tutti i ritocchi</button></div>`;
+  P.style.display='block';$('edhint').style.display='none';
+  P.querySelectorAll('[data-m]').forEach(el=>el.onclick=()=>{b.modo=el.dataset.m;ED.draw=null;edPanel();});
+  P.querySelectorAll('[data-b]').forEach(el=>el.oninput=()=>{const k=el.dataset.b;b[k]=k==='quota'?el.value:+el.value;const s=P.querySelector(`[data-v="${k==='raggio'?'r':'f'}"]`);if(s&&k!=='quota')s.textContent=b[k]+(k==='raggio'?' m':'');});
+  P.querySelector('[data-a2]').onclick=()=>{const c=edTerr(false);if(!c)return;edPush();ED.corr.splice(ED.corr.indexOf(c),1);edChanged();edMsg('Ritocchi del terreno tolti');};};}
+// livello a quota: altezza e tipo di bordo
+{const p0=edPanel;edPanel=function(){p0();const s=ED.sel,c=s&&s.c;if(!c||c.tipo!=='livello')return;const P=$('edpanel'),row=P.querySelector('.row');if(!row)return;
+  const box=document.createElement('div');box.innerHTML=`<label>Quota (m, + più alta, − più bassa)<input type="text" inputmode="decimal" value="${c.altezza||''}" data-q="1" placeholder="0"></label>
+    <label>Bordo<select data-bd="1"><option value="muro"${c.bordo!=='scarpata'&&c.bordo!=='nessuno'?' selected':''}>a muro (si passa ai collegamenti)</option><option value="scarpata"${c.bordo==='scarpata'?' selected':''}>a scarpata (si sale dappertutto)</option><option value="nessuno"${c.bordo==='nessuno'?' selected':''}>niente</option></select></label>`;
+  P.insertBefore(box,row);box.querySelector('[data-q]').onchange=e=>{edPush();const v=parseFloat(String(e.target.value).replace(',','.'));c.altezza=isNaN(v)?0:v;edChanged();};
+  box.querySelector('[data-bd]').onchange=e=>{edPush();c.bordo=e.target.value;edChanged();};const chk=P.querySelector('[data-k="bordo"]');if(chk)chk.closest('label').remove();};}
+// disegno: i ritocchi a colori, il cerchio del pennello, le pendenze delle vie
+{const r0=render;render=function(){r0();if(ED.foto)return;const z=cam.z,s=DPR*z;ctx.setTransform(s,0,0,s,cv.width/2-s*cam.x,cv.height/2-s*cam.y);
+  const hw=W/(2*z),hh=H/(2*z),vx0=cam.x-hw,vx1=cam.x+hw,vy0=cam.y-hh,vy1=cam.y+hh;
+  const t=edTerr(false);if(t&&(ED.tool==='terreno'||ED.lay.terreno)){ctx.save();for(const k in t.celle){const [i,j]=k.split(',').map(Number),x=EP(i*TC),y=EP(j*TC);if(x<vx0-20||x>vx1||y<vy0-20||y>vy1)continue;
+      const v=t.celle[k],a=Math.min(.55,Math.abs(v)*.12);ctx.fillStyle=v>0?`rgba(255,70,40,${a})`:`rgba(40,120,255,${a})`;ctx.fillRect(x,y,EP(TC),EP(TC));}ctx.restore();}
+  if(ED.tool==='terreno'&&ED.brushAt&&ED.brush.modo!=='rampa'){ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=2/z;ctx.setLineDash([6/z,4/z]);ctx.beginPath();ctx.arc(EP(ED.brushAt[0]),EP(ED.brushAt[1]),EP(ED.brush.raggio),0,6.283);ctx.stroke();ctx.setLineDash([]);}
+  if(ED.lay.pendenze&&z>.12){ctx.save();ctx.lineCap='round';for(const f of ROADS){const b=f.bb;if(b[2]<vx0||b[0]>vx1||b[3]<vy0||b[1]>vy1)continue;
+      if(!f.slp){f.slp=[];for(let i=2;i<f.p.length;i+=2){const L=Math.hypot(f.p[i]-f.p[i-2],f.p[i+1]-f.p[i-1])/PXM||1;f.slp.push(Math.abs(hAt(f.p[i],f.p[i+1])-hAt(f.p[i-2],f.p[i-1]))/L);}}
+      for(let i=2;i<f.p.length;i+=2){const sl=f.slp[i/2-1],hue=Math.max(0,120-sl*800);ctx.strokeStyle=`hsla(${hue},90%,50%,.75)`;ctx.lineWidth=Math.max(4/z,f.w*.45);ctx.beginPath();ctx.moveTo(f.p[i-2],f.p[i-1]);ctx.lineTo(f.p[i],f.p[i+1]);ctx.stroke();}}
+    ctx.restore();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.font='700 11px Rubik, sans-serif';ctx.textAlign='left';ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(10,H-130,170,20);ctx.fillStyle='#fff';ctx.fillText('verde piano · giallo 7% · rosso 15%',16,H-116);}
+  ctx.setTransform(DPR,0,0,DPR,0,0);};}
+// i livelli nuovi nell'elenco
+{const l0=edLayers;edLayers=function(){l0();const B=$('edlayers');for(const [k,n] of[['oggetti','Oggetti messi a mano (◆)'],['terreno','Ritocchi del terreno'],['pendenze','Pendenze delle vie']]){const lb=document.createElement('label');
+  lb.innerHTML=`<input type="checkbox"${ED.lay[k]?' checked':''}>${n}`;lb.querySelector('input').onchange=e=>{ED.lay[k]=e.target.checked?1:0;try{localStorage.setItem('furo_editor_lay',JSON.stringify(ED.lay));}catch(x){}};B.appendChild(lb);}};}

@@ -156,8 +156,11 @@ if(MOSTRA_SPACCIATORI){{const m0=demoMini;demoMini=function(c,ox,oy,sc){m0(c,ox,
 /* ==[7]== l'Hangar: discoteca nella zona artigianale di Pontezzi (San Nicola). Sempre aperto: dentro è sempre notte ========== */
 const HANG_M=P('loc.hangar');
 const HANG_B=(()=>{const x=HANG_M[0]*PXM,y=HANG_M[1]*PXM;for(const f of bgrid[Math.floor(y/BCS)*BGW+Math.floor(x/BCS)])if(f.L===4&&pip(f.p,x,y))return f;return null;})();
-const HANG=(()=>{const f=HANG_B,cx=f?f.cx:HANG_M[0]*PXM,cy=f?f.cy:HANG_M[1]*PXM,ang=f?f.ang:HANG_M[2],ux=Math.cos(ang),uy=Math.sin(ang);let nx=Math.sin(ang),ny=-Math.cos(ang);if(ny>0){nx=-nx;ny=-ny;}// lato verso la strada (nord)
-  const door=wallDoor((cx+nx*(f?f.hw+40:140))/PXM,(cy+ny*(f?f.hw+40:140))/PXM,-nx,-ny);return{cx,cy,ang,ux,uy,nx,ny,door};})();
+// 0.31: la porta va sul lato del capannone più vicino a una strada (uno dei quattro); u = lungo quel muro, n = fuori dalla porta
+const HANG=(()=>{const f=HANG_B,cx=f?f.cx:HANG_M[0]*PXM,cy=f?f.cy:HANG_M[1]*PXM,ang=f?f.ang:HANG_M[2],ax=Math.cos(ang),ay=Math.sin(ang),hw=f?f.hw:100,hl=f?f.hl:150;
+  let best=null;for(const [nx,ny,off] of[[ay,-ax,hw],[-ay,ax,hw],[ax,ay,hl],[-ax,-ay,hl]]){const px=cx+nx*(off+150),py=cy+ny*(off+150),r=nearestRoadPoint(px,py),d=r?Math.hypot(r[0]-px,r[1]-py):1e9;
+    if(!best||d<best.d)best={nx,ny,off,d};}
+  const {nx,ny,off}=best,ux=-ny,uy=nx,door=wallDoor((cx+nx*(off+40))/PXM,(cy+ny*(off+40))/PXM,-nx,-ny);return{cx,cy,ang,ux,uy,nx,ny,door};})();
 const pHangar={i:9000+POIS.length,c:0,n:'Hangar 07014',t:'nightclub',custom:'hangar',x:HANG.cx,y:HANG.cy,door:HANG.door};POIS.push(pHangar);
 // fuori: la fila davanti alla porta e le macchine parcheggiate nel piazzale
 const QUEUE=[];for(let k=0;k<9;k++){const s=k*13+18;QUEUE.push({x:HANG.door.x+HANG.nx*18+HANG.ux*s,y:HANG.door.y+HANG.ny*18+HANG.uy*s,a:Math.atan2(-HANG.uy,-HANG.ux)+(Math.random()-.5)*.6,look:randomLook(pick(HAIR),pick(SHIRTS)),bub:null,bt:0});}

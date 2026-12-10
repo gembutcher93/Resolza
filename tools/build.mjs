@@ -41,7 +41,9 @@ try { execFileSync(process.execPath, ['--check', tmp], { stdio: 'pipe' }); }
 catch (e) { console.error('ERRORE DI SINTASSI (editor):' + NL + e.stderr.toString()); process.exit(1); }
 const page = (j, pre) => src('head.html').replaceAll('{{SUPIO}}', SUPIO).replace(/bozza [\d.]+/, 'bozza ' + VERSION).replaceAll('__VER__', VERSION).replace('<h3>Pausa</h3>', '<h3>Pausa</h3><p style="margin:-6px 0 8px;opacity:.6;font-size:12px">' + GIOCO + ' · ' + CAPITOLO + ' · ' + VERSION + '</p>') + (pre || '') + '<script>' + NL + j + NL + '</script>' + src('tail.html');
 // l'editor della mappa: stessa pagina e stesso codice del gioco, più editor.js e i suoi pannelli (non collegato dal gioco, niente service worker)
-writeFileSync(join(ROOT, 'editor.html'), page(jsEd, src('editor.html')).replace('<title>', '<title>Editor · '));
+writeFileSync(join(ROOT, 'editor-app.html'), page(jsEd, src('editor.html')).replace('<title>', '<title>Editor · '));
+// editor.html è il guscio: tiene la mappa (editor-app.html) in un riquadro e la rifà dopo ogni modifica
+writeFileSync(join(ROOT, 'editor.html'), src('editor-shell.html').replaceAll('__VER__', VERSION));
 let html = src('head.html').replaceAll('{{SUPIO}}', SUPIO).replace(/bozza [\d.]+/, 'bozza ' + VERSION).replaceAll('__VER__', VERSION).replace('<h3>Pausa</h3>', '<h3>Pausa</h3><p style="margin:-6px 0 8px;opacity:.6;font-size:12px">' + GIOCO + ' · ' + CAPITOLO + ' · ' + VERSION + '</p>') + '<script>\n' + js + '\n</script>' + src('tail.html');
 html = html.replace('<meta name="theme-color" content="#14181d">',
   '<meta name="theme-color" content="#14181d">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icons/icon-192.png">\n<meta name="apple-mobile-web-app-capable" content="yes">');
@@ -73,5 +75,5 @@ self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
   if(e.request.mode==='navigate'||p.endsWith('/')||p.endsWith('index.html')){e.respondWith(fetch(e.request,{cache:'no-store'}).then(keep).catch(()=>caches.match(e.request).then(r=>r||caches.match('index.html'))));return;}
   e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(keep)));});
 `);
-writeFileSync(join(ROOT, '_headers'), '/sw.js\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n/editor.html\n  Cache-Control: no-cache\n');
+writeFileSync(join(ROOT, '_headers'), '/sw.js\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n/editor.html\n  Cache-Control: no-cache\n/editor-app.html\n  Cache-Control: no-cache\n');
 console.log(`FURO ${VERSION}: index.html ${(html.length / 1e6).toFixed(2)} MB, cache resolza-v${VERSION}`);

@@ -53,3 +53,12 @@ vengono rifatti con le correzioni, così vedi esattamente il gioco. Prima di Agg
   - le frecce spostano la mappa.
 
 Formato del file e come si applica: `docs/correzioni.md`. Collaudo completo: `node tools/editor-collaudo.mjs`.
+
+## Editor v2 (0.31)
+
+- `editor.html` è un guscio: dentro c'è `editor-app.html` (gioco + editor). Dopo ogni modifica la mappa si rifà da sola e riprende camera, selezione, strumento, annulla/ripeti.
+- Seleziona prende tutto: correzioni, oggetti messi a mano (◆, da `src/oggetti.json`, correzione `ogg`), ponti dei dati (correzione `ponte` con `rif`), strade, edifici, piazze, attività. Più cose sotto il dito → lista per scegliere.
+- Maniglie: punti, ✥ sposta, ⟲ gira, ◢ ridimensiona. Pannello con le proprietà numeriche, ⧉ Duplica, 🗑 Togli, ↺ Com'era.
+- Strumento ⛰ Terreno: alza, abbassa, spiana a quota, ammorbidisci, rampa tra due punti (raggio, forza). Correzione `terreno` a celle da 2 m; `livello` con `altezza` e bordo `muro`/`scarpata`.
+- Livelli nuovi: oggetti, ritocchi del terreno, pendenze delle vie (verde → rosso).
+- Test: `node tools/editor-test.mjs` sposta ogni tipo di 5 m e controlla in Prova.

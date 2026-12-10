@@ -65,7 +65,7 @@
   "loc.bar_il_cantaro": {"n":"Bar Il Cantaro","v":{"pos":[30156.3,25351.2],"porta":[30155.9,25348.2],"a":-1.724904443360335}},
   "loc.bar_nazionale": {"n":"Bar Nazionale","v":{"pos":[30487.5,25386],"porta":[30487.5,25390.3],"a":1.82}},
   "loc.cardinale_caffe": {"n":"Cardinale caffè","v":{"pos":[30357,25302],"porta":[30356.1,25298.7],"a":-1.338}},
-  "loc.hangar": {"n":"Hangar 07014: un punto dentro il capannone ([x, y, angolo se non c'è il capannone])","v":[28965,22670,-0.44]},
+  "loc.hangar": {"n":"Hangar 07014: un punto dentro il capannone ([x, y, angolo se non c'è il capannone])","v":[29008,22585,-0.44]},
   "loc.l_isola_fiorita_di_pietro_amati": {"n":"L'Isola fiorita di Pietro Amati","v":{"pos":[30283,25381],"porta":[30280.2,25381],"a":3.141592653589793}},
   "loc.la_centrale": {"n":"La Centrale","v":{"pos":[30310,25371],"porta":[30310,25366.4],"a":-1.795}},
   "loc.pizzeria_sanna": {"n":"Pizzeria Sanna","v":{"pos":[30165.2,25349.8],"porta":[30164.8,25346.9],"a":-1.724904443360335}},

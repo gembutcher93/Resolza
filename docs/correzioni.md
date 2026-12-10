@@ -53,3 +53,10 @@ Campi comuni:
    - `node tools/strade.mjs --ozieri`: nessuna strada carrabile bloccata;
    - `node tools/smoke.mjs`.
 5. **Commit e risposta:** fare il commit e dire a Gem cosa è fatto e cosa no.
+
+## Novità 0.31
+
+- `{tipo:'ogg', ref, v}` / `{tipo:'ogg', ref, elimina:true}`: oggetti messi a mano (elenco in `docs/oggetti.md`, valori in `src/oggetti.json`).
+- `{tipo:'ponte', rif:{da,a}, da, a, larghezza, elimina}`: ritocca un ponte dei dati.
+- `{tipo:'terreno', cella:2, celle:{"i,j":metri}}`: ritocchi del terreno sommati a `hAt`.
+- `livello` con `altezza` (m) e `bordo: muro|scarpata|nessuno`.

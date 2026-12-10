@@ -12,7 +12,7 @@ const CORR_WALLS=[],CORR_FOOT=[],CORR_LV=[],CORR_OBJ=[];
       CORR_WALLS.push(c);},
     livello(c){const P=c.poligono;if(!P||P.length<3)return'livello senza contorno';const p=PP(P);RAISED.push({p,bb:bbOf(p),allow:()=>false});
       // bordo con il muretto: si passa solo vicino ai collegamenti (scale, rampe)
-      if(c.bordo){const G=c.collegamenti||[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);let t0=0;
+      if(c.bordo&&c.bordo!=='scarpata'&&c.bordo!=='nessuno'){const G=c.collegamenti||[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);let t0=0;
         const cuts=G.map(g=>{const t=((g[0]-a[0])*(b[0]-a[0])+(g[1]-a[1])*(b[1]-a[1]))/(L*L),d=Math.abs((g[0]-a[0])*(b[1]-a[1])-(g[1]-a[1])*(b[0]-a[0]))/L;return d<2.5&&t>-.1&&t<1.1?t*L:null;}).filter(v=>v!=null).sort((x,y)=>x-y);
         for(const k of[...cuts,L+99]){const t1=Math.min(L,k-1.6);if(t1-t0>.3)CORR_FOOT.push([M(a[0]+(b[0]-a[0])*t0/L),M(a[1]+(b[1]-a[1])*t0/L),M(a[0]+(b[0]-a[0])*t1/L),M(a[1]+(b[1]-a[1])*t1/L)]);t0=k+1.6;}}}
       CORR_LV.push(c);},
@@ -51,7 +51,7 @@ function corrDrawObj(g,c,M){const X=M(c.pos[0]),Y=M(c.pos[1]),a=c.angolo||0;g.sa
   g.restore();}
 if(CORR_WALLS.length||CORR_LV.length||CORR_OBJ.length)DECOR.push({x:0,y:0,r:1e9,lo(){const M=v=>v*PXM;
   for(const c of CORR_LV){ctx.beginPath();c.poligono.forEach(([x,y],i)=>i?ctx.lineTo(M(x),M(y)):ctx.moveTo(M(x),M(y)));ctx.closePath();ctx.fillStyle=c.quota==='basso'?'rgba(15,20,35,.2)':'rgba(255,250,235,.1)';ctx.fill();
-    if(c.bordo){ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=7;ctx.save();ctx.translate(4,5);ctx.stroke();ctx.restore();ctx.strokeStyle='#9a9282';ctx.lineWidth=5;ctx.stroke();}}
+    if(c.bordo&&c.bordo!=='scarpata'&&c.bordo!=='nessuno'){ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=7;ctx.save();ctx.translate(4,5);ctx.stroke();ctx.restore();ctx.strokeStyle='#9a9282';ctx.lineWidth=5;ctx.stroke();}}
   for(const c of CORR_WALLS)corrDrawWall(ctx,c,M);for(const c of CORR_OBJ)if(c.cosa!=='albero'&&c.cosa!=='lampione')corrDrawObj(ctx,c,M);},
   hi(){const M=v=>v*PXM;for(const c of CORR_OBJ)if(c.cosa==='lampione'){corrDrawObj(ctx,c,M);const X=M(c.pos[0]),Y=M(c.pos[1]),g=ctx.createRadialGradient(X,Y,2,X,Y,60);g.addColorStop(0,'rgba(255,230,160,.18)');g.addColorStop(1,'rgba(255,230,160,0)');ctx.fillStyle=g;ctx.fillRect(X-60,Y-60,120,120);}}});
 // ---------- "Prova nel gioco": parte subito nel punto dell'editor, con le bozze, e non salva niente ----------
