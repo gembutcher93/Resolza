@@ -969,7 +969,11 @@ function drawPorticoTop(P){const hl=P.hl,hw=P.hw,k=P.k,vo=k*(hw-3.5),vb=k*hw;ctx
     ctx.strokeStyle='rgba(70,50,30,.7)';ctx.lineWidth=.8;ctx.strokeRect(u-3.5,vo-3.5,7,7);}
   ctx.restore();ctx.globalAlpha=1;}
 function drawSteps(f){const w=2*f.pw;ctx.lineCap='butt';ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=w+4;ctx.stroke(f.P);ctx.strokeStyle='#cfc4ad';ctx.lineWidth=w;ctx.stroke(f.P);
+  // 0.31: ogni gradino fa ombra sul gradino sotto (verso la discesa), così si capisce da che parte si sale
+  ctx.strokeStyle='rgba(30,22,14,.45)';ctx.lineWidth=w;ctx.setLineDash([4,5]);for(const q of stepDir(f)){ctx.beginPath();ctx.moveTo(q[0]+q[4],q[1]+q[5]);ctx.lineTo(q[2]+q[4],q[3]+q[5]);ctx.stroke();}
   ctx.strokeStyle='rgba(70,55,40,.55)';ctx.setLineDash([3,6]);ctx.stroke(f.P);ctx.setLineDash([]);ctx.lineCap='round';}
+// per ogni tratto della scala: da dove a dove e lo spostamento dell'ombra verso il basso (calcolato una volta)
+function stepDir(f){if(f.sd)return f.sd;f.sd=[];const P=f.p;for(let i=2;i<P.length;i+=2){const ax=P[i-2],ay=P[i-1],bx=P[i],by=P[i+1],L=Math.hypot(bx-ax,by-ay)||1,s=hAt(bx,by)<hAt(ax,ay)?2:-2;f.sd.push([ax,ay,bx,by,(bx-ax)/L*s,(by-ay)/L*s]);}return f.sd;}
 // arredi a terra (lo) e sopra le persone (hi): fontane, statue, verande, aiuole, panchine, stalli
 const DECOR=[];
 // impalcato del ponte: si disegna dopo chi sta sotto e prima di chi sta sopra; trasparente se il giocatore è sotto

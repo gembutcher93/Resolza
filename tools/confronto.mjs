@@ -26,7 +26,7 @@ await pg.evaluate(() => { endIntro(false); hideMenu(); player.name = 'T'; beginG
 await pg.waitForTimeout(1500);
 let bad = 0;
 for (const [n, x, y, z] of PUNTI) {
-  await pg.evaluate(([x, y, z]) => { paused = true; cars.length = 0; peds.length = 0; if (typeof animals !== 'undefined') animals.length = 0; foes.length = 0; time = 0; player.x = -1e7; player.y = -1e7;
+  await pg.evaluate(([x, y, z]) => { paused = true; if (!window.__pend && typeof PENDENZA !== 'undefined') { PENDENZA.vie = 0; CAMT.k = 0; CAMT.ox = 0; CAMT.oy = 0; } cars.length = 0; peds.length = 0; if (typeof animals !== 'undefined') animals.length = 0; foes.length = 0; time = 0; player.x = -1e7; player.y = -1e7;
     cam.x = x * PXM; cam.y = y * PXM; cam.z = z; }, [x, y, z]);
   await pg.waitForTimeout(1600);
   const f = join(OUT, n + '-' + MODE + '.png'); await pg.screenshot({ path: f });
