@@ -9,7 +9,7 @@
      (i passaggi a livello dei dati). A piedi si scavalca (è bassa): la strada vera per i binari è la stazione.
    ===================================================================== */
 // porta sul piazzale (metri) e normale verso il piazzale; uscita sui binari dall'altra parte dell'edificio (11 m più in là)
-const STAZ_N={x:.508,y:.861},STAZ_DOOR={x:24658.2*PXM,y:22619.8*PXM,a:Math.atan2(.861,.508)},STAZ_BIN={x:(24658.2-.508*15)*PXM,y:(22619.8-.861*15)*PXM};
+const STAZ_V=P('staz.porta'),STAZ_N={x:STAZ_V[2],y:STAZ_V[3]},STAZ_DOOR={x:STAZ_V[0]*PXM,y:STAZ_V[1]*PXM,a:Math.atan2(STAZ_V[3],STAZ_V[2])},STAZ_BIN={x:(STAZ_V[0]-STAZ_V[2]*15)*PXM,y:(STAZ_V[1]-STAZ_V[3]*15)*PXM};
 const STAZ_PL={nome:'Stazione di Ozieri-Chilivani',tipo:'stazione',w:330,h:210,porta:165,pavimento:'graniglia',pareti:'#efe6d2',legno:'#5a3d2a',
   // la tacca in alto (x 185–215) è la porta verso i binari
   contorno:[[0,0],[185,0],[185,-13],[215,-13],[215,0],[330,0],[330,210],[0,210]],
@@ -67,12 +67,12 @@ DECOR.push({x:STAZ_DOOR.x,y:STAZ_DOOR.y,r:200,hi(){ctx.save();ctx.translate(STAZ
   ctx.fillStyle='#fff';ctx.font='800 8.5px Rubik, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('STAZIONE',0,.6);ctx.restore();}});
 // ---------- la recinzione dei binari ----------
 // lungo il binario più vicino al piazzale, 4,5 m verso il piazzale; a pezzi da 8 m, saltando edifici e strade carrabili che attraversano
-const STAZ_RAIL=[[24460,22711],[24541,22669],[24665,22596],[24911,22455],[25007,22398],[25089,22344]],STAZ_FENCE=[];
+const STAZ_RAIL=P('staz.binario_recinzione'),STAZ_FENCE=[];
 for(let i=1;i<STAZ_RAIL.length;i++){const [ax,ay]=STAZ_RAIL[i-1],[bx,by]=STAZ_RAIL[i],L=Math.hypot(bx-ax,by-ay),ux=(bx-ax)/L,uy=(by-ay)/L,nx=-uy,ny=ux;
   for(let s=0;s<L-.5;s+=8){const e=Math.min(L,s+8),p1=[ax+ux*s+nx*4.5,ay+uy*s+ny*4.5],p2=[ax+ux*e+nx*4.5,ay+uy*e+ny*4.5],mx=(p1[0]+p2[0])/2*PXM,my=(p1[1]+p2[1])/2*PXM;
     let road=false;for(let k=-1;k<=1&&!road;k++)road=onDriveRoadAt(mx+ux*k*90,my+uy*k*90);
     if(road||solidAt(mx,my)||solidAt(p1[0]*PXM,p1[1]*PXM)||solidAt(p2[0]*PXM,p2[1]*PXM))continue;STAZ_FENCE.push([p1,p2]);carBlk(p1,p2,14);}}
-DECOR.push({x:24775*PXM,y:22525*PXM,r:4200,lo(){ctx.lineCap='butt';for(const [a,b] of STAZ_FENCE){const x1=a[0]*PXM,y1=a[1]*PXM,x2=b[0]*PXM,y2=b[1]*PXM;
+DECOR.push({x:STAZ_RAIL[2][0]*PXM,y:STAZ_RAIL[2][1]*PXM,r:4200,lo(){ctx.lineCap='butt';for(const [a,b] of STAZ_FENCE){const x1=a[0]*PXM,y1=a[1]*PXM,x2=b[0]*PXM,y2=b[1]*PXM;
     if(Math.abs((x1+x2)/2-cam.x)>1600||Math.abs((y1+y2)/2-cam.y)>2200)continue;ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(x1+1.5,y1+2.5);ctx.lineTo(x2+1.5,y2+2.5);ctx.stroke();
     ctx.strokeStyle='#8a8f96';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(x1,y1-.6);ctx.lineTo(x2,y2-.6);ctx.stroke();
     ctx.fillStyle='#5a5f66';for(let t=0;t<=1.001;t+=.25){ctx.fillRect(x1+(x2-x1)*t-1.2,y1+(y2-y1)*t-1.2,2.4,2.4);}}}});

@@ -47,10 +47,10 @@ function phoneCall(who,onAnswer){callOpen=true;callEl.style.display='flex';$('ca
 /* ---------- luoghi della missione ---------- */
 function freeSpotNear(x,y,r0){if(freeCircle(x,y,10))return{x,y};
   for(let r=20;r<600;r+=15)for(let a=0;a<6.283;a+=0.35){const px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;if(freeCircle(px,py,10))return{x:px,y:py};}return{x,y};}
-const STUDIO_DOOR={x:30483*PXM,y:25373*PXM,a:0.217};// portone doppio sulla parete del palazzo dove finisce il vicolo (a = normale verso il vicolo)
+const STUDIO_V=P('studio.porta'),STUDIO_DOOR={x:STUDIO_V[0]*PXM,y:STUDIO_V[1]*PXM,a:STUDIO_V[2]};// portone doppio sulla parete del palazzo dove finisce il vicolo (a = normale verso il vicolo)
 const STUDIO=freeSpotNear(STUDIO_DOOR.x+14,STUDIO_DOOR.y+3);
-const STATION={x:49289*U,y:45237*U};
-const STATION_YARD=freeSpotNear(49340*U,45300*U);
+const STATION_V=P('mis.stazione_piazzale'),STATION={x:STATION_V[0][0]*PXM,y:STATION_V[0][1]*PXM};
+const STATION_YARD=freeSpotNear(STATION_V[1][0]*PXM,STATION_V[1][1]*PXM);
 LBL.push({t:'Stazione di Ozieri-Chilivani',x:STATION.x,y:STATION.y-40});
 
 /* ---------- personaggi nel mondo ---------- */

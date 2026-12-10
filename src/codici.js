@@ -44,7 +44,7 @@ const CVSPR=(()=>{const mk=(w,h,f)=>{const c=document.createElement('canvas');c.
   if(c.bach&&cvHas('adesivo'))ctx.drawImage(CVSPR.adesivo,-12,-4,14,8);
   ctx.restore();};}
 // graffito FURO su un muro vicino allo studio
-const GRAFF={x:30455*PXM,y:25318*PXM};
+const GRAFF={...PXY('studio.graffito')};GRAFF.x*=PXM;GRAFF.y*=PXM;
 {const d0=ospDraw;ospDraw=function(vis){d0(vis);if(!cvHas('graffito')||INT)return;if(!GRAFF.s)GRAFF.s=wallSpot(GRAFF.x,GRAFF.y);const s=GRAFF.s;if(!vis(s))return;
   ctx.save();ctx.translate(s.x+Math.cos(s.wa)*5,s.y+Math.sin(s.wa)*5);ctx.rotate(s.wa+Math.PI/2);ctx.font='900 11px Bungee, Impact, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.lineWidth=3;ctx.strokeStyle='#111';ctx.strokeText('FURO',0,0);ctx.fillStyle='#e8762c';ctx.fillText('FURO',0,0);ctx.fillStyle='#f2b632';circ(ctx,22,-3,2.4,1);ctx.fillRect(19,0,6,1.5);ctx.restore();};}

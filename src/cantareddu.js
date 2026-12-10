@@ -12,32 +12,34 @@
    tranne sul viale e sulla rampa. Il parcheggio sotto (GARAGE) è un interno: tre corsie, pilastri, posti numerati, neon.
    ===================================================================== */
 // ---------- la rampa: sistema locale (t lungo la discesa, v verso est) ----------
-const CT_RS=[30389.5,25340],CT_RM=[30398.8,25361.5],CT_RL=Math.hypot(CT_RM[0]-CT_RS[0],CT_RM[1]-CT_RS[1]),CT_U=[(CT_RM[0]-CT_RS[0])/CT_RL,(CT_RM[1]-CT_RS[1])/CT_RL],CT_V=[CT_U[1],-CT_U[0]];
+const CT_RAMPA=P('cantareddu.rampa'),CT_RS=CT_RAMPA[0],CT_RM=CT_RAMPA[1],CT_RL=Math.hypot(CT_RM[0]-CT_RS[0],CT_RM[1]-CT_RS[1]),CT_U=[(CT_RM[0]-CT_RS[0])/CT_RL,(CT_RM[1]-CT_RS[1])/CT_RL],CT_V=[CT_U[1],-CT_U[0]];
 const ctW=(t,v)=>[CT_RS[0]+CT_U[0]*t+CT_V[0]*v,CT_RS[1]+CT_U[1]*t+CT_V[1]*v],ctR=(x,y)=>{const dx=x-CT_RS[0],dy=y-CT_RS[1];return[dx*CT_U[0]+dy*CT_U[1],dx*CT_V[0]+dy*CT_V[1]];};
 const ctBox=(t0,t1,v0,v1)=>[ctW(t0,v0),ctW(t1,v0),ctW(t1,v1),ctW(t0,v1)];
 // ---------- le zone (metri) ----------
 const CT_RAMP=ctBox(0,CT_RL,-3.2,3.2),CT_SLAB=ctBox(CT_RL-5,CT_RL+1.2,-3.9,3.9);
 const CT_STE=ctBox(3,CT_RL+1.2,3.4,6.6),CT_STS=ctBox(CT_RL+1.2,CT_RL+4.4,-3.8,6.6);// la scalinata che gira intorno alla rampa
-const CT_LOW=[[30381,25354.5],ctW(11,-3.4),ctW(CT_RL+4.4,-3.8),ctW(CT_RL+4.4,6.6),[30410,25364.5],[30412.5,25378.5],[30405,25384.5],[30395,25381],[30386,25377]];
-const CT_MID=[[30386,25377],[30395,25381],[30405,25384.5],[30409.5,25389.5],[30406,25395.5],[30393,25387.2],[30385.2,25379.2]];
-const CT_WS=[[30405,25384.5],[30412.5,25378.5],[30415.2,25381.8],[30407.7,25387.8]];// scalinata larga: dall'alto (sud-est) al basso
-const CT_PIZ=(()=>{const c=[30400,25382.75],e=[.943,.333],n=[.333,-.943];return[[c[0]-e[0]*1.8,c[1]-e[1]*1.8],[c[0]+e[0]*1.8,c[1]+e[1]*1.8],[c[0]+e[0]*1.8+n[0]*2.6,c[1]+e[1]*1.8+n[1]*2.6],[c[0]-e[0]*1.8+n[0]*2.6,c[1]-e[1]*1.8+n[1]*2.6]];})();
-const CT_UOVO={x:30395.4,y:25373.4,rx:5.4,ry:4.2,a:.84},CT_KIOSK={x:30404.2,y:25370.2,w:2.6,h:3.2},CT_KDOOR=[30402.3,25370.2];
-const CT_GAZ={x:30418.5,y:25395.5,w:7,h:4.6,a:.84},CT_FIOR={x:30411.2,y:25391,r:2.1},CT_FONT={x:CT_UOVO.x,y:CT_UOVO.y,r:1.15};
-const CT_AIUOLA={x:30396.2,y:25384.3,w:4.2,h:2,a:.34};
+const CT_LOW=P('cantareddu.livello_basso');
+const CT_MID=P('cantareddu.livello_mezzo');
+const CT_WS=P('cantareddu.scalinata_larga');// scalinata larga: dall'alto (sud-est) al basso
+const CT_PIZ=P('cantareddu.scala_piz_stop');
+const ctO=(id,def,n,keys)=>{const v=P(id,def,{n});const o={};keys.forEach((k,i)=>o[k]=v[i]);return o;};
+const CT_UOVO=ctO('cantareddu.uovo',null,null,['x','y','rx','ry','a']),CT_KIOSK=ctO('cantareddu.chiosco',null,null,['x','y','w','h']),CT_KDOOR=P('cantareddu.chiosco_porta');
+const CT_GAZ=ctO('cantareddu.gazebo',null,null,['x','y','w','h','a']),CT_FIOR=ctO('cantareddu.fioriera',null,null,['x','y','r']),CT_FONT={x:CT_UOVO.x,y:CT_UOVO.y,r:1.15};
+const CT_AIUOLA=ctO('cantareddu.aiuola',null,null,['x','y','w','h','a']);
 // muretti e ringhiere (segmenti in metri): fermano chi va a piedi; ai lati della rampa, tra i livelli; varchi solo alle scale
-const CT_PARA=[[[30386,25377],[30395,25381]],[[30395,25381],[30398.2,25382.1]],[[30401.8,25383.4],[30405,25384.5]],
-  [ctW(CT_RL+4.4,6.6),[30410,25364.5]],[[30410,25364.5],[30412.5,25378.5]],
+const CT_PARA=[...P('cantareddu.muretti'),
+  // quelli ai lati della rampa e della scalinata che le gira intorno seguono la rampa
   [ctW(8,-3.3),ctW(CT_RL,-3.3)],[ctW(3,3.3),ctW(CT_RL,3.3)],[ctW(7,6.7),ctW(CT_RL+4.4,6.7)],[ctW(CT_RL+4.5,-.5),ctW(CT_RL+4.5,6.7)]];
-const CT={bb:[30366*PXM,25326*PXM,30462*PXM,25422*PXM],K:.8,img:null};
+const CT_AREA=P('cantareddu.area_disegno'),CT={bb:[CT_AREA[0][0]*PXM,CT_AREA[0][1]*PXM,CT_AREA[1][0]*PXM,CT_AREA[1][1]*PXM],K:.8,img:null};
+const CT_VIALE=P('cantareddu.viale'),CT_MEZZ=P('cantareddu.mezzaluna'),CT_TAV=P('cantareddu.tavolini_bar_italia'),CT_SQP=P('cantareddu.piazza_punto');
 const ctF=a=>a.flatMap(([x,y])=>[x*PXM,y*PXM]);
 // ---------- le macchine: niente piazza, scale, uovo e piazzetta; sì sul viale (è una strada) e sulla rampa ----------
 const ctOnRamp=(x,y)=>{const [t,v]=ctR(x/PXM,y/PXM);return t>-2&&t<CT_RL+1&&Math.abs(v)<3.4;};
-{const sq=grid[gi(Math.floor(30418*PXM/CS),Math.floor(25385*PXM/CS))].find(f=>f.L===0&&f.t===13&&pip(f.p,30418*PXM,25385*PXM));CT.sq=sq;
+{const sq=grid[gi(Math.floor(CT_SQP[0]*PXM/CS),Math.floor(CT_SQP[1]*PXM/CS))].find(f=>f.L===0&&f.t===13&&pip(f.p,CT_SQP[0]*PXM,CT_SQP[1]*PXM));CT.sq=sq;
   if(sq)RAISED.push({p:sq.p,bb:sq.bb,allow:ctOnRamp});
   for(const z of[CT_LOW,CT_MID,CT_WS,CT_STE,CT_STS,CT_PIZ]){const p=ctF(z);RAISED.push({p,bb:bbOf(p),allow:()=>false});}}
 // paletti alla fine di via Eritrea (la strettoia di Canalis): da qui solo a piedi
-const CT_PALETTI=[[30373.4,25347.4],[30378.2,25342.3]],CT_STRETTA=[[30385.3,25342.8],ctW(1.6,-3.3)];carBlk(CT_PALETTI[0],CT_PALETTI[1],16);carBlk(CT_STRETTA[0],CT_STRETTA[1],16);
+const CT_PALETTI=P('cantareddu.paletti_via_eritrea'),CT_STRETTA=[P('cantareddu.strettoia'),ctW(1.6,-3.3)];carBlk(CT_PALETTI[0],CT_PALETTI[1],16);carBlk(CT_STRETTA[0],CT_STRETTA[1],16);
 // le macchine restano sulla rampa: cordolo alto sul lato ovest (dove passa la gente) e su quello est (le scale)
 carBlk(ctW(0,-3.4),ctW(CT_RL,-3.4),12);carBlk(ctW(0,3.4),ctW(CT_RL,3.4),12);
 // chi va a piedi: muretti e ringhiere; il chiosco dell'ingresso pedonale e la fontanella sono solidi per tutti
@@ -48,7 +50,7 @@ addSolid(boxPoly(CT_FIOR.x*PXM,CT_FIOR.y*PXM,0,CT_FIOR.r*PXM*.8,CT_FIOR.r*PXM*.8
 // ---------- alberi: lungo il viale (tutti e due i lati) e i vialetti attorno all'uovo; via quelli che finivano su rampa e scale ----------
 {const busy=(x,y)=>[CT_RAMP,CT_STE,CT_STS,CT_WS,CT_PIZ,CT_SLAB].some(z=>pip(ctF(z),x*PXM,y*PXM)),addT=(x,y,r)=>{const X=x*PXM,Y=y*PXM,k=gi(Math.floor(X/CS),Math.floor(Y/CS));if(!REALT.has(k))REALT.set(k,[]);REALT.get(k).push([X,Y,r]);};
   for(const [k,L] of REALT)for(let i=L.length-1;i>=0;i--){const x=L[i][0]/PXM,y=L[i][1]/PXM;if(ctIn(L[i][0],L[i][1])&&(busy(x,y)||pip(ctF(CT_LOW),L[i][0],L[i][1])||pip(ctF(CT_MID),L[i][0],L[i][1])))L.splice(i,1);}
-  const VL=[[30380,25308],[30410,25357],[30416,25370],[30418,25381],[30419,25388],[30416,25399]];
+  const VL=CT_VIALE.slice(0,6);
   for(let i=1;i<VL.length;i++){const [ax,ay]=VL[i-1],[bx,by]=VL[i],L=Math.hypot(bx-ax,by-ay),ux=(bx-ax)/L,uy=(by-ay)/L;
     for(let s=4;s<L;s+=10)for(const sd of[-1,1]){const x=ax+ux*s-uy*sd*4.6,y=ay+uy*s+ux*sd*4.6;if(busy(x,y)||solidAt(x*PXM,y*PXM)||onDriveRoadAt(x*PXM,y*PXM)&&!pip(ctF(CT_LOW),x*PXM,y*PXM))continue;
       if(pip(ctF(CT_LOW),x*PXM,y*PXM)||pip(ctF(CT_MID),x*PXM,y*PXM))continue;addT(x,y,24+h2(i*7+s|0,sd+3)*10);}}
@@ -57,19 +59,19 @@ addSolid(boxPoly(CT_FIOR.x*PXM,CT_FIOR.y*PXM,0,CT_FIOR.r*PXM*.8,CT_FIOR.r*PXM*.8
 function ctPaint(){const B=CT.bb,K=CT.K,w=Math.ceil((B[2]-B[0])*K),h=Math.ceil((B[3]-B[1])*K),c=mkCv(w,h),g=c.getContext('2d'),R=rnd(41),M=v=>v*PXM;g.setTransform(K,0,0,K,-B[0]*K,-B[1]*K);
   const P=a=>{const q=new Path2D();a.forEach(([x,y],i)=>i?q.lineTo(M(x),M(y)):q.moveTo(M(x),M(y)));q.closePath();return q;},AX=Math.atan2(.743,.669);
   // lastricato a lastre lungo l'asse della piazza (grigio chiaro sopra, porfido più scuro sotto)
-  const pave=(path,base,dark,sz)=>{g.save();g.clip(path);g.fillStyle=base;g.fillRect(B[0],B[1],B[2]-B[0],B[3]-B[1]);g.translate(M(30410),M(25370));g.rotate(AX);
+  const pave=(path,base,dark,sz)=>{g.save();g.clip(path);g.fillStyle=base;g.fillRect(B[0],B[1],B[2]-B[0],B[3]-B[1]);g.translate(M(CT_AREA[0][0]+44),M(CT_AREA[0][1]+44));g.rotate(AX);
     for(let y=-700;y<700;y+=sz)for(let x=-700+((y/sz)%2)*sz/2;x<700;x+=sz*1.6){g.fillStyle=shade(base,(R()-.5)*.14);g.fillRect(x+.8,y+.8,sz*1.6-1.6,sz-1.6);}
     g.strokeStyle=dark;g.lineWidth=.8;for(let y=-700;y<700;y+=sz){g.beginPath();g.moveTo(-700,y);g.lineTo(700,y);g.stroke();}g.restore();};
   if(CT.sq){const q=new Path2D();const p=CT.sq.p;for(let i=0;i<p.length;i+=2)i?q.lineTo(p[i],p[i+1]):q.moveTo(p[i],p[i+1]);q.closePath();pave(q,'#d6cfc2','rgba(110,100,85,.25)',16);
     // la mezzaluna in fondo a sud-est: archi concentrici di pietra scura
-    g.save();g.clip(q);g.strokeStyle='rgba(120,105,90,.45)';for(let r=40;r<330;r+=34){g.lineWidth=r%68?3:6;g.beginPath();g.arc(M(30446),M(25403),r,Math.PI*.9,Math.PI*1.75);g.stroke();}
-    g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=2;for(let r=57;r<330;r+=68){g.beginPath();g.arc(M(30446),M(25403),r,Math.PI*.9,Math.PI*1.75);g.stroke();}g.restore();}
+    g.save();g.clip(q);g.strokeStyle='rgba(120,105,90,.45)';for(let r=40;r<330;r+=34){g.lineWidth=r%68?3:6;g.beginPath();g.arc(M(CT_MEZZ[0]),M(CT_MEZZ[1]),r,Math.PI*.9,Math.PI*1.75);g.stroke();}
+    g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=2;for(let r=57;r<330;r+=68){g.beginPath();g.arc(M(CT_MEZZ[0]),M(CT_MEZZ[1]),r,Math.PI*.9,Math.PI*1.75);g.stroke();}g.restore();}
   // ---- il viale in salita: selciato, più scuro in basso (nord-ovest), ombra del pendio sul lato della piazza ----
-  {const VL=[[30380,25308],[30410,25357],[30416,25370],[30418,25381],[30419,25388],[30416,25399],[30412,25404]],path=new Path2D();VL.forEach(([x,y],i)=>i?path.lineTo(M(x),M(y)):path.moveTo(M(x),M(y)));
+  {const VL=CT_VIALE,path=new Path2D();VL.forEach(([x,y],i)=>i?path.lineTo(M(x),M(y)):path.moveTo(M(x),M(y)));
     g.lineCap='round';g.lineJoin='round';g.strokeStyle='#8f877a';g.lineWidth=M(7.2);g.stroke(path);g.save();g.lineWidth=M(6.6);g.strokeStyle='#a39a8b';g.stroke(path);
     const cb=mkCv(24,24),cg=cb.getContext('2d');cg.fillStyle='#a39a8b';cg.fillRect(0,0,24,24);for(let i=0;i<4;i++)for(let j=0;j<4;j++){cg.fillStyle=shade('#a39a8b',(((i*7+j*3)%5)-2)*.05);cg.beginPath();cg.ellipse(3+i*6+(j%2)*3,3+j*6,2.6,2.3,0,0,6.283);cg.fill();cg.strokeStyle='rgba(60,50,40,.35)';cg.lineWidth=.6;cg.stroke();}
     g.strokeStyle=g.createPattern(cb,'repeat');g.lineWidth=M(6.4);g.stroke(path);
-    const sl=g.createLinearGradient(M(30380),M(25308),M(30416),M(25399));sl.addColorStop(0,'rgba(20,15,10,.42)');sl.addColorStop(.55,'rgba(20,15,10,.15)');sl.addColorStop(1,'rgba(255,250,235,.12)');g.strokeStyle=sl;g.lineWidth=M(6.6);g.stroke(path);
+    const sl=g.createLinearGradient(M(VL[0][0]),M(VL[0][1]),M(VL[5][0]),M(VL[5][1]));sl.addColorStop(0,'rgba(20,15,10,.42)');sl.addColorStop(.55,'rgba(20,15,10,.15)');sl.addColorStop(1,'rgba(255,250,235,.12)');g.strokeStyle=sl;g.lineWidth=M(6.6);g.stroke(path);
     // gradini del pendio: righe chiare di traverso, più fitte dove sale di più
     g.strokeStyle='rgba(255,255,255,.14)';g.lineWidth=1.2;for(let i=1;i<VL.length;i++){const [ax,ay]=VL[i-1],[bx,by]=VL[i],L=Math.hypot(bx-ax,by-ay),ux=(bx-ax)/L,uy=(by-ay)/L;
       for(let s=0;s<L;s+=2.4){const x=ax+ux*s,y=ay+uy*s;g.beginPath();g.moveTo(M(x-uy*3.1),M(y+ux*3.1));g.lineTo(M(x+uy*3.1),M(y-ux*3.1));g.stroke();}}
@@ -79,7 +81,7 @@ function ctPaint(){const B=CT.bb,K=CT.K,w=Math.ceil((B[2]-B[0])*K),h=Math.ceil((
   {g.save();g.translate(M(CT_AIUOLA.x),M(CT_AIUOLA.y));g.rotate(CT_AIUOLA.a);g.fillStyle='rgba(0,0,0,.25)';rrcG(g,-M(CT_AIUOLA.w/2)+3,-M(CT_AIUOLA.h/2)+4,M(CT_AIUOLA.w),M(CT_AIUOLA.h),8);
     g.fillStyle='#9a958a';rrcG(g,-M(CT_AIUOLA.w/2),-M(CT_AIUOLA.h/2),M(CT_AIUOLA.w),M(CT_AIUOLA.h),8);g.fillStyle='#5f8f3c';rrcG(g,-M(CT_AIUOLA.w/2)+3,-M(CT_AIUOLA.h/2)+3,M(CT_AIUOLA.w)-6,M(CT_AIUOLA.h)-6,6);
     for(let i=0;i<9;i++){g.fillStyle=i%3?'#3f7a34':'#e8c3e8';g.beginPath();g.arc(-M(1.6)+i*M(.4),(i%2?-1:1)*M(.35),M(.35),0,6.283);g.fill();}g.restore();}
-  for(const [x,y] of[[30390,25381.2],[30393.6,25383.3],[30402.2,25389.1],[30405.4,25391.6]]){g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.arc(M(x)+3,M(y)+4,M(.75),0,6.283);g.fill();
+  for(const [x,y] of CT_TAV){g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.arc(M(x)+3,M(y)+4,M(.75),0,6.283);g.fill();
     for(let k=0;k<3;k++){const a=k*2.1+.3;mChair(g,M(x+Math.cos(a)*1.15),M(y+Math.sin(a)*1.15),a+Math.PI,'#2f5a8a');}mDisc(g,M(x),M(y),M(.7),'#e8e4da');}
   // ---- livello basso: porfido scuro, l'uovo con la fontanella, i vialetti ----
   const PL=P(CT_LOW);pave(PL,'#8c867d','rgba(40,35,30,.35)',7);
@@ -117,7 +119,7 @@ function ctPaint(){const B=CT.bb,K=CT.K,w=Math.ceil((B[2]-B[0])*K),h=Math.ceil((
   // ---- i paletti di Canalis ----
   for(const [a,b] of[CT_PALETTI,CT_STRETTA])for(let k=0;k<=5;k++){const x=M(a[0]+(b[0]-a[0])*k/5),y=M(a[1]+(b[1]-a[1])*k/5);g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.arc(x+2,y+3,3,0,6.283);g.fill();g.fillStyle='#3a3d42';g.beginPath();g.arc(x,y,3,0,6.283);g.fill();g.fillStyle='#e8e4da';g.beginPath();g.arc(x,y,1.2,0,6.283);g.fill();}
   CT.img=c;}
-DECOR.push({x:30410*PXM,y:25372*PXM,r:900,lo(){if(!CT.img)ctPaint();const B=CT.bb,K=CT.K,hw=W/(2*cam.z)+20,hh=H/(2*cam.z)+20,x0=Math.max(B[0],cam.x-hw),y0=Math.max(B[1],cam.y-hh),x1=Math.min(B[2],cam.x+hw),y1=Math.min(B[3],cam.y+hh);
+DECOR.push({x:(CT_AREA[0][0]+44)*PXM,y:(CT_AREA[0][1]+46)*PXM,r:900,lo(){if(!CT.img)ctPaint();const B=CT.bb,K=CT.K,hw=W/(2*cam.z)+20,hh=H/(2*cam.z)+20,x0=Math.max(B[0],cam.x-hw),y0=Math.max(B[1],cam.y-hh),x1=Math.min(B[2],cam.x+hw),y1=Math.min(B[3],cam.y+hh);
     if(x1<=x0||y1<=y0)return;ctx.imageSmoothingEnabled=true;ctx.drawImage(CT.img,(x0-B[0])*K,(y0-B[1])*K,(x1-x0)*K,(y1-y0)*K,x0,y0,x1-x0,y1-y0);},// solo la parte che si vede
   hi(){const M=v=>v*PXM,o=player.inCar||player;
     // la soletta sopra l'imbocco della rampa: ci si passa sotto

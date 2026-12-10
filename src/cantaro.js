@@ -8,11 +8,13 @@
    Tutto in metri, poi ×PXM. Il disegno è fatto una volta sola in un'immagine (CNT.img) e poi solo copiato.
    ===================================================================== */
 const CM=a=>a.flatMap(([x,y])=>[x*PXM,y*PXM]);
-const PARK_M=[[30157,25270.5],[30195,25268.7],[30215,25268.5],[30210.7,25288.5],[30204.2,25316.1],[30201,25330.8],[30103.6,25345.9],[30121.7,25327.9],[30147.3,25296.9]];
-const VALLE_M=[[30152.5,25170.1],[30170,25176],[30176.5,25190],[30177,25209],[30181,25224],[30222.5,25226],[30222,25245.4],[30216.5,25258.5],[30163.8,25261.5],[30161,25247.9],[30160.5,25204],[30157,25183]];
+const PARK_M=P('cantaro.parco');
+const VALLE_M=P('cantaro.valle');
+// spostamento di parco e valle rispetto a dove erano disegnati la prima volta: il disegno (alberi, prati, rocce) li segue
+const bbM=A=>[Math.min(...A.map(p=>p[0])),Math.min(...A.map(p=>p[1])),Math.max(...A.map(p=>p[0])),Math.max(...A.map(p=>p[1]))],PKB=bbM(PARK_M),VLB=bbM(VALLE_M),PD=[PKB[0]-30103.6,PKB[1]-25268.5],VD=[VLB[0]-30152.5,VLB[1]-25170.1];
 const PARKP=CM(PARK_M),VALP=CM(VALLE_M);
 // lati del parco: indice del primo vertice → muretto o scarpata; varchi (centro in metri) dove si entra a piedi
-const VARCHI_M=[[30141.8,25303.5],[30145,25339.5],[30174.7,25335],[30200.2,25331],[30213.5,25268.6]];
+const VARCHI_M=P('cantaro.varchi');
 const CNT_SIDES=PARK_M.map((p,i)=>({a:p,b:PARK_M[(i+1)%PARK_M.length],scarp:i>=6}));
 // segmenti (px) di muretti e scarpata, già tagliati ai varchi (3 m)
 const CNT_WALLS=[],CNT_SCARP=[];
@@ -20,21 +22,22 @@ for(const s of CNT_SIDES){const ax=s.a[0],ay=s.a[1],dx=s.b[0]-ax,dy=s.b[1]-ay,L=
   for(const [vx,vy] of VARCHI_M){const t=((vx-ax)*dx+(vy-ay)*dy)/(L*L),d=Math.abs((vx-ax)*dy-(vy-ay)*dx)/L;if(t>-.05&&t<1.05&&d<2.5)cuts.push(t*L);}
   cuts.sort((a,b)=>a-b);let t0=0;const out=s.scarp?CNT_SCARP:CNT_WALLS;
   for(const c of[...cuts.map(c=>[c-1.5,c+1.5]),[L,L]]){const t1=Math.max(t0,c[0]);if(t1-t0>.3)out.push([(ax+dx*t0/L)*PXM,(ay+dy*t0/L)*PXM,(ax+dx*t1/L)*PXM,(ay+dy*t1/L)*PXM]);t0=Math.max(t0,c[1]);}}
-const CNT={cx:30170*PXM,cy:25262*PXM,bb:[30098*PXM,25165*PXM,30245*PXM,25356*PXM],img:null,K:.6,cars:[],slideT:0};
-const VIALI_M=[[[30116,25336],[30208,25275]],[[30160,25276],[30197,25326]]];
+const CNT={cx:(Math.min(PKB[0],VLB[0])+66.4)*PXM,cy:(VLB[1]+91.9)*PXM,bb:[(Math.min(PKB[0],VLB[0])-5.6)*PXM,(Math.min(PKB[1],VLB[1])-5.1)*PXM,(Math.max(PKB[2],VLB[2])+22.5)*PXM,(Math.max(PKB[3],VLB[3])+10.1)*PXM],img:null,K:.6,cars:[],slideT:0};
+const VIALI_M=P('cantaro.viali');
 // parcheggi a spina di pesce: lungo il bordo strada (p0→p1), verso il parco (n), stalli a 45°
 function cntStalls(p0,p1,n,from,to,skip){const dx=p1[0]-p0[0],dy=p1[1]-p0[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,s2=Math.SQRT1_2,ddx=(n[0]+ux)*s2,ddy=(n[1]+uy)*s2,out=[];
   for(let s=from;s+3.5<=to;s+=3.5){if(skip.some(k=>Math.abs(s+1.75-k)<3))continue;out.push({x:p0[0]+ux*s,y:p0[1]+uy*s,ux,uy,dx:ddx,dy:ddy});}return out;}
-const CNT_STALLS=[...cntStalls([30104.5,25351.3],[30207.5,25335.3],[-.153,-.988],8,88,[41,71,95]),...cntStalls([30220.6,25269.3],[30209.6,25317.3],[-.975,-.2236],3,46,[])];
-const CNT_LOT_M=[[30216.3,25318.5],[30223.6,25319.5],[30219.5,25331.5],[30213.3,25331]];
+const CNT_STALLS=P('cantaro.stalli').flatMap(a=>cntStalls(...a));
+const CNT_LOT_M=P('cantaro.parcheggino');
 // strisce pedonali davanti ai varchi: centro sulla strada (m) e direzione dell'attraversamento
-const CNT_ZEBRE=[[30138,25300.3,.768,.64,7],[30145,25348.3,-.153,-.988,6.5],[30174.7,25343.7,-.153,-.988,6.5],[30200.5,25339.3,-.153,-.988,6.5]];
+const CNT_ASF=P('cantaro.asfalto_parcheggi');
+const CNT_ZEBRE=P('cantaro.strisce_pedonali');
 // alberi fitti nel parco (lontano dai viali, dai muretti e dai varchi), qualcuno nella valle: dentro REALT come quelli veri
 {const segD=(x,y,a,b)=>Math.sqrt(segD2(x,y,a[0],a[1],b[0],b[1])),addT=(x,y,r)=>{const X=x*PXM,Y=y*PXM,k=gi(Math.floor(X/CS),Math.floor(Y/CS));if(!REALT.has(k))REALT.set(k,[]);REALT.get(k).push([X,Y,r]);};
-  for(let y=25262;y<25350;y+=5.2)for(let x=30100;x<30222;x+=5.2){const i=Math.round(x),j=Math.round(y),px=x+(h2(i,j)-.5)*3.6,py=y+(h2(j,i)-.5)*3.6;
+  for(let y=25262+PD[1];y<25350+PD[1];y+=5.2)for(let x=30100+PD[0];x<30222+PD[0];x+=5.2){const i=Math.round(x),j=Math.round(y),px=x+(h2(i,j)-.5)*3.6,py=y+(h2(j,i)-.5)*3.6;
     if(!pip(PARK_M.flat(),px,py))continue;if(VIALI_M.some(v=>segD(px,py,v[0],v[1])<3.4))continue;if(CNT_SIDES.some(s=>segD(px,py,s.a,s.b)<2.6))continue;
     addT(px,py,30+h2(i+3,j)*18);}
-  for(let y=25172;y<25262;y+=9)for(let x=30152;x<30224;x+=9){const i=Math.round(x),j=Math.round(y);if(h2(i*3,j)>.28)continue;const px=x+(h2(i,j*5)-.5)*6,py=y+(h2(j,i*7)-.5)*6;
+  for(let y=25172+VD[1];y<25262+VD[1];y+=9)for(let x=30152+VD[0];x<30224+VD[0];x+=9){const i=Math.round(x),j=Math.round(y);if(h2(i*3,j)>.28)continue;const px=x+(h2(i,j*5)-.5)*6,py=y+(h2(j,i*7)-.5)*6;
     if(pip(VALLE_M.flat(),px,py))addT(px,py,26+h2(i,j)*14);}}
 // disegno del parco e della valle in un'immagine sola (si fa la prima volta che si vedono)
 function cntPaint(){const B=CNT.bb,K=CNT.K,w=Math.ceil((B[2]-B[0])*K),h=Math.ceil((B[3]-B[1])*K),c=mkCv(w,h),g=c.getContext('2d');g.setTransform(K,0,0,K,-B[0]*K,-B[1]*K);
@@ -42,26 +45,26 @@ function cntPaint(){const B=CNT.bb,K=CNT.K,w=Math.ceil((B[2]-B[0])*K),h=Math.cei
   const blob=(x,y,r,col,n)=>{g.fillStyle=col;g.beginPath();for(let k=0;k<=n;k++){const a=k/n*6.283,rr=r*(.75+R()*.4);k?g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr):g.moveTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);}g.closePath();g.fill();};
   // ---- parcheggi (asfalto e strisce) ----
   const strip=(a0,a1,b1,b0)=>{g.fillStyle='#4a4c51';g.fill(P(CM([a0,a1,b1,b0])));};
-  strip([30104.5,25351.6],[30207.5,25335.6],[30206.7,25329.9],[30103.7,25345.9]);strip([30220.9,25269.4],[30209.9,25317.5],[30204.2,25316.1],[30215,25268.5]);
+  for(const q of CNT_ASF)strip(...q);
   g.fillStyle='#4a4c51';g.fill(P(CM(CNT_LOT_M)));
   g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1.6;g.beginPath();
   for(const s of CNT_STALLS)for(const o of[0,3.5]){const x=M(s.x+s.ux*o),y=M(s.y+s.uy*o);g.moveTo(x,y);g.lineTo(x+M(s.dx*7.4),y+M(s.dy*7.4));}
-  for(let k=0;k<4;k++){const t=k/3,x=30216.3+(30213.3-30216.3)*t,y=25318.5+(25331-25318.5)*t,x2=30223.6+(30219.5-30223.6)*t,y2=25319.5+(25331.5-25319.5)*t;g.moveTo(M(x),M(y));g.lineTo(M(x2),M(y2));}
+  for(let k=0;k<4;k++){const t=k/3,L=CNT_LOT_M,x=L[0][0]+(L[3][0]-L[0][0])*t,y=L[0][1]+(L[3][1]-L[0][1])*t,x2=L[1][0]+(L[2][0]-L[1][0])*t,y2=L[1][1]+(L[2][1]-L[1][1])*t;g.moveTo(M(x),M(y));g.lineTo(M(x2),M(y2));}
   g.stroke();
   // ---- valle: prato in discesa verso nord, rocce, macchia ----
   const VP=P(VALP);g.save();g.clip(VP);g.fillStyle='#9ba65f';g.fillRect(B[0],B[1],B[2]-B[0],B[3]-B[1]);
-  for(let i=0;i<260;i++)blob(M(30150+R()*76),M(25168+R()*96),12+R()*30,R()<.5?'rgba(120,135,70,.35)':'rgba(190,190,120,.25)',7);
+  for(let i=0;i<260;i++)blob(M(30150+VD[0]+R()*76),M(25168+VD[1]+R()*96),12+R()*30,R()<.5?'rgba(120,135,70,.35)':'rgba(190,190,120,.25)',7);
   // il terreno scende: più scuro verso il fondo (nord) e righe di livello
-  const gr=g.createLinearGradient(0,M(25262),0,M(25172));gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(20,30,10,.32)');g.fillStyle=gr;g.fillRect(B[0],B[1],B[2]-B[0],B[3]-B[1]);
-  g.strokeStyle='rgba(60,50,30,.18)';g.lineWidth=2;for(let y=25252;y>25175;y-=11){g.beginPath();for(let x=30150;x<=30226;x+=4){const yy=y+Math.sin(x*.09+y)*1.6;x===30150?g.moveTo(M(x),M(yy)):g.lineTo(M(x),M(yy));}g.stroke();}
-  for(let i=0;i<70;i++){const x=M(30155+R()*70),y=M(25172+R()*88);blob(x+4,y+5,14+R()*22,'rgba(0,0,0,.25)',9);blob(x,y,14+R()*22,R()<.5?'#8f8b80':'#a29d90',9);blob(x-4,y-4,6+R()*8,'rgba(255,255,255,.18)',7);}
-  for(let i=0;i<120;i++){const x=M(30155+R()*70),y=M(25172+R()*88);blob(x+3,y+4,16+R()*20,'rgba(0,0,0,.22)',8);blob(x,y,16+R()*20,R()<.5?'#4c6a32':'#5b7a3a',8);}
+  const gr=g.createLinearGradient(0,M(25262+VD[1]),0,M(25172+VD[1]));gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(20,30,10,.32)');g.fillStyle=gr;g.fillRect(B[0],B[1],B[2]-B[0],B[3]-B[1]);
+  g.strokeStyle='rgba(60,50,30,.18)';g.lineWidth=2;for(let y=25252;y>25175;y-=11){g.beginPath();for(let x=30150;x<=30226;x+=4){const yy=y+Math.sin(x*.09+y)*1.6;x===30150?g.moveTo(M(x+VD[0]),M(yy+VD[1])):g.lineTo(M(x+VD[0]),M(yy+VD[1]));}g.stroke();}
+  for(let i=0;i<70;i++){const x=M(30155+VD[0]+R()*70),y=M(25172+VD[1]+R()*88);blob(x+4,y+5,14+R()*22,'rgba(0,0,0,.25)',9);blob(x,y,14+R()*22,R()<.5?'#8f8b80':'#a29d90',9);blob(x-4,y-4,6+R()*8,'rgba(255,255,255,.18)',7);}
+  for(let i=0;i<120;i++){const x=M(30155+VD[0]+R()*70),y=M(25172+VD[1]+R()*88);blob(x+3,y+4,16+R()*20,'rgba(0,0,0,.22)',8);blob(x,y,16+R()*20,R()<.5?'#4c6a32':'#5b7a3a',8);}
   // sotto la strada che taglia il terreno cade: scarpata scura lungo il bordo sud della valle
-  const sg=g.createLinearGradient(0,M(25262),0,M(25254));sg.addColorStop(0,'rgba(40,28,18,.75)');sg.addColorStop(1,'rgba(40,28,18,0)');g.fillStyle=sg;g.fillRect(B[0],M(25250),B[2]-B[0],M(14));
+  const sg=g.createLinearGradient(0,M(25262+VD[1]),0,M(25254+VD[1]));sg.addColorStop(0,'rgba(40,28,18,.75)');sg.addColorStop(1,'rgba(40,28,18,0)');g.fillStyle=sg;g.fillRect(B[0],M(25250+VD[1]),B[2]-B[0],M(14));
   g.restore();
   // ---- parco: erba fitta, viali, panchine nella roccia ----
   const PP=P(PARKP);g.save();g.clip(PP);g.fillStyle='#5f8f3c';g.fillRect(B[0],B[1],B[2]-B[0],B[3]-B[1]);
-  for(let i=0;i<320;i++)blob(M(30100+R()*122),M(25265+R()*85),10+R()*26,R()<.5?'rgba(40,80,30,.3)':'rgba(140,170,80,.22)',7);
+  for(let i=0;i<320;i++)blob(M(30100+PD[0]+R()*122),M(25265+PD[1]+R()*85),10+R()*26,R()<.5?'rgba(40,80,30,.3)':'rgba(140,170,80,.22)',7);
   for(const [a,b] of VIALI_M){const ax=M(a[0]),ay=M(a[1]),bx=M(b[0]),by=M(b[1]),ln=g.createLinearGradient(ax,ay,bx,by);
     // viali lunghi, che sfumano alle estremità (senza una fine precisa)
     ln.addColorStop(0,'rgba(205,190,155,0)');ln.addColorStop(.12,'rgba(205,190,155,1)');ln.addColorStop(.88,'rgba(205,190,155,1)');ln.addColorStop(1,'rgba(205,190,155,0)');
@@ -74,7 +77,7 @@ function cntPaint(){const B=CNT.bb,K=CNT.K,w=Math.ceil((B[2]-B[0])*K),h=Math.cei
       g.fillStyle='#6f6a60';g.fillRect(-11,sd>0?-6:2,22,4);g.restore();}}
   g.restore();
   // ---- bordi: muretti con l'ombra verso l'esterno (il parco è più in alto), scarpata scura a ovest ----
-  const cen=[30165,25305];
+  const cen=[30165+PD[0],25305+PD[1]];
   for(const s of CNT_SIDES){if(!s.scarp)continue;const dx=s.b[0]-s.a[0],dy=s.b[1]-s.a[1],L=Math.hypot(dx,dy);let nx=dy/L,ny=-dx/L;if((cen[0]-s.a[0])*nx+(cen[1]-s.a[1])*ny>0){nx=-nx;ny=-ny;}
     const x0=M(s.a[0]),y0=M(s.a[1]),x1=M(s.b[0]),y1=M(s.b[1]),gg=g.createLinearGradient(x0,y0,x0+nx*M(3.4),y0+ny*M(3.4));gg.addColorStop(0,'rgba(45,32,20,.95)');gg.addColorStop(1,'rgba(58,42,28,0)');
     g.fillStyle=gg;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.lineTo(x1+nx*M(3.4),y1+ny*M(3.4));g.lineTo(x0+nx*M(3.4),y0+ny*M(3.4));g.fill();

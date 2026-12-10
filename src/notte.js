@@ -78,7 +78,7 @@ function crowdTick(dt){const l=alcLvl(),f=fumoI();if(INT)return;
 {const t0=ospTick;ospTick=function(dt){t0(dt);NT.alc=Math.max(0,NT.alc-dt*.0055);crowdTick(dt);fxApply();};}
 
 /* ==[6]== il fumo: 5 spacciatori inventati, sempre negli stessi vicoli; allucinazioni, scia, musica ovattata ========== */
-const DEALERS=[[30941,25457],[30621,25304],[30370,25488],[30523,25026],[30159,25300]].map(([x,y],i)=>({x:x*PXM,y:y*PXM,i,
+const DEALERS=P('npc.spacciatori').map(([x,y],i)=>({x:x*PXM,y:y*PXM,i,
   look:{sex:'m',skin:(i*2+1)%6,hairHex:'#111',hs:pick(['rasato','sfumati','corti']),shirtHex:['#2a2c30','#3a3d42','#1d1d1f','#2c3a2a','#3a2a2a'][i],top:'felpa',cap:1,capHex:'#151515',pants:0,width:1.05}}));
 const dealerSpot=d=>d.s||(d.s=wallSpot(d.x,d.y));
 function talkDealer(d){if((player.money||0)<P_FUMO){say([['spaccio',pick(BN.spaccio_saluto)],['spaccio',pick(BN.spaccio_soldi)]]);return;}
@@ -154,8 +154,9 @@ if(MOSTRA_SPACCIATORI){{const m0=demoMini;demoMini=function(c,ox,oy,sc){m0(c,ox,
 {const d0=ospDrawTop;ospDrawTop=function(){d0();if(INT)return;for(const h of HALL)if(!h.scr&&Math.abs(h.x-cam.x)<1400&&Math.abs(h.y-cam.y)<1400)drawHall(h);};}
 
 /* ==[7]== l'Hangar: discoteca nella zona artigianale di Pontezzi (San Nicola). Sempre aperto: dentro è sempre notte ========== */
-const HANG_B=(()=>{const x=28965*PXM,y=22670*PXM;for(const f of bgrid[Math.floor(y/BCS)*BGW+Math.floor(x/BCS)])if(f.L===4&&pip(f.p,x,y))return f;return null;})();
-const HANG=(()=>{const f=HANG_B,cx=f?f.cx:28965*PXM,cy=f?f.cy:22670*PXM,ang=f?f.ang:-.44,ux=Math.cos(ang),uy=Math.sin(ang);let nx=Math.sin(ang),ny=-Math.cos(ang);if(ny>0){nx=-nx;ny=-ny;}// lato verso la strada (nord)
+const HANG_M=P('loc.hangar');
+const HANG_B=(()=>{const x=HANG_M[0]*PXM,y=HANG_M[1]*PXM;for(const f of bgrid[Math.floor(y/BCS)*BGW+Math.floor(x/BCS)])if(f.L===4&&pip(f.p,x,y))return f;return null;})();
+const HANG=(()=>{const f=HANG_B,cx=f?f.cx:HANG_M[0]*PXM,cy=f?f.cy:HANG_M[1]*PXM,ang=f?f.ang:HANG_M[2],ux=Math.cos(ang),uy=Math.sin(ang);let nx=Math.sin(ang),ny=-Math.cos(ang);if(ny>0){nx=-nx;ny=-ny;}// lato verso la strada (nord)
   const door=wallDoor((cx+nx*(f?f.hw+40:140))/PXM,(cy+ny*(f?f.hw+40:140))/PXM,-nx,-ny);return{cx,cy,ang,ux,uy,nx,ny,door};})();
 const pHangar={i:9000+POIS.length,c:0,n:'Hangar 07014',t:'nightclub',custom:'hangar',x:HANG.cx,y:HANG.cy,door:HANG.door};POIS.push(pHangar);
 // fuori: la fila davanti alla porta e le macchine parcheggiate nel piazzale
@@ -223,10 +224,10 @@ function danceEnd(){if(!DN.on)return;DN.on=0;DANCE.style.display='none';paused=f
 
 /* ==[8]== il 46 e Pattada sulla mappa grande ========== */
 {const i=POIS.findIndex(p=>p.n==='bar 46');if(i>=0)POIS.splice(i,1);}// in OSM il Bar 46 c'è due volte: ne resta uno
-DIST.push({t:'PATTADA',x:39650*PXM,y:25560*PXM,r:900*PXM});
+{const m=P('etichetta.pattada');DIST.push({t:'PATTADA',x:m[0]*PXM,y:m[1]*PXM,r:900*PXM});}
 // 0.26: "Il 46" è la strada lunga della Finanza (SS128bis, in OSM "Via Roma"): dalla fermata della Guardia di Finanza fino al Bar 46
 // e oltre, dove la statale gira verso nord (docs/riferimenti/il-46.jpg). Sulla mappa grande il nome corre lungo la strada; in gioco è il nome di zona.
-const IL46=[[30630,25691],[30673,25685],[30709,25665],[30753,25636],[30770,25624],[30801,25602],[30811,25590],[30818,25569],[30818,25530]].map(([x,y])=>({x:x*PXM,y:y*PXM}));
+const IL46=P('zona.il46').map(([x,y])=>({x:x*PXM,y:y*PXM}));
 const near46=(x,y,r)=>{for(let i=1;i<IL46.length;i++)if(segD2(x,y,IL46[i-1].x,IL46[i-1].y,IL46[i].x,IL46[i].y)<r*r)return true;return false;};
 {const d0=districtAt;districtAt=function(x,y){return near46(x,y,450)?'Il 46':d0(x,y);};}
 // Tabacchi 46: nei dati non c'è. Accanto al Bar 46, dalla stessa parte della statale, porta sulla strada. Dentro: gratta e vinci e acqua, niente sigarette

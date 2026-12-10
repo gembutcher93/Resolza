@@ -80,7 +80,7 @@ function solidAt(x,y,car){SOLID_HARD=1;if(!(x>20&&y>20&&x<WX-20&&y<WY-20))return
    OSM li disegna sottili o rasenti alle case: lungo ognuno si scava un corridoio percorribile (pw = mezza larghezza in px).
    Scalinate almeno 3 m, vicoli e sentieri almeno 2,4 m. Le auto non passano né nei corridoi tra le case né sulle scale. */
 const PEDW={steps:15,footway:12,path:12,pedestrian:12,cycleway:12};
-const PEDFIX=[[30506,25430,23]];// scalinata del vicolo sotto lo studio: dal vivo larga 4-5 m (primo punto in metri, mezza larghezza in px)
+const PEDFIX=P('scala.vicolo_studio');// scalinata del vicolo sotto lo studio: dal vivo larga 4-5 m (primo punto in metri, mezza larghezza in px)
 const pgrid=Array.from({length:BGW*BGH},()=>[]);
 for(const f of ROADS){const w0=PEDW[f.cls];if(!w0)continue;f.pw=Math.max(w0,f.cls==='pedestrian'?f.w/2:0);
   for(const [x,y,w] of PEDFIX)if(Math.hypot(f.p[0]-x*PXM,f.p[1]-y*PXM)<15)f.pw=w;

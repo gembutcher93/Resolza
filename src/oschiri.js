@@ -6,9 +6,10 @@
    calcolato sulla strada più breve, inseguitori da seminare), Su magasinu (magazzino in campagna, casse, il foglio). Battute in battute.json → oschiri.
    ===================================================================== */
 const BO=BATTUTE.oschiri,OM=(x,y)=>({x:x*PXM,y:y*PXM});
-const OSC={vicky:OM(39048.5,10443),lab:OM(39041,10446.5),gavinu:OM(38700,10700),gomme:OM(39150,11050),panada:OM(39550,11800),casa:OM(39828,12396),mag:OM(36120,11365),
-  cons:[{n:'Tziu Gavinu, vicino a San Demetrio',...OM(38700,10700)},{n:'la festa di Santo Stefano',...OM(39315,9566)},{n:'Tzia Maddalena',...OM(38250,10900)},{n:'un viaggiatore alla stazione',...OM(39440,11080)}]};
-LBL.push({t:'Stazione di Oschiri',...OM(39468,11095)});
+const OMP=(id,x,y,n)=>{const v=P(id,[x,y],{n});return OM(v[0],v[1]);};
+const OSC={vicky:OMP('npc.vicky'),lab:OMP('osc.lab'),gavinu:OMP('npc.gavinu'),gomme:OMP('osc.gomme'),panada:OMP('osc.panada'),casa:OMP('osc.casa'),mag:OMP('osc.magazzino'),
+  cons:[{n:'Tziu Gavinu, vicino a San Demetrio',...OMP('osc.consegna1')},{n:'la festa di Santo Stefano',...OMP('osc.consegna2')},{n:'Tzia Maddalena',...OMP('osc.consegna3')},{n:'un viaggiatore alla stazione',...OMP('osc.consegna4')}]};
+LBL.push({t:'Stazione di Oschiri',...OMP('etichetta.stazione_oschiri')});
 const OSC_IDS=['furgone','consegnas','magasinu'];
 Object.assign(SPEAKERS,{bachisia:{n:'Bachisia',c:'#f2d08a'},gavinu:{n:'Tziu Gavinu',c:'#9fd38a'},cliente:{n:'Cliente',c:'#e8b86a'}});
 Object.assign(ITEMS,{panadas:{n:'Panadas di Bachisia',ic:'🥟',d:'Una panada e torni come nuovo: +40 salute.'}});

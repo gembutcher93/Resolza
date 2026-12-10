@@ -4,33 +4,38 @@
    ===================================================================== */
 
 /* ---------- i tre locali del Cantaro, accanto a Idexe' (non presenti su OpenStreetMap) ---------- */
+const slugN=n=>n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,''),r1m=v=>Math.round(v/PXM*10)/10;
 // direzione della strada più vicina a (x,y), orientata verso est
 function roadTangent(x,y){let bd=1e18,tang=[1,0];
   for(const f of grid[gi(Math.floor(x/CS),Math.floor(y/CS))]){if(f.L!==2||f.pr===0)continue;const p=f.p;
     for(let i=2;i<p.length;i+=2){const d=segD2(x,y,p[i-2],p[i-1],p[i],p[i+1]);if(d<bd){bd=d;const dx=p[i]-p[i-2],dy=p[i+1]-p[i-1],L=Math.hypot(dx,dy)||1;tang=[dx/L,dy/L];}}}
   return tang[0]<0?[-tang[0],-tang[1]]:tang;}
 (()=>{const id=POIS.find(p=>/idexe/i.test(p.n));if(!id)return;const d0=doorOf(id);if(!d0)return;const tang=roadTangent(d0.x,d0.y);
-  const add=(off,c,n,t,custom)=>{const x=d0.x+tang[0]*off*PXM,y=d0.y+tang[1]*off*PXM,p={i:9000+POIS.length,c,n,t,custom,x:x+(id.x-d0.x),y:y+(id.y-d0.y)};p.door={x,y,a:d0.a};POIS.push(p);};
+  const add=(off,c,n,t,custom)=>{const x=d0.x+tang[0]*off*PXM,y=d0.y+tang[1]*off*PXM,v=P('loc.'+slugN(n),{pos:[r1m(x+(id.x-d0.x)),r1m(y+(id.y-d0.y))],porta:[r1m(x),r1m(y)],a:d0.a},{n});
+    const p={i:9000+POIS.length,c,n,t,custom,x:v.pos[0]*PXM,y:v.pos[1]*PXM};p.door={x:v.porta[0]*PXM,y:v.porta[1]*PXM,a:v.a};POIS.push(p);};
   add(15,0,'Bar Il Cantaro','cafe','cantaro');add(24,1,'Pizzeria Sanna','restaurant','pizzeria');add(33,2,'Tabaccheria Il Mago di Oz','tobacco','tabacchi');})();
 
 /* ---------- locali messi a mano: mancano su OpenStreetMap o la porta è nel posto sbagliato ----------
    Coordinate in metri (stessa proiezione dei dati). Porta: (dx,dy), a = verso dove guarda (verso la strada). */
-function placePOI(o){const p={i:9000+POIS.length,c:o.c,n:o.n,t:o.t||'',custom:o.custom,x:o.x*PXM,y:o.y*PXM,door:{x:o.dx*PXM,y:o.dy*PXM,a:o.a}};POIS.push(p);return p;}
-function fixPOI(re,o){const p=POIS.find(p=>re.test(p.n));if(!p)return null;if(o.dx)p.door={x:o.dx*PXM,y:o.dy*PXM,a:o.a};if(o.n)p.n=o.n;return p;}
+// 0.31: ogni locale messo a mano e ogni porta spostata è un oggetto della mappa con un nome (oggetti.js): posizione e porta stanno nei dati
+function placePOI(o){const v=P('loc.'+slugN(o.n),{pos:[o.x,o.y],porta:[o.dx,o.dy],a:o.a},{n:o.n});
+  const p={i:9000+POIS.length,c:o.c,n:o.n,t:o.t||'',custom:o.custom,x:v.pos[0]*PXM,y:v.pos[1]*PXM,door:{x:v.porta[0]*PXM,y:v.porta[1]*PXM,a:v.a}};POIS.push(p);return p;}
+function fixPOI(re,o){const p=POIS.find(p=>re.test(p.n));if(!p)return null;if(o.dx){const v=P('porta.'+slugN(o.n||p.n),{porta:[o.dx,o.dy],a:o.a},{n:'Porta di '+(o.n||p.n)});p.door={x:v.porta[0]*PXM,y:v.porta[1]*PXM,a:v.a};}if(o.n)p.n=o.n;return p;}
 fixPOI(/^Farmacia Bogliolo$/,{dx:30511.6,dy:25394.6,a:Math.PI/2});// sul fronte della strada, a destra dell'imbocco del vicolo dello studio
 fixPOI(/^Manunta Sport$/,{n:'Manunta Sport Abbigliamento'});
 placePOI({n:'Bar Nazionale',c:0,t:'ice_cream',custom:'nazionale',x:30487.5,y:25386,dx:30487.5,dy:25390.3,a:1.82});
 const CENTRALE=placePOI({n:'La Centrale',c:0,t:'bar',custom:'centrale',x:30310,y:25371,dx:30310,dy:25366.4,a:-1.795});
 // piazza Garibaldi (schizzo di Gem): Caffè Torino con la veranda, Cardinale con il gazebo d'angolo, Armeria prima di Manunta.
 // Porte attaccate al muro del palazzo; TOR_A = normale del muro verso la piazza.
-const TOR_D=[30330.8,25269],TOR_A=-0.549;
+const TOR_V=P('garibaldi.torino'),TOR_D=[TOR_V[0],TOR_V[1]],TOR_A=TOR_V[2];
 fixPOI(/^Torino$/,{n:'Caffè Torino',dx:TOR_D[0]+.6*Math.cos(TOR_A),dy:TOR_D[1]+.6*Math.sin(TOR_A),a:TOR_A});
 const CARDINALE=placePOI({n:'Cardinale caffè',c:0,t:'cafe',custom:'cardinale',x:30357,y:25302,dx:30356.1,dy:25298.7,a:-1.338});
 // 0.26: Manunta Sport Calzature e l'Armeria stanno sotto i portici di piazza Garibaldi, poco più su del Caffè Torino (verso San Sebastiano),
 // con le porte sul porticato (prima erano finite su via Trento, la via dietro). Facciata del porticato: PORTICO(30280,25177.5,30321,25253) più giù.
 const POR_U=[.477,.879],POR_O=[.879,-.477],POR_A=-0.497;// lungo la facciata (verso sud), normale verso la piazza, verso delle porte
-const porDoor=s=>({x:(30280+POR_U[0]*s-POR_O[0]*1.6)*PXM,y:(25177.5+POR_U[1]*s-POR_O[1]*1.6)*PXM,a:POR_A});// s = metri dall'inizio della facciata
-const porShop=(p,s)=>{const d=porDoor(s);p.door=d;p.x=d.x-POR_O[0]*80;p.y=d.y-POR_O[1]*80;return p;};
+const PORT_V=P('garibaldi.portico');
+const porDoor=s=>({x:(PORT_V[0][0]+POR_U[0]*s-POR_O[0]*1.6)*PXM,y:(PORT_V[0][1]+POR_U[1]*s-POR_O[1]*1.6)*PXM,a:POR_A});// s = metri dall'inizio della facciata
+const porShop=(p,s)=>{const d0=porDoor(s),v=P('porta.'+slugN(p.n),{porta:[r1m(d0.x),r1m(d0.y)],a:d0.a},{n:'Porta di '+p.n+' (sotto i portici)'}),d={x:v.porta[0]*PXM,y:v.porta[1]*PXM,a:v.a};p.door=d;p.x=d.x-POR_O[0]*80;p.y=d.y-POR_O[1]*80;return p;};
 {const m=POIS.find(p=>p.n==='Manunta'&&/shoes/.test(p.t));if(m){m.n='Manunta Sport Calzature';porShop(m,67);
   POIS.push(porShop({i:9000+POIS.length,c:2,n:'Armeria',t:'weapons',custom:'armeria'},77));}}
 // Oschiri: bar pizzeria Rosso 27, viale Italia 24 (indirizzo da Gem; il civico è stimato lungo la via). Posto amico: lì lavoricchia Vicky.
@@ -56,9 +61,9 @@ function placePiazzaGaribaldi(){const M=PXM;
   for(const f of grid[gi(Math.floor(30320*M/CS),Math.floor(25210*M/CS))])if(f.L===0&&f.t===6&&Math.abs(f.bb[0]/M-30288)<3&&Math.abs(f.bb[3]/M-25250)<3){f.t=13;f.o=AREA_ORDER[13];}
   // portico lungo il palazzo a ovest (segni di Gem): largo 7 m, dal muro dei negozi (3 m dentro la facciata OSM) ai pilastri (4 m fuori).
   // Il piano di sopra (ristorante e teatro) copre tutto il camminamento.
-  PORTICO(30280,25177.5,30321,25253,3,4,4);
+  PORTICO(...PORT_V[0],...PORT_V[1],PORT_V[2],PORT_V[3],PORT_V[4]);
   // fascia tra i pilastri e l'anello: è strada. Parcheggi solo in fila lungo i pilastri, il resto si percorre.
-  {const F0=[30280,25177.5],d=[.4773,.8788],o=[.8788,-.4773],at=(t,v)=>[(F0[0]+d[0]*t+o[0]*v)*M,(F0[1]+d[1]*t+o[1]*v)*M],a=Math.atan2(d[1],d[0]);
+  {const F0=PORT_V[0],d=[.4773,.8788],o=[.8788,-.4773],at=(t,v)=>[(F0[0]+d[0]*t+o[0]*v)*M,(F0[1]+d[1]*t+o[1]*v)*M],a=Math.atan2(d[1],d[0]);
     for(let t=6.8;t<=83;t+=5.6){const [x,y]=at(t,5.3);PARK_SLOTS.push({x,y,a,full:Math.random()<.7,car:null});}
     const band=[at(-2,4),at(90,4),at(90,10.8),at(-2,10.8)],A=at(4,6.4),B=at(85.8,6.4),cx=(band[0][0]+band[2][0])/2,cy=(band[0][1]+band[2][1])/2;
     DECOR.push({x:cx,y:cy,r:520,lo(){ctx.fillStyle=ROADCOL[4];ctx.beginPath();for(const q of band)ctx.lineTo(q[0],q[1]);ctx.closePath();ctx.fill();
@@ -66,13 +71,13 @@ function placePiazzaGaribaldi(){const M=PXM;
       for(let t=4;t<=86;t+=5.6){const p=at(t,4.2),q=at(t,6.4);ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);}ctx.stroke();}});}  // alberi e panchine nella parte pedonale, in fila lungo i due bracci dell'anello
   const addTree=(x,y,r)=>{const k=gi(Math.floor(x/CS),Math.floor(y/CS));if(!REALT.has(k))REALT.set(k,[]);REALT.get(k).push([x,y,r]);};
   const BEN=[];
-  for(const [x0,y0,dx,dy,nx,ny,s1] of [[30289.5,25169,.483,.875,.875,-.483,58],[30308.5,25165,.468,.884,-.884,.468,50]])
+  for(const [x0,y0,dx,dy,nx,ny,s1] of P('garibaldi.alberi_panchine'))
     for(let t=12;t<=s1;t+=13){addTree((x0+dx*t+nx*5.5)*M,(y0+dy*t+ny*5.5)*M,26);
       if(t+6.5<=s1){const x=(x0+dx*(t+6.5)+nx*5.5)*M,y=(y0+dy*(t+6.5)+ny*5.5)*M,a=Math.atan2(dy,dx);BEN.push([x,y,a]);addSolid(boxPoly(x,y,a,9,2.6));}}
   for(const [x,y,a] of BEN)DECOR.push({x,y,r:14,lo(){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(-8,-1,18,6);
     ctx.fillStyle='#3a3a3e';ctx.fillRect(-8,-2.8,2,5.6);ctx.fillRect(6,-2.8,2,5.6);ctx.fillStyle='#8a6a48';for(let k=-2.4;k<2.5;k+=1.6)ctx.fillRect(-9,k,18,1.1);ctx.restore();}});
   // aiuola lunga con alberi in fila a bordo strada (lato est)
-  {const ax=30345.9,ay=25256.6,bx=30357.9,by=25276,a=Math.atan2(by-ay,bx-ax),L=Math.hypot(bx-ax,by-ay)*M/2,cx=(ax+bx)/2*M,cy=(ay+by)/2*M;
+  {const [[ax,ay],[bx,by]]=P('garibaldi.aiuola'),a=Math.atan2(by-ay,bx-ax),L=Math.hypot(bx-ax,by-ay)*M/2,cx=(ax+bx)/2*M,cy=(ay+by)/2*M;
     addSolid(boxPoly(cx,cy,a,L,10));for(let t=-L+20;t<=L-20;t+=42)addTree(cx+Math.cos(a)*t,cy+Math.sin(a)*t,36);
     DECOR.push({x:cx,y:cy,r:L+30,lo(){ctx.save();ctx.translate(cx,cy);ctx.rotate(a);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(-L+2,-7,2*L,20);
       ctx.fillStyle='#b7ad99';ctx.fillRect(-L,-10,2*L,20);ctx.fillStyle='#5b4330';ctx.fillRect(-L+2.5,-7.5,2*L-5,15);
@@ -99,12 +104,12 @@ function placePiazzaGaribaldi(){const M=PXM;
         ctx.fillStyle='rgba(160,205,225,.55)';ctx.fillRect(HU-2,-HV,3,2*HV);ctx.strokeStyle='rgba(230,245,250,.9)';ctx.lineWidth=1;ctx.strokeRect(HU-2,-HV,3,2*HV);
         ctx.fillStyle='#5d5a55';for(const [x,y] of [[-HU,-HV],[HU,-HV],[-HU,HV],[HU,HV]])ctx.fillRect(x-2,y-2,4,4);ctx.restore();}});}}
   // gazebo del Cardinale: solo la rientranza davanti alla porta (segnata in blu), con i tavolini
-  {const p=Float32Array.from([30346,25292.5,30350.5,25298,30361,25300.5,30360.5,25291.5],v=>v*M);
+  {const GC=P('garibaldi.gazebo_cardinale'),p=Float32Array.from(GC.flat(),v=>v*M),gx0=Math.min(...GC.map(q=>q[0])),gx1=Math.max(...GC.map(q=>q[0])),gy0=Math.min(...GC.map(q=>q[1])),gy1=Math.max(...GC.map(q=>q[1]));
     const g=addTettoia(p,false,'#f3f1ea'),D=CARDINALE.door;g.tables=[];
-    for(let x=30347;x<30362;x+=2.6)for(let y=25291.5;y<25301;y+=2.6){const X=x*M,Y=y*M;if(!pip(p,X,Y)||Math.hypot(X-D.x,Y-D.y)<20)continue;let ok=true;
+    for(let x=gx0+1;x<gx1+1;x+=2.6)for(let y=gy0;y<gy1+.5;y+=2.6){const X=x*M,Y=y*M;if(!pip(p,X,Y)||Math.hypot(X-D.x,Y-D.y)<20)continue;let ok=true;
       for(let i=0;i<p.length;i+=2){const j=(i+2)%p.length;if(segD2(X,Y,p[i],p[i+1],p[j],p[j+1])<110){ok=false;break;}}if(ok)g.tables.push([X,Y]);}}
   // statua di Garibaldi su una grande seduta quadrata di pietra (7 m di lato)
-  {const cx=30343.7*M,cy=25275.7*M,a=1.022,c=Math.cos(a),s=Math.sin(a),R=36,I=27;
+  {const ST=P('garibaldi.statua'),cx=ST[0]*M,cy=ST[1]*M,a=ST[2],c=Math.cos(a),s=Math.sin(a),R=36,I=27;
     for(const [u,v,hl,hw] of [[0,-31.5,R,4.5],[0,31.5,R,4.5],[-31.5,0,4.5,I],[31.5,0,4.5,I]])addSolid(boxPoly(cx+u*c-v*s,cy+u*s+v*c,a,hl,hw));
     DECOR.push({x:cx,y:cy,r:56,lo(){ctx.save();ctx.translate(cx,cy);ctx.rotate(a);ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(-R+3,-R+4,2*R,2*R);
       ctx.fillStyle='#a8a296';ctx.fillRect(-R,-R,2*R,2*R);ctx.fillStyle='#cbc5b8';ctx.fillRect(-R+1.5,-R+1.5,2*R-3,2*R-3);ctx.fillStyle='#6f8a4e';ctx.fillRect(-I,-I,2*I,2*I);
@@ -118,7 +123,7 @@ function placePiazzaGaribaldi(){const M=PXM;
         ctx.strokeStyle='#9aa48c';ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(-1,5.6);ctx.lineTo(7.5,5.2);ctx.stroke();
         ctx.fillStyle=Bl;ctx.beginPath();ctx.arc(.6,0,2.6,0,6.283);ctx.fill();ctx.strokeStyle=Bd;ctx.lineWidth=.6;ctx.stroke();
         ctx.fillStyle=Bd;ctx.beginPath();ctx.arc(.3,0,1.6,0,6.283);ctx.fill();ctx.fillRect(1.4,-1.2,1.6,2.4);ctx.restore();}});}  // fontana a raso: getti che escono dalle griglie in cerchio, fanno un arco e ricadono nella griglia più avanti, pavimento bagnato
-  {const cx=30332*M,cy=25226*M,R=32,N=12,wet=ctx.createRadialGradient(cx,cy,4,cx,cy,46),J=[];
+  {const FG=P('garibaldi.fontana'),cx=FG[0]*M,cy=FG[1]*M,R=32,N=12,wet=ctx.createRadialGradient(cx,cy,4,cx,cy,46),J=[];
     wet.addColorStop(0,'rgba(40,55,70,.55)');wet.addColorStop(.75,'rgba(40,55,70,.35)');wet.addColorStop(1,'rgba(40,55,70,0)');
     for(let j=0;j<N;j++){const a0=j/N*6.2832,a1=a0+Math.PI/2;J.push([cx+Math.cos(a0)*R,cy+Math.sin(a0)*R,cx+Math.cos(a1)*R,cy+Math.sin(a1)*R,j*.9,a0]);}
     DECOR.push({x:cx,y:cy,r:70,lo(){ctx.fillStyle='#6d6a66';ctx.beginPath();ctx.arc(cx,cy,42,0,6.283);ctx.fill();ctx.fillStyle=wet;ctx.beginPath();ctx.arc(cx,cy,46,0,6.283);ctx.fill();

@@ -8,7 +8,7 @@ const BTR=BATTUTE.testarossa;
 Object.assign(SPEAKERS,{testarossa:{n:'Testarossa',c:'#ff6a5d'}});
 const TR_LOOK=VECCHIO({sex:'m',skin:1,hairHex:'#d8d6d0',hs:'corti',shirtHex:'#b3261e',top:'giubbotto',pantsHex:'#3a3d44',beard:0});
 // percorso: sotto i portici, vicino ai pilastri (vede passare le macchine) (s = metri lungo la facciata, come porDoor in shops.js)
-const trPt=s=>({x:(30280+POR_U[0]*s+POR_O[0]*2.5)*PXM,y:(25177.5+POR_U[1]*s+POR_O[1]*2.5)*PXM});
+const trPt=s=>({x:(PORT_V[0][0]+POR_U[0]*s+POR_O[0]*2.5)*PXM,y:(PORT_V[0][1]+POR_U[1]*s+POR_O[1]*2.5)*PXM});
 const TR={s:20,dir:1,st:'corri',t:0,x:0,y:0,a:0,walk:0,bub:null,bt:0,seen:new Set(),talked:0};
 {const p=trPt(TR.s);TR.x=p.x;TR.y=p.y;}
 const isRed=c=>{const h=(c.color||'').replace('#','');if(h.length<6)return false;const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);return r>150&&g<100&&b<100;};

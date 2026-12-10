@@ -10,25 +10,25 @@ function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 /* ---------- i 20 codici: posizione in metri, zona vaga per la griglia, frammento ----------
    Il 20 non sta per strada: è il premio di "Sos manifestos". Il 5 sta nel parcheggio sotterraneo (coordinate dell'interno). */
 const CODES=[
-  {x:30418,y:25385,z:'Centro, in alto',f:'Sotto ogni nuraghe dorme un pugno.'},
-  {x:30272,y:25377,z:'Centro, sotto qualcosa',f:'Sotto Pont\'Ezzu l\'acqua parla piano. Ascoltala.'},
-  {x:30502,y:25436,z:'Centro, tra le scale',f:'Ogni tatuaggio è una promessa. Alcune si mantengono con i pugni.'},
-  {x:30342,y:25262,z:'Piazza Garibaldi',f:'Il Commendatore stringe tante mani. Dopo, contati le dita.'},
+  {...PXY('codice.01'),z:'Centro, in alto',f:'Sotto ogni nuraghe dorme un pugno.'},
+  {...PXY('codice.02'),z:'Centro, sotto qualcosa',f:'Sotto Pont\'Ezzu l\'acqua parla piano. Ascoltala.'},
+  {...PXY('codice.03'),z:'Centro, tra le scale',f:'Ogni tatuaggio è una promessa. Alcune si mantengono con i pugni.'},
+  {...PXY('codice.04'),z:'Piazza Garibaldi',f:'Il Commendatore stringe tante mani. Dopo, contati le dita.'},
   {int:'garage',x:508,y:140,z:'Centro, sottoterra',f:'I corvi volano bassi quando sentono odore di paura.'},
-  {x:30470,y:25360,z:'Vicino allo studio',f:'Sa Cumpanzia non ha bandiere. Ha solo nomi.'},
-  {x:27508,y:26099,z:'Campagna verso ovest',f:'La Panda non si ferma a Ozieri. Arriva fino al mare.'},
-  {x:30574,y:7106,z:'Campagna verso Tula',f:'Tula guarda il lago. Il lago guarda chi se lo vuole prendere.'},
+  {...PXY('codice.06'),z:'Vicino allo studio',f:'Sa Cumpanzia non ha bandiere. Ha solo nomi.'},
+  {...PXY('codice.07'),z:'Campagna verso ovest',f:'La Panda non si ferma a Ozieri. Arriva fino al mare.'},
+  {...PXY('codice.08'),z:'Campagna verso Tula',f:'Tula guarda il lago. Il lago guarda chi se lo vuole prendere.'},
   {int:'tetto',x:246,y:30,z:'In alto, sopra i malati',f:'Chi si arrende torna a casa. Chi non si arrende torna in piazza.'},// sul tetto dell'ospedale, accanto all'eliporto (prima era allo stadio)
-  {x:30960,y:25470,z:'Un parco',f:'Le launeddas suonano anche quando nessuno balla.'},
-  {x:29666,y:22382,z:'San Nicola',f:'Amsicora ha perso una battaglia. Non ha perso il Logudoro.'},
-  {x:24662,y:22628,z:'Chilivani',f:'A Chilivani i treni passano. Uno, un giorno, si fermerà.'},
-  {x:23870,y:22413,z:'Chilivani, fuori',f:'Un\'Ape carica vale più di una berlina vuota.'},
-  {x:25324,y:27138,z:'Campagna di Buttule',f:'Dove finisce l\'asfalto comincia la parte vera della storia.'},
-  {x:32085,y:28465,z:'Nughedu San Nicolò',f:'Il revolver di Broccu aspetta ancora la mano giusta.'},
-  {x:22075,y:29901,z:'Ittireddu',f:'L\'acqua del Coghinas ha un padrone. Per adesso.'},
-  {x:30836,y:25580,z:'Centro, una piazza',f:'Una resolza non si presta. Si eredita.'},
-  {x:32908,y:25499,z:'Campagna verso Pattada',f:'Nel Logudoro le strade si ricordano chi le ha percorse di notte.'},
-  {x:30412,y:25036,z:'Centro, dove partono i bus',f:'Othieri è solo il primo capitolo.'},
+  {...PXY('codice.10'),z:'Un parco',f:'Le launeddas suonano anche quando nessuno balla.'},
+  {...PXY('codice.11'),z:'San Nicola',f:'Amsicora ha perso una battaglia. Non ha perso il Logudoro.'},
+  {...PXY('codice.12'),z:'Chilivani',f:'A Chilivani i treni passano. Uno, un giorno, si fermerà.'},
+  {...PXY('codice.13'),z:'Chilivani, fuori',f:'Un\'Ape carica vale più di una berlina vuota.'},
+  {...PXY('codice.14'),z:'Campagna di Buttule',f:'Dove finisce l\'asfalto comincia la parte vera della storia.'},
+  {...PXY('codice.15'),z:'Nughedu San Nicolò',f:'Il revolver di Broccu aspetta ancora la mano giusta.'},
+  {...PXY('codice.16'),z:'Ittireddu',f:'L\'acqua del Coghinas ha un padrone. Per adesso.'},
+  {...PXY('codice.17'),z:'Centro, una piazza',f:'Una resolza non si presta. Si eredita.'},
+  {...PXY('codice.18'),z:'Campagna verso Pattada',f:'Nel Logudoro le strade si ricordano chi le ha percorse di notte.'},
+  {...PXY('codice.19'),z:'Centro, dove partono i bus',f:'Othieri è solo il primo capitolo.'},
   {reward:1,z:'Premio di "Sos manifestos"',f:'Ventidue secoli dopo, qualcuno rialza la testa. Ajò.'}];
 let codTrovati=lsGet(DEMO_COD,[]);if(!Array.isArray(codTrovati))codTrovati=[];
 const codeCount=()=>codTrovati.length;
@@ -88,7 +88,7 @@ function busGo(o,line,treno){$('busov').style.display='none';const f=$('fade');
     for(let k=0;k<25;k++)manageSpawns();setTimeout(()=>{f.style.display='none';paused=false;banner(o.n,treno?'Arrivato in treno':'Arrivato in bus',2000);},500);},1300);}
 
 // treno Chilivani ↔ Oschiri (linea Chilivani – Olbia): stesso viaggio rapido del bus
-const STAZ=[{n:'Stazione di Chilivani',x:24660*PXM,y:22608*PXM},{n:'Stazione di Oschiri',x:39468*PXM,y:11078*PXM}];
+const STAZ=[['chilivani','Stazione di Chilivani',24660,22608],['oschiri','Stazione di Oschiri',39468,11078]].map(([k,n,x,y])=>{const v=PXY('treno.'+k,x,y,'Treno: fermata '+n);return{n,x:v.x*PXM,y:v.y*PXM};});
 function openTrain(s){$('bustitle').textContent=s.n;$('bussub').textContent='Treno della linea Chilivani – Olbia: scegli dove scendere.';const L=$('buslist');L.innerHTML='';
   for(const o of STAZ){if(o===s)continue;const b=document.createElement('button');b.innerHTML=`${o.n}<small>${fmtD(Math.hypot(o.x-s.x,o.y-s.y)/PXM)}</small>`;b.onclick=()=>busGo(o,'Chilivani – Olbia',1);L.appendChild(b);}
   $('busov').style.display='flex';paused=true;sfx('tick');}
@@ -99,12 +99,12 @@ Object.assign(SPEAKERS,{bonaria:{n:'Tzia Bonaria',c:'#e8b86a'},annetta:{n:'Tzia 
 Object.assign(ITEMS,{cesta:{n:'Cesta di pane e dolci',ic:'🧺',d:'Per Tzia Annetta. Calda: non sbatterla.'},manifesti:{n:'Manifesti',ic:'📜',d:'Da attaccare sui muri, senza farti vedere.'}});
 const VECCHIO=(o)=>Object.assign({pants:0,width:1,h:.95},o);
 const NPCS=[
-  {id:'pane',who:'bonaria',x:30499,y:25398,look:VECCHIO({sex:'f',skin:1,hairHex:'#9a9a9a',hs:'chignon',shirtHex:'#2a2230',top:'cappotto',bottom:'gonna',width:1.06,h:.93})},
-  {id:'ape',who:'bachis',x:30836,y:25585,look:VECCHIO({sex:'m',skin:2,hairHex:'#a0a0a0',hs:'pelato',shirtHex:'#5a5048',top:'giubbotto',pants:2,width:1.1,beard:'corta'})},
-  {id:'postale',who:'larentu',x:30392,y:25062,look:VECCHIO({sex:'m',skin:1,hairHex:'#d0d0d0',hs:'corti',shirtHex:'#2c5aa0',top:'felpa',pants:1,glasses:1,h:.97})},
-  {id:'manifesti',who:'antoni',x:30527,y:25262,look:VECCHIO({sex:'m',skin:3,hairHex:'#1a1410',hs:'sfumati',shirtHex:'#1d1d1f',top:'felpa',width:1.05,beard:'curata',h:1})}];
-const QDEST={annetta:{x:30330,y:24530,look:VECCHIO({sex:'f',skin:1,hairHex:'#bdbdbd',hs:'raccolti',shirtHex:'#3a2a40',top:'cappotto',bottom:'gonna',h:.92})},
-  peppina:{x:29134,y:8905,look:VECCHIO({sex:'f',skin:2,hairHex:'#7a5a3a',hs:'caschetto',shirtHex:'#6e4aa8',top:'maglietta',bottom:'gonna'})}};
+  {id:'pane',who:'bonaria',...PXY('npc.bonaria'),look:VECCHIO({sex:'f',skin:1,hairHex:'#9a9a9a',hs:'chignon',shirtHex:'#2a2230',top:'cappotto',bottom:'gonna',width:1.06,h:.93})},
+  {id:'ape',who:'bachis',...PXY('npc.bachis'),look:VECCHIO({sex:'m',skin:2,hairHex:'#a0a0a0',hs:'pelato',shirtHex:'#5a5048',top:'giubbotto',pants:2,width:1.1,beard:'corta'})},
+  {id:'postale',who:'larentu',...PXY('npc.larentu'),look:VECCHIO({sex:'m',skin:1,hairHex:'#d0d0d0',hs:'corti',shirtHex:'#2c5aa0',top:'felpa',pants:1,glasses:1,h:.97})},
+  {id:'manifesti',who:'antoni',...PXY('npc.antoni'),look:VECCHIO({sex:'m',skin:3,hairHex:'#1a1410',hs:'sfumati',shirtHex:'#1d1d1f',top:'felpa',width:1.05,beard:'curata',h:1})}];
+const QDEST={annetta:{...PXY('npc.annetta'),look:VECCHIO({sex:'f',skin:1,hairHex:'#bdbdbd',hs:'raccolti',shirtHex:'#3a2a40',top:'cappotto',bottom:'gonna',h:.92})},
+  peppina:{...PXY('npc.peppina'),look:VECCHIO({sex:'f',skin:2,hairHex:'#7a5a3a',hs:'caschetto',shirtHex:'#6e4aa8',top:'maglietta',bottom:'gonna'})}};
 let sqFatte=lsGet(DEMO_SEC,{});
 const sqOpen=()=>M1.step>=6;
 let QST=null;// missione secondaria in corso: {id, ...}
@@ -133,7 +133,7 @@ function paneText(){SIDE.text='Porta la cesta a Tzia Annetta, vicino alla chiesa
 
 // "Sos manifestos": notte, cinque muri, ronde dei Corvos (inventati) con le torce
 const NIGHT={on:0,v:0};const GUARDS=[];let POSTERS=[];
-const PPOS=[[30452,25205],[30572,25300],[30418,25125],[30606,25182],[30505,25330]];
+const PPOS=P('mis.manifesti_muri');
 const CORVO_LOOK={sex:'m',skin:2,hairHex:'#111',hs:'rasato',shirtHex:'#3a3d42',top:'giubbotto',pants:0,width:1.12,h:1.02};
 function manifestiStart(){NIGHT.on=1;POSTERS=PPOS.map(([x,y])=>Object.assign(wallSpot(x*PXM,y*PXM),{ok:0}));GUARDS.length=0;
   for(let i=0;i<4;i++){const h=POSTERS[(i+1)%5],pts=edgePointsNear(h.x,h.y,0,420,E=>E.ped);if(!pts.length)continue;
@@ -159,7 +159,7 @@ function postPoster(p){p.ok=1;QST.n++;removeItem('manifesti');sfx('pick');noise(
   if(QST.n>=5){NIGHT.on=0;GUARDS.length=0;sqDone('manifesti',50,'Sos manifestos');setTimeout(()=>{if(!codTrovati.includes(19))codeFound(19);},1800);}}
 
 // "S'Ape de tziu Bachis": checkpoint per il centro, tre tempi
-const CPM=[[30738,25656],[30348,25700],[30338,25615],[30269,25368],[30325,25238],[30395,25052],[30527,25243]];
+const CPM=P('mis.ape_checkpoint');
 function apeStart(){const q=QST,pts=CPM.map(([x,y])=>{const n=nearestDriveNode(x*PXM,y*PXM);return{n,x:NODES[2*n],y:NODES[2*n+1]};});
   let L=0,prev=nearestDriveNode(q.ape.x,q.ape.y);for(const p of pts){const w=astar(prev,p.n);let l=0,px=NODES[2*prev],py=NODES[2*prev+1];if(w)for(let i=0;i<w.length;i+=2){l+=Math.hypot(w[i]-px,w[i+1]-py);px=w[i];py=w[i+1];}else l=Math.hypot(p.x-px,p.y-py)*1.4;L+=l;prev=p.n;}
   q.cp=pts;q.k=0;q.t=0;q.oro=Math.round(L/150);q.arg=Math.round(L/118);q.bro=Math.round(L/92);SIDE.timer=SIDE.max=q.bro;SIDE.target=pts[0];apeText();banner('VIA!','Oro '+q.oro+' s · Argento '+q.arg+' s · Bronzo '+q.bro+' s',2600);sfx('drum');}

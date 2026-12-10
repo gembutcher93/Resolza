@@ -6,7 +6,7 @@
    Ai bordi della mappa: "Il resto della Sardegna arriverà nei prossimi capitoli" e l'aereo vira indietro da solo.
    Per spostare tutto basta cambiare AVIO_M (metri).
    ===================================================================== */
-const AVIO_M=[20750,22500],AVIO_LEN=380,AVIO_W=18;// centro della pista, lunghezza e larghezza in metri
+const AVIO_V=P('avio.pista'),AVIO_M=[AVIO_V[0],AVIO_V[1]],AVIO_LEN=AVIO_V[2],AVIO_W=AVIO_V[3];// centro della pista, lunghezza e larghezza in metri
 const PLV={rot:260,min:230,max:720,taxi:120};// velocità in px/s: rotazione (decollo), minima in volo, massima, rullaggio
 // la pista: tra qualche orientamento, quello che non tocca case, strade, acqua e bosco
 const AVIO=(()=>{const cx=AVIO_M[0]*PXM,cy=AVIO_M[1]*PXM,L=AVIO_LEN*PXM,Wd=AVIO_W*PXM;let best=null;

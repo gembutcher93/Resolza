@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>FURO – Othieri · bozza 0.30</title>
+<title>FURO – Othieri · bozza 0.31</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
@@ -332,7 +332,7 @@ body.inside #btnPause{top:calc(env(safe-area-inset-top,0px) + 10px);}
 <canvas id="introcv"></canvas>
 <button id="skip">Salta ›</button>
 <div class="overlay" id="boot"><div><canvas id="bootlogo" width="512" height="512" aria-label="FURO"></canvas><div class="bootsub">Othieri</div><p>Tocca per iniziare</p><small>Meglio con l'audio acceso · telefono in verticale</small></div></div>
-<div id="menu"><div class="mdemo">DEMO · 0.30</div><canvas id="stemma" width="1200" height="896" aria-label="FURO – Frades Unidos pro sa Rinàschida de Othieri"></canvas><div class="mbtn"><button id="btnNew">Nuova partita</button><button id="btnContinue">Continua</button><button id="btnIntro">Rivedi l'intro</button><button id="btnHelp">Comandi</button><button id="btnSet">Impostazioni</button><button id="btnMute">Audio: sì</button></div><div class="mver">FURO · Othieri · versione 0.30</div></div>
+<div id="menu"><div class="mdemo">DEMO · 0.31</div><canvas id="stemma" width="1200" height="896" aria-label="FURO – Frades Unidos pro sa Rinàschida de Othieri"></canvas><div class="mbtn"><button id="btnNew">Nuova partita</button><button id="btnContinue">Continua</button><button id="btnIntro">Rivedi l'intro</button><button id="btnHelp">Comandi</button><button id="btnSet">Impostazioni</button><button id="btnMute">Audio: sì</button></div><div class="mver">FURO · Othieri · versione 0.31</div></div>
 <div class="overlay" id="help"><div class="card"><h3>Comandi</h3>
 <p><b>Telefono:</b> joystick con il pollice sinistro, a destra SALI/SCENDI, COLPISCI (a piedi) e FRENO (in auto). Tocca la minimappa per la mappa grande. Tocca il riquadro dei dialoghi per andare avanti.</p>
 <p><b>Tastiera:</b> WASD o frecce per muoverti, E per salire e scendere, F per colpire, Spazio per il freno a mano e i dialoghi, M per la mappa.</p>
@@ -364,7 +364,7 @@ body.inside #btnPause{top:calc(env(safe-area-inset-top,0px) + 10px);}
 <div id="banner"></div>
 <button id="btnPause" aria-label="Pausa">II</button>
 <div id="zoomctl"><button id="zin" aria-label="Avvicina">+</button><button id="zout" aria-label="Allontana">−</button></div>
-<div class="overlay" id="pause"><div class="card pz"><h3>Pausa</h3><p style="margin:-6px 0 8px;opacity:.6;font-size:12px">FURO · Othieri · 0.30</p>
+<div class="overlay" id="pause"><div class="card pz"><h3>Pausa</h3><p style="margin:-6px 0 8px;opacity:.6;font-size:12px">FURO · Othieri · 0.31</p>
 <button id="presume">Riprendi</button><button id="pcodes">Codici</button><button id="pdemo">La demo</button><button id="psave">Salva partita</button><button id="phelp">Comandi</button><button id="pset">Impostazioni</button><button id="paudio">Audio: sì</button><button id="pquit">Salva ed esci al menu</button>
 <p id="psaved"></p></div></div>
 <div class="overlay" id="demoend"><div class="de"><canvas id="dstemma" width="600" height="448" aria-label="FURO"></canvas><div id="detext"></div>
@@ -1567,10 +1567,171 @@ const PIANTE={
   "luci": [[60, 130, 40]]
  }
 };
+const OGGETTI={"versione":1,"_nota":"Oggetti della mappa messi a mano (prima erano scritti nel codice). Coordinate in metri, px = metri x 10. Si cambiano con l'editor (editor.html): le correzioni vanno in data/correzioni.json.","oggetti":{
+  "avio.pista": {"n":"Aviosuperficie di Chilivani: centro della pista, lunghezza, larghezza","v":[20750,22500,380,18]},
+  "cantareddu.aiuola": {"n":"Aiuola della piazzetta [x, y, larghezza, altezza, angolo]","v":[30396.2,25384.3,4.2,2,0.34]},
+  "cantareddu.area_disegno": {"n":"Cantareddu: il riquadro disegnato in un'immagine","v":[[30366,25326],[30462,25422]]},
+  "cantareddu.chiosco": {"n":"Chiosco delle scale pedonali del parcheggio [x, y, larghezza, altezza]","v":[30404.2,25370.2,2.6,3.2]},
+  "cantareddu.chiosco_porta": {"n":"Porta del chiosco (si scende a piedi al parcheggio)","v":[30402.3,25370.2]},
+  "cantareddu.fine_strada_bnl": {"n":"Dove finisce la strada della BNL (inizio rampa)","v":[30388.5,25339]},
+  "cantareddu.fine_via_eritrea": {"n":"Dove finisce via Eritrea per le auto","v":[30375.9,25344.5]},
+  "cantareddu.fioriera": {"n":"Fioriera tonda [x, y, raggio]","v":[30411.2,25391,2.1]},
+  "cantareddu.gazebo": {"n":"Gazebo di legno coi tavolini [x, y, larghezza, profondità, angolo]","v":[30418.5,25395.5,7,4.6,0.84]},
+  "cantareddu.livello_basso": {"n":"Cantareddu: il livello basso (uovo)","v":[[30381,25354.5],[30390.75,25351.45],[30397.06,25367.05],[30406.6,25362.92],[30410,25364.5],[30412.5,25378.5],[30405,25384.5],[30395,25381],[30386,25377]]},
+  "cantareddu.livello_mezzo": {"n":"Cantareddu: la piazzetta di mezzo (Bar Italia)","v":[[30386,25377],[30395,25381],[30405,25384.5],[30409.5,25389.5],[30406,25395.5],[30393,25387.2],[30385.2,25379.2]]},
+  "cantareddu.mezzaluna": {"n":"Centro della mezzaluna","v":[30446,25403]},
+  "cantareddu.muretti": {"n":"Cantareddu: muretti e ringhiere tra i livelli","v":[[[30386,25377],[30395,25381]],[[30395,25381],[30398.2,25382.1]],[[30401.8,25383.4],[30405,25384.5]],[[30406.6,25362.92],[30410,25364.5]],[[30410,25364.5],[30412.5,25378.5]]]},
+  "cantareddu.palazzo_canalis": {"n":"Palazzo di Canalis Sport","v":[[30378.5,25345],[30385.3,25342.8],[30387.6,25351],[30381,25354]]},
+  "cantareddu.paletti_via_eritrea": {"n":"Paletti alla fine di via Eritrea","v":[[30373.4,25347.4],[30378.2,25342.3]]},
+  "cantareddu.passaggio_canalis": {"n":"Passaggio a piedi attorno al palazzo di Canalis","v":[[30377,25350],[30382,25356.5]]},
+  "cantareddu.piazza_punto": {"n":"Un punto dentro la piazza alta (OSM)","v":[30418,25385]},
+  "cantareddu.rampa": {"n":"Rampa del parcheggio: dove comincia e dove entra sotto la soletta","v":[[30389.5,25340],[30398.8,25361.5]]},
+  "cantareddu.scala_piz_stop": {"n":"Cantareddu: la scala accanto all'aiuola verso il Piz Stop","v":[[30398.3,25382.15],[30401.7,25383.35],[30402.56,25380.9],[30399.17,25379.7]]},
+  "cantareddu.scalinata_larga": {"n":"Cantareddu: la scalinata larga (scende verso i primi due punti)","v":[[30405,25384.5],[30412.5,25378.5],[30415.2,25381.8],[30407.7,25387.8]]},
+  "cantareddu.strettoia": {"n":"Strettoia di Canalis: paletti dal palazzo alla rampa","v":[30385.3,25342.8]},
+  "cantareddu.tavolini_bar_italia": {"n":"Tavolini del Bar Italia","v":[[30390,25381.2],[30393.6,25383.3],[30402.2,25389.1],[30405.4,25391.6]]},
+  "cantareddu.uovo": {"n":"Cantareddu: l'uovo [x, y, raggi, angolo]","v":[30395.4,25373.4,5.4,4.2,0.84]},
+  "cantareddu.viale": {"n":"Il viale in salita","v":[[30380,25308],[30410,25357],[30416,25370],[30418,25381],[30419,25388],[30416,25399],[30412,25404]]},
+  "cantaro.asfalto_parcheggi": {"n":"Cantaro: asfalto sotto i parcheggi","v":[[[30104.5,25351.6],[30207.5,25335.6],[30206.7,25329.9],[30103.7,25345.9]],[[30220.9,25269.4],[30209.9,25317.5],[30204.2,25316.1],[30215,25268.5]]]},
+  "cantaro.gradinata": {"n":"Cantaro: la gradinata","v":[[30225,25262],[30227,25236],[30229,25205]]},
+  "cantaro.parcheggino": {"n":"Cantaro: il piccolo parcheggio nell'angolo","v":[[30216.3,25318.5],[30223.6,25319.5],[30219.5,25331.5],[30213.3,25331]]},
+  "cantaro.parco": {"n":"Parco del Cantaro: il contorno (dal 7° lato in poi è scarpata)","v":[[30157,25270.5],[30195,25268.7],[30215,25268.5],[30210.7,25288.5],[30204.2,25316.1],[30201,25330.8],[30103.6,25345.9],[30121.7,25327.9],[30147.3,25296.9]]},
+  "cantaro.raccordo": {"n":"Cantaro: il raccordo con la via a est","v":[[30240.5,25286.5],[30233,25267],[30225,25262]]},
+  "cantaro.stalli": {"n":"Cantaro: le file di parcheggi a spina di pesce [inizio, fine, verso, da, a, salti]","v":[[[30104.5,25351.3],[30207.5,25335.3],[-0.153,-0.988],8,88,[41,71,95]],[[30220.6,25269.3],[30209.6,25317.3],[-0.975,-0.2236],3,46,[]]]},
+  "cantaro.strada_est": {"n":"Cantaro: la strada lungo il lato est","v":[[30208,25338.5],[30212.5,25318],[30219,25290],[30223.5,25270],[30225,25262]]},
+  "cantaro.strada_taglio": {"n":"Cantaro: la strada che taglia il parco","v":[[30151.5,25267],[30165,25266.5],[30195,25264.5],[30225,25262]]},
+  "cantaro.strisce_pedonali": {"n":"Cantaro: strisce pedonali [x, y, verso, lunghezza]","v":[[30138,25300.3,0.768,0.64,7],[30145,25348.3,-0.153,-0.988,6.5],[30174.7,25343.7,-0.153,-0.988,6.5],[30200.5,25339.3,-0.153,-0.988,6.5]]},
+  "cantaro.valle": {"n":"Cantaro: la valle in discesa","v":[[30152.5,25170.1],[30170,25176],[30176.5,25190],[30177,25209],[30181,25224],[30222.5,25226],[30222,25245.4],[30216.5,25258.5],[30163.8,25261.5],[30161,25247.9],[30160.5,25204],[30157,25183]]},
+  "cantaro.varchi": {"n":"Cantaro: i varchi nei muretti","v":[[30141.8,25303.5],[30145,25339.5],[30174.7,25335],[30200.2,25331],[30213.5,25268.6]]},
+  "cantaro.viali": {"n":"Cantaro: i due viali del parco","v":[[[30116,25336],[30208,25275]],[[30160,25276],[30197,25326]]]},
+  "codice.01": {"n":"Codice 1 · Centro, in alto","v":[30418,25385]},
+  "codice.02": {"n":"Codice 2 · Centro, sotto qualcosa","v":[30272,25377]},
+  "codice.03": {"n":"Codice 3 · Centro, tra le scale","v":[30502,25436]},
+  "codice.04": {"n":"Codice 4 · Piazza Garibaldi","v":[30342,25262]},
+  "codice.06": {"n":"Codice 6 · Vicino allo studio","v":[30470,25360]},
+  "codice.07": {"n":"Codice 7 · Campagna verso ovest","v":[27508,26099]},
+  "codice.08": {"n":"Codice 8 · Campagna verso Tula","v":[30574,7106]},
+  "codice.10": {"n":"Codice 10 · Un parco","v":[30960,25470]},
+  "codice.11": {"n":"Codice 11 · San Nicola","v":[29666,22382]},
+  "codice.12": {"n":"Codice 12 · Chilivani","v":[24662,22628]},
+  "codice.13": {"n":"Codice 13 · Chilivani, fuori","v":[23870,22413]},
+  "codice.14": {"n":"Codice 14 · Campagna di Buttule","v":[25324,27138]},
+  "codice.15": {"n":"Codice 15 · Nughedu San Nicolò","v":[32085,28465]},
+  "codice.16": {"n":"Codice 16 · Ittireddu","v":[22075,29901]},
+  "codice.17": {"n":"Codice 17 · Centro, una piazza","v":[30836,25580]},
+  "codice.18": {"n":"Codice 18 · Campagna verso Pattada","v":[32908,25499]},
+  "codice.19": {"n":"Codice 19 · Centro, dove partono i bus","v":[30412,25036]},
+  "comm.porta": {"n":"Commissariato: ingresso","v":[30240,25168]},
+  "etichetta.pattada": {"n":"Scritta PATTADA sulla mappa grande","v":[39650,25560]},
+  "etichetta.stazione_oschiri": {"n":"Scritta Stazione di Oschiri","v":[39468,11095]},
+  "garibaldi.aiuola": {"n":"Aiuola lunga con gli alberi (lato est)","v":[[30345.9,25256.6],[30357.9,25276]]},
+  "garibaldi.alberi_panchine": {"n":"Alberi e panchine sui due bracci dell'anello: [x, y, direzione, verso, lunghezza]","v":[[30289.5,25169,0.483,0.875,0.875,-0.483,58],[30308.5,25165,0.468,0.884,-0.884,0.468,50]]},
+  "garibaldi.fontana": {"n":"Fontana a raso di piazza Garibaldi","v":[30332,25226]},
+  "garibaldi.gazebo_cardinale": {"n":"Gazebo del Cardinale","v":[[30346,25292.5],[30350.5,25298],[30361,25300.5],[30360.5,25291.5]]},
+  "garibaldi.portico": {"n":"Portico di piazza Garibaldi: inizio, fine della facciata, dentro, fuori, pilastri","v":[[30280,25177.5],[30321,25253],3,4,4]},
+  "garibaldi.statua": {"n":"Statua di Garibaldi sulla seduta di pietra ([x, y, angolo])","v":[30343.7,25275.7,1.022]},
+  "garibaldi.torino": {"n":"Caffè Torino: punto della porta sul muro e verso ([x, y, angolo])","v":[30330.8,25269,-0.549]},
+  "loc.bar_il_cantaro": {"n":"Bar Il Cantaro","v":{"pos":[30156.3,25351.2],"porta":[30155.9,25348.2],"a":-1.724904443360335}},
+  "loc.bar_nazionale": {"n":"Bar Nazionale","v":{"pos":[30487.5,25386],"porta":[30487.5,25390.3],"a":1.82}},
+  "loc.cardinale_caffe": {"n":"Cardinale caffè","v":{"pos":[30357,25302],"porta":[30356.1,25298.7],"a":-1.338}},
+  "loc.hangar": {"n":"Hangar 07014: un punto dentro il capannone ([x, y, angolo se non c'è il capannone])","v":[28965,22670,-0.44]},
+  "loc.l_isola_fiorita_di_pietro_amati": {"n":"L'Isola fiorita di Pietro Amati","v":{"pos":[30283,25381],"porta":[30280.2,25381],"a":3.141592653589793}},
+  "loc.la_centrale": {"n":"La Centrale","v":{"pos":[30310,25371],"porta":[30310,25366.4],"a":-1.795}},
+  "loc.pizzeria_sanna": {"n":"Pizzeria Sanna","v":{"pos":[30165.2,25349.8],"porta":[30164.8,25346.9],"a":-1.724904443360335}},
+  "loc.rosso_27": {"n":"Rosso 27","v":{"pos":[39047,10451],"porta":[39045,10445.5],"a":-1.926}},
+  "loc.tabaccheria_il_mago_di_oz": {"n":"Tabaccheria Il Mago di Oz","v":{"pos":[30174.1,25348.4],"porta":[30173.6,25345.5],"a":-1.724904443360335}},
+  "loc.tabacchi_46": {"n":"Tabacchi 46","v":{"pos":[30797.239999999998,25619.579999999998],"porta":[30792.6,25613.1],"a":-2.19}},
+  "mis.ape_checkpoint": {"n":"S'Ape de tziu Bachis: i checkpoint","v":[[30738,25656],[30348,25700],[30338,25615],[30269,25368],[30325,25238],[30395,25052],[30527,25243]]},
+  "mis.consolle_furgone": {"n":"Sa consolle: il furgone in panne","v":[30790,25140]},
+  "mis.imbriagos_zona": {"n":"Sos imbriagos: dove stanno i due ubriachi","v":[30640,25290]},
+  "mis.manifesti_muri": {"n":"Sos manifestos: i muri dei manifesti","v":[[30452,25205],[30572,25300],[30418,25125],[30606,25182],[30505,25330]]},
+  "mis.moscone_tappe": {"n":"Su moscone: le tappe del volo","v":[[30340,25270],[30420,25385],[30836,25585],[30960,25470],[29700,22420]]},
+  "mis.stazione_piazzale": {"n":"Missione 1: la stazione e il piazzale di Chilivani","v":[[24644.5,22618.5],[24670,22650]]},
+  "npc.annetta": {"n":"Secondaria: annetta","v":[30330,24530]},
+  "npc.antoni": {"n":"Secondaria: antoni","v":[30527,25262]},
+  "npc.bachis": {"n":"Secondaria: bachis","v":[30836,25585]},
+  "npc.bonaria": {"n":"Secondaria: bonaria","v":[30499,25398]},
+  "npc.gavinu": {"n":"Tziu Gavinu","v":[38700,10700]},
+  "npc.larentu": {"n":"Secondaria: larentu","v":[30392,25062]},
+  "npc.peppina": {"n":"Secondaria: peppina","v":[29134,8905]},
+  "npc.rai": {"n":"Rai alla sbarra","v":[30482.6,25741.2]},
+  "npc.spacciatori": {"n":"I 5 spacciatori (inventati)","v":[[30941,25457],[30621,25304],[30370,25488],[30523,25026],[30159,25300]]},
+  "npc.vicky": {"n":"Vicky a Oschiri","v":[39048.5,10443]},
+  "osc.casa": {"n":"Oschiri: la casa","v":[39828,12396]},
+  "osc.consegna1": {"n":"Sas consegnas: Tziu Gavinu","v":[38700,10700]},
+  "osc.consegna2": {"n":"Sas consegnas: la festa di Santo Stefano","v":[39315,9566]},
+  "osc.consegna3": {"n":"Sas consegnas: Tzia Maddalena","v":[38250,10900]},
+  "osc.consegna4": {"n":"Sas consegnas: il viaggiatore","v":[39440,11080]},
+  "osc.gomme": {"n":"Su furgone furadu: il gommista","v":[39150,11050]},
+  "osc.lab": {"n":"Oschiri: il laboratorio delle panadas","v":[39041,10446.5]},
+  "osc.magazzino": {"n":"Su magasinu: il magazzino in campagna","v":[36120,11365]},
+  "osc.panada": {"n":"Su furgone furadu: il furgone","v":[39550,11800]},
+  "osp.bollardi_pedonale": {"n":"Bollardi del passaggio pedonale di Rai","v":[[[30474,25738.5],[30476.4,25739.3]],[[30479.2,25741.4],[30481,25743.2]]]},
+  "osp.cancello_ps": {"n":"Cancello del pronto soccorso","v":[30494,25797]},
+  "osp.discesa": {"n":"Corridoio della discesa (lato ovest, solo in uscita)","v":[[30374,25737],[30370,25742],[30370,25746],[30368,25767],[30366,25772],[30363,25776],[30369,25793]]},
+  "osp.eliporto": {"n":"Eliporto sul tetto dell'ospedale","v":[30452,25776]},
+  "osp.gabbiotto": {"n":"Gabbiotto di Rai ([x, y, angolo])","v":[30477.6,25740.3,-0.08]},
+  "osp.muraglione": {"n":"Muraglione dell'ospedale","v":[[30386,25716.6],[30395,25715.6],[30410,25717.6],[30425,25722.3],[30440,25729.2],[30455,25734.1],[30467,25737.1],[30473.2,25738.4]]},
+  "osp.muro_sbarra_fine": {"n":"Muro dopo la sbarra di Rai (fino al palazzo)","v":[30481,25757]},
+  "osp.paletti_uscita": {"n":"Paletti che si abbassano per chi esce (lato ovest): [punto, verso, mezza larghezza]","v":[[[30366.5,25733],[0.63,0.77],2.8],[[30370,25744.5],[0,-1],2.8]]},
+  "osp.piazzetta": {"n":"Piazzetta di Santi Cosma e Damiano","v":[[30371,25739],[30378,25735.5],[30386,25737],[30397,25743],[30398,25748],[30372,25748.5]]},
+  "osp.porta_piazzetta": {"n":"Ospedale: ingresso della piazzetta","v":[30390,25743]},
+  "osp.porta_principale": {"n":"Ospedale: ingresso principale","v":[30437,25740]},
+  "osp.porta_ps": {"n":"Pronto Soccorso: ingresso","v":[30487,25803]},
+  "osp.posti_auto": {"n":"10 posti auto lungo il muraglione ([x, y, angolo])","v":[[30447.5,25734.135,1.8157749899217608],[30450.1,25734.837,1.8157749899217608],[30452.7,25735.539,1.8157749899217608],[30455.3,25736.240999999998,1.8157749899217608],[30457.9,25736.943,1.8157749899217608],[30460.5,25737.645,1.8157749899217608],[30463.1,25738.346999999998,1.8157749899217608],[30465.7,25739.049,1.8157749899217608],[30468.3,25739.751,1.8157749899217608],[30470.9,25740.453,1.8157749899217608]]},
+  "osp.recinto_parcheggio": {"n":"Recinto del parcheggio grande (solo auto)","v":[[[30507,25797],[30507,25845]],[[30507,25845.5],[30576,25845.5]],[[30576.5,25845],[30576.5,25771]],[[30576,25770.5],[30514,25770.5]]]},
+  "osp.salita": {"n":"La salitina (via San Michele)","v":[[30444,25719],[30458,25732],[30467,25734],[30498,25736]]},
+  "osp.sbarra_inizio_blocco": {"n":"Sbarra di Rai: inizio del tratto chiuso alle auto","v":[30481,25743.2]},
+  "osp.sbarra_parcheggio": {"n":"Sbarra a pagamento del parcheggio grande","v":[30508,25790]},
+  "osp.sbarra_rai": {"n":"Sbarra di Rai (perno)","v":[30481,25743.2]},
+  "porta.armeria": {"n":"Porta di Armeria (sotto i portici)","v":{"porta":[30315.3,25245.9],"a":-0.497}},
+  "porta.caffe_torino": {"n":"Porta di Caffè Torino","v":{"porta":[30331.311828069764,25268.686899334076],"a":-0.549}},
+  "porta.farmacia_bogliolo": {"n":"Porta di Farmacia Bogliolo","v":{"porta":[30511.6,25394.6],"a":1.5707963267948966}},
+  "porta.manunta_sport_calzature": {"n":"Porta di Manunta Sport Calzature (sotto i portici)","v":{"porta":[30310.6,25237.2],"a":-0.497}},
+  "scala.vicolo_studio": {"n":"Scalinata del vicolo sotto lo studio: [x, y, mezza larghezza in px]","v":[[30506,25430,23]]},
+  "staz.binario_recinzione": {"n":"Binario lungo cui corre la recinzione (4,5 m verso il piazzale)","v":[[24460,22711],[24541,22669],[24665,22596],[24911,22455],[25007,22398],[25089,22344]]},
+  "staz.porta": {"n":"Stazione di Chilivani: porta sul piazzale ([x, y, verso x, verso y])","v":[24658.2,22619.8,0.508,0.861]},
+  "studio.graffito": {"n":"Graffito FURO vicino allo studio","v":[30455,25318]},
+  "studio.porta": {"n":"Studio Podere 173: il portone ([x, y, verso])","v":[30483,25373,0.217]},
+  "treno.chilivani": {"n":"Treno: fermata Stazione di Chilivani","v":[24660,22608]},
+  "treno.oschiri": {"n":"Treno: fermata Stazione di Oschiri","v":[39468,11078]},
+  "zona.il46": {"n":"Il 46: la strada della zona","v":[[30630,25691],[30673,25685],[30709,25665],[30753,25636],[30770,25624],[30801,25602],[30811,25590],[30818,25569],[30818,25530]]}
+}};
 const CORREZIONI={"versione":1,"correzioni":[]};
 const RADIO_FILES={};
 const MOSTRA_SPACCIATORI=true;
-const VERSIONE="0.30";
+const VERSIONE="0.31";
+/* ===== oggetti.js ===== */
+/* =====================================================================
+   FURO 0.31 – il registro degli oggetti della mappa. Gira per PRIMO.
+   Tutto quello che nelle versioni passate era scritto a mano nel codice (muri, muraglioni, sbarre, paletti, livelli, scale aggiunte,
+   locali, porte, NPC fissi, punti delle missioni…) ha un nome e sta nei dati: src/oggetti.json (costante OGGETTI dal build).
+   Nel codice resta il comportamento: un modulo chiede la posizione con P('nome') e riceve il valore dei dati,
+   cambiato dalle correzioni dell'editor se ce ne sono (tipo 'ogg': {ref:'nome', v:valore nuovo} oppure {ref, elimina:true}).
+   OGG_REG tiene tutti gli oggetti letti, così l'editor li può mostrare, prendere e cambiare.
+   Coordinate in metri (px = metri × 10). Formato e regole: docs/correzioni.md.
+   ===================================================================== */
+const URLQ=new URLSearchParams(location.search),PROVA=URLQ.get('prova')==='1',VISTA=URLQ.get('vista')==='1',IS_ED=typeof EDITOR!=='undefined';
+const CORR_KEY='furo_editor_corr';
+// le correzioni in uso: quelle approvate (data/correzioni.json), più le bozze del telefono nell'editor, nella sua vista e in "Prova nel gioco"
+// (vincono per id); ?base=1 = senza bozze. Chi gioca normalmente vede solo quelle approvate.
+const CORR=(()=>{let L=((typeof CORREZIONI!=='undefined'&&CORREZIONI.correzioni)||[]).map(c=>Object.assign({},c));
+  if((PROVA||IS_ED||VISTA)&&URLQ.get('base')!=='1'){try{const d=JSON.parse(localStorage.getItem(CORR_KEY)||'null');if(d&&d.correzioni){const ids=new Set(d.correzioni.map(c=>c.id));L=[...L.filter(c=>!ids.has(c.id)),...d.correzioni];}}catch(e){}}
+  return L.filter(c=>c&&!c.annullata);})();
+const OGG_REG=new Map(),OGG_DATI=(typeof OGGETTI!=='undefined'&&OGGETTI.oggetti)||{},OGG_COR={};
+for(const c of CORR)if(c.tipo==='ogg'&&c.ref)OGG_COR[c.ref]=c;
+const oggCopy=v=>v===undefined?v:JSON.parse(JSON.stringify(v));
+// P(nome, valore di riserva, {n:'nome leggibile'}): il valore dell'oggetto dai dati, con la correzione dell'editor sopra.
+// Cancellare (elimina) svuota le liste; un punto singolo non si cancella (resta com'è).
+function P(id,def,meta){if(!(id in OGG_DATI)&&def===undefined&&OGG_REG.has(id))return oggCopy(OGG_REG.get(id).v);// già letto da un altro modulo
+  const d=OGG_DATI[id];let v=d?d.v:def;const c=OGG_COR[id];
+  if(c){if(c.elimina){if(Array.isArray(v))v=[];}else if(c.v!==undefined)v=c.v;}
+  if(v===undefined)throw new Error('oggetto della mappa mancante: '+id);
+  const r=OGG_REG.get(id);if(!r)OGG_REG.set(id,{id,v:oggCopy(v),n:(d&&d.n)||(meta&&meta.n)||id,cor:c?c.id:null,el:!!(c&&c.elimina)});
+  return oggCopy(v);}
+// lo stesso per gli oggetti scritti come {x, y, …}: PXY('nome', x, y, 'nome leggibile') → {x, y} in metri
+function PXY(id,x,y,n){const v=P(id,[x,y],{n});return{x:v[0],y:v[1]};}
+
 /* ===== cantaro-strade.js ===== */
 /* =====================================================================
    FURO 0.27 – le strade del Parco del Cantaro che OSM non ha (docs/riferimenti/cantaro-schema.jpg).
@@ -1590,14 +1751,14 @@ const VERSIONE="0.30";
   const split=(x,y)=>{for(let i=0;i<D.E.length;i++){const e=D.E[i],P=decE(e),k=P.findIndex(p=>p[0]===x&&p[1]===y);if(k<=0||k>=P.length-1)continue;
     const n=node(x,y);D.E[i]=[e[0],n,...e.slice(2,6),...enc(P.slice(0,k+1))];D.E.push([n,e[1],...e.slice(2,6),...enc(P.slice(k))]);return n;}return node(x,y);};
   const road=(c,pts,drive)=>{D.R.push([cls(c),0,-1,1,...enc(pts)]);const a=node(...pts[0]),b=node(...pts[pts.length-1]);D.E.push([a,b,cls(c),0,drive?1:0,1,...enc(pts)]);};
-  const CW=[30151.5,25267],NE=[30225,25262];
+  const T1=P('cantaro.strada_taglio'),CW=T1[0],NE=T1[T1.length-1];
   split(...CW);
-  road('residential',[CW,[30165,25266.5],[30195,25264.5],NE],1);                        // taglia il parco
-  road('residential',[[30208,25338.5],[30212.5,25318],[30219,25290],[30223.5,25270],NE],1);// lato est, coi parcheggi
-  road('residential',[[30240.5,25286.5],[30233,25267],NE],1);                           // raccordo con la via a est
-  road('steps',[NE,[30227,25236],[30229,25205]],0);                                      // gradinata
+  road('residential',T1,1);                                                             // taglia il parco
+  road('residential',P('cantaro.strada_est'),1);// lato est, coi parcheggi
+  road('residential',P('cantaro.raccordo'),1);// raccordo con la via a est
+  road('steps',P('cantaro.gradinata'),0);// gradinata
   // i due viali del parco, di traverso (li disegna cantaro.js; qui solo per far passeggiare la gente)
-  for(const v of [[[30116,25336],[30208,25275]],[[30160,25276],[30197,25326]]])D.E.push([node(...v[0]),node(...v[1]),cls('footway'),0,0,1,...enc(v)]);
+  for(const v of P('cantaro.viali'))D.E.push([node(...v[0]),node(...v[1]),cls('footway'),0,0,1,...enc(v)]);
 }
 
 /* ===== cantareddu-strade.js ===== */
@@ -1607,7 +1768,8 @@ const VERSIONE="0.30";
    - Via Eritrea finisce contro il palazzo di Canalis Sport (che OSM non ha: si aggiunge qui); dopo si va solo a piedi.
    - La strada della BNL finisce un po' prima di oggi: lì comincia la rampa che scende al parcheggio sotto la piazza.
    ===================================================================== */
-const CANALIS_M=[[30378.5,25345],[30385.3,25342.8],[30387.6,25351],[30381,25354]],ERITREA_END=[30375.9,25344.5],BNL_END=[30388.5,25339];
+const CANALIS_M=P('cantareddu.palazzo_canalis'),ERITREA_END=P('cantareddu.fine_via_eritrea'),BNL_END=P('cantareddu.fine_strada_bnl');
+const PASS=P('cantareddu.passaggio_canalis');
 {const Q=m=>Math.round(m*2),cls=n=>D.cls.indexOf(n);
   const enc=pts=>{const o=[];let px=0,py=0;for(const [x,y] of pts){o.push(Q(x)-px,Q(y)-py);px=Q(x);py=Q(y);}return o;};
   const dec=(a,s)=>{const o=[];let x=0,y=0;for(let i=s;i+1<a.length;i+=2){x+=a[i];y+=a[i+1];o.push([x/2,y/2]);}return o;};
@@ -1618,7 +1780,7 @@ const CANALIS_M=[[30378.5,25345],[30385.3,25342.8],[30387.6,25351],[30381,25354]
     D.R[i]=[...r.slice(0,4),...enc([...P.slice(0,k+1),ERITREA_END])];}
   for(let i=0;i<D.E.length;i++){const e=D.E[i],P=dec(e,6);if(near(P,30365,25334)<0||near(P,30387,25363)<0)continue;const k=near(P,30365,25334),n=node(...ERITREA_END);
     D.E[i]=[e[0],n,...e.slice(2,6),...enc([...P.slice(0,k+1),ERITREA_END])];
-    D.E.push([n,e[1],cls('footway'),0,0,1,...enc([ERITREA_END,[30377,25350],[30382,25356.5],P[P.length-1]])]);}
+    D.E.push([n,e[1],cls('footway'),0,0,1,...enc([ERITREA_END,...PASS,P[P.length-1]])]);}
   for(const e of D.E){const P=dec(e,6);if(near(P,30387,25363)===0&&near(P,30392.5,25376.5)>0){e[2]=cls('footway');e[4]=0;}}
   // la strada della BNL (Via Cirenaica, di servizio) finisce dove comincia la rampa
   for(let i=0;i<D.R.length;i++){const r=D.R[i];if(D.cls[r[0]]!=='service')continue;const P=dec(r,4);if(near(P,30393.5,25347.5)<0||near(P,30379.5,25323.5)<0)continue;
@@ -1637,12 +1799,7 @@ const CANALIS_M=[[30378.5,25345],[30385.3,25342.8],[30387.6,25351],[30381,25354]
    Muri, livelli, porte, attività, oggetti si applicano dopo, in correzioni-dopo.js. Formato: docs/correzioni.md.
    Coordinate in metri, stessa proiezione dei dati (px = metri × 10). Nei dati D l'unità è 0,5 m.
    ===================================================================== */
-const URLQ=new URLSearchParams(location.search),PROVA=URLQ.get('prova')==='1',IS_ED=typeof EDITOR!=='undefined';
-const CORR_KEY='furo_editor_corr';
-// l'elenco in uso: quelle approvate, più (nell'editor e in prova) le bozze del telefono, che vincono per id; ?base=1 = senza bozze
-const CORR=(()=>{let L=((typeof CORREZIONI!=='undefined'&&CORREZIONI.correzioni)||[]).map(c=>Object.assign({},c));
-  if((PROVA||IS_ED)&&URLQ.get('base')!=='1'){try{const d=JSON.parse(localStorage.getItem(CORR_KEY)||'null');if(d&&d.correzioni){const ids=new Set(d.correzioni.map(c=>c.id));L=[...L.filter(c=>!ids.has(c.id)),...d.correzioni];}}catch(e){}}
-  return L.filter(c=>c&&!c.annullata);})();
+// URLQ, PROVA, CORR_KEY e CORR (l'elenco delle correzioni in uso) stanno in oggetti.js, che gira per primo.
 // per l'editor: quale correzione ha toccato quale elemento dei dati, e quelle che non hanno trovato il loro elemento
 const CORR_IDX={R:{},B:{},SQ:{}},CORR_ERR=[];
 {const Q=m=>Math.round(m*2),cls=n=>D.cls.indexOf(n);
@@ -1770,7 +1927,7 @@ function solidAt(x,y,car){SOLID_HARD=1;if(!(x>20&&y>20&&x<WX-20&&y<WY-20))return
    OSM li disegna sottili o rasenti alle case: lungo ognuno si scava un corridoio percorribile (pw = mezza larghezza in px).
    Scalinate almeno 3 m, vicoli e sentieri almeno 2,4 m. Le auto non passano né nei corridoi tra le case né sulle scale. */
 const PEDW={steps:15,footway:12,path:12,pedestrian:12,cycleway:12};
-const PEDFIX=[[30506,25430,23]];// scalinata del vicolo sotto lo studio: dal vivo larga 4-5 m (primo punto in metri, mezza larghezza in px)
+const PEDFIX=P('scala.vicolo_studio');// scalinata del vicolo sotto lo studio: dal vivo larga 4-5 m (primo punto in metri, mezza larghezza in px)
 const pgrid=Array.from({length:BGW*BGH},()=>[]);
 for(const f of ROADS){const w0=PEDW[f.cls];if(!w0)continue;f.pw=Math.max(w0,f.cls==='pedestrian'?f.w/2:0);
   for(const [x,y,w] of PEDFIX)if(Math.hypot(f.p[0]-x*PXM,f.p[1]-y*PXM)<15)f.pw=w;
@@ -3166,33 +3323,38 @@ function rrc(x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r
    ===================================================================== */
 
 /* ---------- i tre locali del Cantaro, accanto a Idexe' (non presenti su OpenStreetMap) ---------- */
+const slugN=n=>n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,''),r1m=v=>Math.round(v/PXM*10)/10;
 // direzione della strada più vicina a (x,y), orientata verso est
 function roadTangent(x,y){let bd=1e18,tang=[1,0];
   for(const f of grid[gi(Math.floor(x/CS),Math.floor(y/CS))]){if(f.L!==2||f.pr===0)continue;const p=f.p;
     for(let i=2;i<p.length;i+=2){const d=segD2(x,y,p[i-2],p[i-1],p[i],p[i+1]);if(d<bd){bd=d;const dx=p[i]-p[i-2],dy=p[i+1]-p[i-1],L=Math.hypot(dx,dy)||1;tang=[dx/L,dy/L];}}}
   return tang[0]<0?[-tang[0],-tang[1]]:tang;}
 (()=>{const id=POIS.find(p=>/idexe/i.test(p.n));if(!id)return;const d0=doorOf(id);if(!d0)return;const tang=roadTangent(d0.x,d0.y);
-  const add=(off,c,n,t,custom)=>{const x=d0.x+tang[0]*off*PXM,y=d0.y+tang[1]*off*PXM,p={i:9000+POIS.length,c,n,t,custom,x:x+(id.x-d0.x),y:y+(id.y-d0.y)};p.door={x,y,a:d0.a};POIS.push(p);};
+  const add=(off,c,n,t,custom)=>{const x=d0.x+tang[0]*off*PXM,y=d0.y+tang[1]*off*PXM,v=P('loc.'+slugN(n),{pos:[r1m(x+(id.x-d0.x)),r1m(y+(id.y-d0.y))],porta:[r1m(x),r1m(y)],a:d0.a},{n});
+    const p={i:9000+POIS.length,c,n,t,custom,x:v.pos[0]*PXM,y:v.pos[1]*PXM};p.door={x:v.porta[0]*PXM,y:v.porta[1]*PXM,a:v.a};POIS.push(p);};
   add(15,0,'Bar Il Cantaro','cafe','cantaro');add(24,1,'Pizzeria Sanna','restaurant','pizzeria');add(33,2,'Tabaccheria Il Mago di Oz','tobacco','tabacchi');})();
 
 /* ---------- locali messi a mano: mancano su OpenStreetMap o la porta è nel posto sbagliato ----------
    Coordinate in metri (stessa proiezione dei dati). Porta: (dx,dy), a = verso dove guarda (verso la strada). */
-function placePOI(o){const p={i:9000+POIS.length,c:o.c,n:o.n,t:o.t||'',custom:o.custom,x:o.x*PXM,y:o.y*PXM,door:{x:o.dx*PXM,y:o.dy*PXM,a:o.a}};POIS.push(p);return p;}
-function fixPOI(re,o){const p=POIS.find(p=>re.test(p.n));if(!p)return null;if(o.dx)p.door={x:o.dx*PXM,y:o.dy*PXM,a:o.a};if(o.n)p.n=o.n;return p;}
+// 0.31: ogni locale messo a mano e ogni porta spostata è un oggetto della mappa con un nome (oggetti.js): posizione e porta stanno nei dati
+function placePOI(o){const v=P('loc.'+slugN(o.n),{pos:[o.x,o.y],porta:[o.dx,o.dy],a:o.a},{n:o.n});
+  const p={i:9000+POIS.length,c:o.c,n:o.n,t:o.t||'',custom:o.custom,x:v.pos[0]*PXM,y:v.pos[1]*PXM,door:{x:v.porta[0]*PXM,y:v.porta[1]*PXM,a:v.a}};POIS.push(p);return p;}
+function fixPOI(re,o){const p=POIS.find(p=>re.test(p.n));if(!p)return null;if(o.dx){const v=P('porta.'+slugN(o.n||p.n),{porta:[o.dx,o.dy],a:o.a},{n:'Porta di '+(o.n||p.n)});p.door={x:v.porta[0]*PXM,y:v.porta[1]*PXM,a:v.a};}if(o.n)p.n=o.n;return p;}
 fixPOI(/^Farmacia Bogliolo$/,{dx:30511.6,dy:25394.6,a:Math.PI/2});// sul fronte della strada, a destra dell'imbocco del vicolo dello studio
 fixPOI(/^Manunta Sport$/,{n:'Manunta Sport Abbigliamento'});
 placePOI({n:'Bar Nazionale',c:0,t:'ice_cream',custom:'nazionale',x:30487.5,y:25386,dx:30487.5,dy:25390.3,a:1.82});
 const CENTRALE=placePOI({n:'La Centrale',c:0,t:'bar',custom:'centrale',x:30310,y:25371,dx:30310,dy:25366.4,a:-1.795});
 // piazza Garibaldi (schizzo di Gem): Caffè Torino con la veranda, Cardinale con il gazebo d'angolo, Armeria prima di Manunta.
 // Porte attaccate al muro del palazzo; TOR_A = normale del muro verso la piazza.
-const TOR_D=[30330.8,25269],TOR_A=-0.549;
+const TOR_V=P('garibaldi.torino'),TOR_D=[TOR_V[0],TOR_V[1]],TOR_A=TOR_V[2];
 fixPOI(/^Torino$/,{n:'Caffè Torino',dx:TOR_D[0]+.6*Math.cos(TOR_A),dy:TOR_D[1]+.6*Math.sin(TOR_A),a:TOR_A});
 const CARDINALE=placePOI({n:'Cardinale caffè',c:0,t:'cafe',custom:'cardinale',x:30357,y:25302,dx:30356.1,dy:25298.7,a:-1.338});
 // 0.26: Manunta Sport Calzature e l'Armeria stanno sotto i portici di piazza Garibaldi, poco più su del Caffè Torino (verso San Sebastiano),
 // con le porte sul porticato (prima erano finite su via Trento, la via dietro). Facciata del porticato: PORTICO(30280,25177.5,30321,25253) più giù.
 const POR_U=[.477,.879],POR_O=[.879,-.477],POR_A=-0.497;// lungo la facciata (verso sud), normale verso la piazza, verso delle porte
-const porDoor=s=>({x:(30280+POR_U[0]*s-POR_O[0]*1.6)*PXM,y:(25177.5+POR_U[1]*s-POR_O[1]*1.6)*PXM,a:POR_A});// s = metri dall'inizio della facciata
-const porShop=(p,s)=>{const d=porDoor(s);p.door=d;p.x=d.x-POR_O[0]*80;p.y=d.y-POR_O[1]*80;return p;};
+const PORT_V=P('garibaldi.portico');
+const porDoor=s=>({x:(PORT_V[0][0]+POR_U[0]*s-POR_O[0]*1.6)*PXM,y:(PORT_V[0][1]+POR_U[1]*s-POR_O[1]*1.6)*PXM,a:POR_A});// s = metri dall'inizio della facciata
+const porShop=(p,s)=>{const d0=porDoor(s),v=P('porta.'+slugN(p.n),{porta:[r1m(d0.x),r1m(d0.y)],a:d0.a},{n:'Porta di '+p.n+' (sotto i portici)'}),d={x:v.porta[0]*PXM,y:v.porta[1]*PXM,a:v.a};p.door=d;p.x=d.x-POR_O[0]*80;p.y=d.y-POR_O[1]*80;return p;};
 {const m=POIS.find(p=>p.n==='Manunta'&&/shoes/.test(p.t));if(m){m.n='Manunta Sport Calzature';porShop(m,67);
   POIS.push(porShop({i:9000+POIS.length,c:2,n:'Armeria',t:'weapons',custom:'armeria'},77));}}
 // Oschiri: bar pizzeria Rosso 27, viale Italia 24 (indirizzo da Gem; il civico è stimato lungo la via). Posto amico: lì lavoricchia Vicky.
@@ -3218,9 +3380,9 @@ function placePiazzaGaribaldi(){const M=PXM;
   for(const f of grid[gi(Math.floor(30320*M/CS),Math.floor(25210*M/CS))])if(f.L===0&&f.t===6&&Math.abs(f.bb[0]/M-30288)<3&&Math.abs(f.bb[3]/M-25250)<3){f.t=13;f.o=AREA_ORDER[13];}
   // portico lungo il palazzo a ovest (segni di Gem): largo 7 m, dal muro dei negozi (3 m dentro la facciata OSM) ai pilastri (4 m fuori).
   // Il piano di sopra (ristorante e teatro) copre tutto il camminamento.
-  PORTICO(30280,25177.5,30321,25253,3,4,4);
+  PORTICO(...PORT_V[0],...PORT_V[1],PORT_V[2],PORT_V[3],PORT_V[4]);
   // fascia tra i pilastri e l'anello: è strada. Parcheggi solo in fila lungo i pilastri, il resto si percorre.
-  {const F0=[30280,25177.5],d=[.4773,.8788],o=[.8788,-.4773],at=(t,v)=>[(F0[0]+d[0]*t+o[0]*v)*M,(F0[1]+d[1]*t+o[1]*v)*M],a=Math.atan2(d[1],d[0]);
+  {const F0=PORT_V[0],d=[.4773,.8788],o=[.8788,-.4773],at=(t,v)=>[(F0[0]+d[0]*t+o[0]*v)*M,(F0[1]+d[1]*t+o[1]*v)*M],a=Math.atan2(d[1],d[0]);
     for(let t=6.8;t<=83;t+=5.6){const [x,y]=at(t,5.3);PARK_SLOTS.push({x,y,a,full:Math.random()<.7,car:null});}
     const band=[at(-2,4),at(90,4),at(90,10.8),at(-2,10.8)],A=at(4,6.4),B=at(85.8,6.4),cx=(band[0][0]+band[2][0])/2,cy=(band[0][1]+band[2][1])/2;
     DECOR.push({x:cx,y:cy,r:520,lo(){ctx.fillStyle=ROADCOL[4];ctx.beginPath();for(const q of band)ctx.lineTo(q[0],q[1]);ctx.closePath();ctx.fill();
@@ -3228,13 +3390,13 @@ function placePiazzaGaribaldi(){const M=PXM;
       for(let t=4;t<=86;t+=5.6){const p=at(t,4.2),q=at(t,6.4);ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);}ctx.stroke();}});}  // alberi e panchine nella parte pedonale, in fila lungo i due bracci dell'anello
   const addTree=(x,y,r)=>{const k=gi(Math.floor(x/CS),Math.floor(y/CS));if(!REALT.has(k))REALT.set(k,[]);REALT.get(k).push([x,y,r]);};
   const BEN=[];
-  for(const [x0,y0,dx,dy,nx,ny,s1] of [[30289.5,25169,.483,.875,.875,-.483,58],[30308.5,25165,.468,.884,-.884,.468,50]])
+  for(const [x0,y0,dx,dy,nx,ny,s1] of P('garibaldi.alberi_panchine'))
     for(let t=12;t<=s1;t+=13){addTree((x0+dx*t+nx*5.5)*M,(y0+dy*t+ny*5.5)*M,26);
       if(t+6.5<=s1){const x=(x0+dx*(t+6.5)+nx*5.5)*M,y=(y0+dy*(t+6.5)+ny*5.5)*M,a=Math.atan2(dy,dx);BEN.push([x,y,a]);addSolid(boxPoly(x,y,a,9,2.6));}}
   for(const [x,y,a] of BEN)DECOR.push({x,y,r:14,lo(){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(-8,-1,18,6);
     ctx.fillStyle='#3a3a3e';ctx.fillRect(-8,-2.8,2,5.6);ctx.fillRect(6,-2.8,2,5.6);ctx.fillStyle='#8a6a48';for(let k=-2.4;k<2.5;k+=1.6)ctx.fillRect(-9,k,18,1.1);ctx.restore();}});
   // aiuola lunga con alberi in fila a bordo strada (lato est)
-  {const ax=30345.9,ay=25256.6,bx=30357.9,by=25276,a=Math.atan2(by-ay,bx-ax),L=Math.hypot(bx-ax,by-ay)*M/2,cx=(ax+bx)/2*M,cy=(ay+by)/2*M;
+  {const [[ax,ay],[bx,by]]=P('garibaldi.aiuola'),a=Math.atan2(by-ay,bx-ax),L=Math.hypot(bx-ax,by-ay)*M/2,cx=(ax+bx)/2*M,cy=(ay+by)/2*M;
     addSolid(boxPoly(cx,cy,a,L,10));for(let t=-L+20;t<=L-20;t+=42)addTree(cx+Math.cos(a)*t,cy+Math.sin(a)*t,36);
     DECOR.push({x:cx,y:cy,r:L+30,lo(){ctx.save();ctx.translate(cx,cy);ctx.rotate(a);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(-L+2,-7,2*L,20);
       ctx.fillStyle='#b7ad99';ctx.fillRect(-L,-10,2*L,20);ctx.fillStyle='#5b4330';ctx.fillRect(-L+2.5,-7.5,2*L-5,15);
@@ -3261,12 +3423,12 @@ function placePiazzaGaribaldi(){const M=PXM;
         ctx.fillStyle='rgba(160,205,225,.55)';ctx.fillRect(HU-2,-HV,3,2*HV);ctx.strokeStyle='rgba(230,245,250,.9)';ctx.lineWidth=1;ctx.strokeRect(HU-2,-HV,3,2*HV);
         ctx.fillStyle='#5d5a55';for(const [x,y] of [[-HU,-HV],[HU,-HV],[-HU,HV],[HU,HV]])ctx.fillRect(x-2,y-2,4,4);ctx.restore();}});}}
   // gazebo del Cardinale: solo la rientranza davanti alla porta (segnata in blu), con i tavolini
-  {const p=Float32Array.from([30346,25292.5,30350.5,25298,30361,25300.5,30360.5,25291.5],v=>v*M);
+  {const GC=P('garibaldi.gazebo_cardinale'),p=Float32Array.from(GC.flat(),v=>v*M),gx0=Math.min(...GC.map(q=>q[0])),gx1=Math.max(...GC.map(q=>q[0])),gy0=Math.min(...GC.map(q=>q[1])),gy1=Math.max(...GC.map(q=>q[1]));
     const g=addTettoia(p,false,'#f3f1ea'),D=CARDINALE.door;g.tables=[];
-    for(let x=30347;x<30362;x+=2.6)for(let y=25291.5;y<25301;y+=2.6){const X=x*M,Y=y*M;if(!pip(p,X,Y)||Math.hypot(X-D.x,Y-D.y)<20)continue;let ok=true;
+    for(let x=gx0+1;x<gx1+1;x+=2.6)for(let y=gy0;y<gy1+.5;y+=2.6){const X=x*M,Y=y*M;if(!pip(p,X,Y)||Math.hypot(X-D.x,Y-D.y)<20)continue;let ok=true;
       for(let i=0;i<p.length;i+=2){const j=(i+2)%p.length;if(segD2(X,Y,p[i],p[i+1],p[j],p[j+1])<110){ok=false;break;}}if(ok)g.tables.push([X,Y]);}}
   // statua di Garibaldi su una grande seduta quadrata di pietra (7 m di lato)
-  {const cx=30343.7*M,cy=25275.7*M,a=1.022,c=Math.cos(a),s=Math.sin(a),R=36,I=27;
+  {const ST=P('garibaldi.statua'),cx=ST[0]*M,cy=ST[1]*M,a=ST[2],c=Math.cos(a),s=Math.sin(a),R=36,I=27;
     for(const [u,v,hl,hw] of [[0,-31.5,R,4.5],[0,31.5,R,4.5],[-31.5,0,4.5,I],[31.5,0,4.5,I]])addSolid(boxPoly(cx+u*c-v*s,cy+u*s+v*c,a,hl,hw));
     DECOR.push({x:cx,y:cy,r:56,lo(){ctx.save();ctx.translate(cx,cy);ctx.rotate(a);ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(-R+3,-R+4,2*R,2*R);
       ctx.fillStyle='#a8a296';ctx.fillRect(-R,-R,2*R,2*R);ctx.fillStyle='#cbc5b8';ctx.fillRect(-R+1.5,-R+1.5,2*R-3,2*R-3);ctx.fillStyle='#6f8a4e';ctx.fillRect(-I,-I,2*I,2*I);
@@ -3280,7 +3442,7 @@ function placePiazzaGaribaldi(){const M=PXM;
         ctx.strokeStyle='#9aa48c';ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(-1,5.6);ctx.lineTo(7.5,5.2);ctx.stroke();
         ctx.fillStyle=Bl;ctx.beginPath();ctx.arc(.6,0,2.6,0,6.283);ctx.fill();ctx.strokeStyle=Bd;ctx.lineWidth=.6;ctx.stroke();
         ctx.fillStyle=Bd;ctx.beginPath();ctx.arc(.3,0,1.6,0,6.283);ctx.fill();ctx.fillRect(1.4,-1.2,1.6,2.4);ctx.restore();}});}  // fontana a raso: getti che escono dalle griglie in cerchio, fanno un arco e ricadono nella griglia più avanti, pavimento bagnato
-  {const cx=30332*M,cy=25226*M,R=32,N=12,wet=ctx.createRadialGradient(cx,cy,4,cx,cy,46),J=[];
+  {const FG=P('garibaldi.fontana'),cx=FG[0]*M,cy=FG[1]*M,R=32,N=12,wet=ctx.createRadialGradient(cx,cy,4,cx,cy,46),J=[];
     wet.addColorStop(0,'rgba(40,55,70,.55)');wet.addColorStop(.75,'rgba(40,55,70,.35)');wet.addColorStop(1,'rgba(40,55,70,0)');
     for(let j=0;j<N;j++){const a0=j/N*6.2832,a1=a0+Math.PI/2;J.push([cx+Math.cos(a0)*R,cy+Math.sin(a0)*R,cx+Math.cos(a1)*R,cy+Math.sin(a1)*R,j*.9,a0]);}
     DECOR.push({x:cx,y:cy,r:70,lo(){ctx.fillStyle='#6d6a66';ctx.beginPath();ctx.arc(cx,cy,42,0,6.283);ctx.fill();ctx.fillStyle=wet;ctx.beginPath();ctx.arc(cx,cy,46,0,6.283);ctx.fill();
@@ -3533,10 +3695,10 @@ function phoneCall(who,onAnswer){callOpen=true;callEl.style.display='flex';$('ca
 /* ---------- luoghi della missione ---------- */
 function freeSpotNear(x,y,r0){if(freeCircle(x,y,10))return{x,y};
   for(let r=20;r<600;r+=15)for(let a=0;a<6.283;a+=0.35){const px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;if(freeCircle(px,py,10))return{x:px,y:py};}return{x,y};}
-const STUDIO_DOOR={x:30483*PXM,y:25373*PXM,a:0.217};// portone doppio sulla parete del palazzo dove finisce il vicolo (a = normale verso il vicolo)
+const STUDIO_V=P('studio.porta'),STUDIO_DOOR={x:STUDIO_V[0]*PXM,y:STUDIO_V[1]*PXM,a:STUDIO_V[2]};// portone doppio sulla parete del palazzo dove finisce il vicolo (a = normale verso il vicolo)
 const STUDIO=freeSpotNear(STUDIO_DOOR.x+14,STUDIO_DOOR.y+3);
-const STATION={x:49289*U,y:45237*U};
-const STATION_YARD=freeSpotNear(49340*U,45300*U);
+const STATION_V=P('mis.stazione_piazzale'),STATION={x:STATION_V[0][0]*PXM,y:STATION_V[0][1]*PXM};
+const STATION_YARD=freeSpotNear(STATION_V[1][0]*PXM,STATION_V[1][1]*PXM);
 LBL.push({t:'Stazione di Ozieri-Chilivani',x:STATION.x,y:STATION.y-40});
 
 /* ---------- personaggi nel mondo ---------- */
@@ -4780,25 +4942,25 @@ function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 /* ---------- i 20 codici: posizione in metri, zona vaga per la griglia, frammento ----------
    Il 20 non sta per strada: è il premio di "Sos manifestos". Il 5 sta nel parcheggio sotterraneo (coordinate dell'interno). */
 const CODES=[
-  {x:30418,y:25385,z:'Centro, in alto',f:'Sotto ogni nuraghe dorme un pugno.'},
-  {x:30272,y:25377,z:'Centro, sotto qualcosa',f:'Sotto Pont\'Ezzu l\'acqua parla piano. Ascoltala.'},
-  {x:30502,y:25436,z:'Centro, tra le scale',f:'Ogni tatuaggio è una promessa. Alcune si mantengono con i pugni.'},
-  {x:30342,y:25262,z:'Piazza Garibaldi',f:'Il Commendatore stringe tante mani. Dopo, contati le dita.'},
+  {...PXY('codice.01'),z:'Centro, in alto',f:'Sotto ogni nuraghe dorme un pugno.'},
+  {...PXY('codice.02'),z:'Centro, sotto qualcosa',f:'Sotto Pont\'Ezzu l\'acqua parla piano. Ascoltala.'},
+  {...PXY('codice.03'),z:'Centro, tra le scale',f:'Ogni tatuaggio è una promessa. Alcune si mantengono con i pugni.'},
+  {...PXY('codice.04'),z:'Piazza Garibaldi',f:'Il Commendatore stringe tante mani. Dopo, contati le dita.'},
   {int:'garage',x:508,y:140,z:'Centro, sottoterra',f:'I corvi volano bassi quando sentono odore di paura.'},
-  {x:30470,y:25360,z:'Vicino allo studio',f:'Sa Cumpanzia non ha bandiere. Ha solo nomi.'},
-  {x:27508,y:26099,z:'Campagna verso ovest',f:'La Panda non si ferma a Ozieri. Arriva fino al mare.'},
-  {x:30574,y:7106,z:'Campagna verso Tula',f:'Tula guarda il lago. Il lago guarda chi se lo vuole prendere.'},
+  {...PXY('codice.06'),z:'Vicino allo studio',f:'Sa Cumpanzia non ha bandiere. Ha solo nomi.'},
+  {...PXY('codice.07'),z:'Campagna verso ovest',f:'La Panda non si ferma a Ozieri. Arriva fino al mare.'},
+  {...PXY('codice.08'),z:'Campagna verso Tula',f:'Tula guarda il lago. Il lago guarda chi se lo vuole prendere.'},
   {int:'tetto',x:246,y:30,z:'In alto, sopra i malati',f:'Chi si arrende torna a casa. Chi non si arrende torna in piazza.'},// sul tetto dell'ospedale, accanto all'eliporto (prima era allo stadio)
-  {x:30960,y:25470,z:'Un parco',f:'Le launeddas suonano anche quando nessuno balla.'},
-  {x:29666,y:22382,z:'San Nicola',f:'Amsicora ha perso una battaglia. Non ha perso il Logudoro.'},
-  {x:24662,y:22628,z:'Chilivani',f:'A Chilivani i treni passano. Uno, un giorno, si fermerà.'},
-  {x:23870,y:22413,z:'Chilivani, fuori',f:'Un\'Ape carica vale più di una berlina vuota.'},
-  {x:25324,y:27138,z:'Campagna di Buttule',f:'Dove finisce l\'asfalto comincia la parte vera della storia.'},
-  {x:32085,y:28465,z:'Nughedu San Nicolò',f:'Il revolver di Broccu aspetta ancora la mano giusta.'},
-  {x:22075,y:29901,z:'Ittireddu',f:'L\'acqua del Coghinas ha un padrone. Per adesso.'},
-  {x:30836,y:25580,z:'Centro, una piazza',f:'Una resolza non si presta. Si eredita.'},
-  {x:32908,y:25499,z:'Campagna verso Pattada',f:'Nel Logudoro le strade si ricordano chi le ha percorse di notte.'},
-  {x:30412,y:25036,z:'Centro, dove partono i bus',f:'Othieri è solo il primo capitolo.'},
+  {...PXY('codice.10'),z:'Un parco',f:'Le launeddas suonano anche quando nessuno balla.'},
+  {...PXY('codice.11'),z:'San Nicola',f:'Amsicora ha perso una battaglia. Non ha perso il Logudoro.'},
+  {...PXY('codice.12'),z:'Chilivani',f:'A Chilivani i treni passano. Uno, un giorno, si fermerà.'},
+  {...PXY('codice.13'),z:'Chilivani, fuori',f:'Un\'Ape carica vale più di una berlina vuota.'},
+  {...PXY('codice.14'),z:'Campagna di Buttule',f:'Dove finisce l\'asfalto comincia la parte vera della storia.'},
+  {...PXY('codice.15'),z:'Nughedu San Nicolò',f:'Il revolver di Broccu aspetta ancora la mano giusta.'},
+  {...PXY('codice.16'),z:'Ittireddu',f:'L\'acqua del Coghinas ha un padrone. Per adesso.'},
+  {...PXY('codice.17'),z:'Centro, una piazza',f:'Una resolza non si presta. Si eredita.'},
+  {...PXY('codice.18'),z:'Campagna verso Pattada',f:'Nel Logudoro le strade si ricordano chi le ha percorse di notte.'},
+  {...PXY('codice.19'),z:'Centro, dove partono i bus',f:'Othieri è solo il primo capitolo.'},
   {reward:1,z:'Premio di "Sos manifestos"',f:'Ventidue secoli dopo, qualcuno rialza la testa. Ajò.'}];
 let codTrovati=lsGet(DEMO_COD,[]);if(!Array.isArray(codTrovati))codTrovati=[];
 const codeCount=()=>codTrovati.length;
@@ -4858,7 +5020,7 @@ function busGo(o,line,treno){$('busov').style.display='none';const f=$('fade');
     for(let k=0;k<25;k++)manageSpawns();setTimeout(()=>{f.style.display='none';paused=false;banner(o.n,treno?'Arrivato in treno':'Arrivato in bus',2000);},500);},1300);}
 
 // treno Chilivani ↔ Oschiri (linea Chilivani – Olbia): stesso viaggio rapido del bus
-const STAZ=[{n:'Stazione di Chilivani',x:24660*PXM,y:22608*PXM},{n:'Stazione di Oschiri',x:39468*PXM,y:11078*PXM}];
+const STAZ=[['chilivani','Stazione di Chilivani',24660,22608],['oschiri','Stazione di Oschiri',39468,11078]].map(([k,n,x,y])=>{const v=PXY('treno.'+k,x,y,'Treno: fermata '+n);return{n,x:v.x*PXM,y:v.y*PXM};});
 function openTrain(s){$('bustitle').textContent=s.n;$('bussub').textContent='Treno della linea Chilivani – Olbia: scegli dove scendere.';const L=$('buslist');L.innerHTML='';
   for(const o of STAZ){if(o===s)continue;const b=document.createElement('button');b.innerHTML=`${o.n}<small>${fmtD(Math.hypot(o.x-s.x,o.y-s.y)/PXM)}</small>`;b.onclick=()=>busGo(o,'Chilivani – Olbia',1);L.appendChild(b);}
   $('busov').style.display='flex';paused=true;sfx('tick');}
@@ -4869,12 +5031,12 @@ Object.assign(SPEAKERS,{bonaria:{n:'Tzia Bonaria',c:'#e8b86a'},annetta:{n:'Tzia 
 Object.assign(ITEMS,{cesta:{n:'Cesta di pane e dolci',ic:'🧺',d:'Per Tzia Annetta. Calda: non sbatterla.'},manifesti:{n:'Manifesti',ic:'📜',d:'Da attaccare sui muri, senza farti vedere.'}});
 const VECCHIO=(o)=>Object.assign({pants:0,width:1,h:.95},o);
 const NPCS=[
-  {id:'pane',who:'bonaria',x:30499,y:25398,look:VECCHIO({sex:'f',skin:1,hairHex:'#9a9a9a',hs:'chignon',shirtHex:'#2a2230',top:'cappotto',bottom:'gonna',width:1.06,h:.93})},
-  {id:'ape',who:'bachis',x:30836,y:25585,look:VECCHIO({sex:'m',skin:2,hairHex:'#a0a0a0',hs:'pelato',shirtHex:'#5a5048',top:'giubbotto',pants:2,width:1.1,beard:'corta'})},
-  {id:'postale',who:'larentu',x:30392,y:25062,look:VECCHIO({sex:'m',skin:1,hairHex:'#d0d0d0',hs:'corti',shirtHex:'#2c5aa0',top:'felpa',pants:1,glasses:1,h:.97})},
-  {id:'manifesti',who:'antoni',x:30527,y:25262,look:VECCHIO({sex:'m',skin:3,hairHex:'#1a1410',hs:'sfumati',shirtHex:'#1d1d1f',top:'felpa',width:1.05,beard:'curata',h:1})}];
-const QDEST={annetta:{x:30330,y:24530,look:VECCHIO({sex:'f',skin:1,hairHex:'#bdbdbd',hs:'raccolti',shirtHex:'#3a2a40',top:'cappotto',bottom:'gonna',h:.92})},
-  peppina:{x:29134,y:8905,look:VECCHIO({sex:'f',skin:2,hairHex:'#7a5a3a',hs:'caschetto',shirtHex:'#6e4aa8',top:'maglietta',bottom:'gonna'})}};
+  {id:'pane',who:'bonaria',...PXY('npc.bonaria'),look:VECCHIO({sex:'f',skin:1,hairHex:'#9a9a9a',hs:'chignon',shirtHex:'#2a2230',top:'cappotto',bottom:'gonna',width:1.06,h:.93})},
+  {id:'ape',who:'bachis',...PXY('npc.bachis'),look:VECCHIO({sex:'m',skin:2,hairHex:'#a0a0a0',hs:'pelato',shirtHex:'#5a5048',top:'giubbotto',pants:2,width:1.1,beard:'corta'})},
+  {id:'postale',who:'larentu',...PXY('npc.larentu'),look:VECCHIO({sex:'m',skin:1,hairHex:'#d0d0d0',hs:'corti',shirtHex:'#2c5aa0',top:'felpa',pants:1,glasses:1,h:.97})},
+  {id:'manifesti',who:'antoni',...PXY('npc.antoni'),look:VECCHIO({sex:'m',skin:3,hairHex:'#1a1410',hs:'sfumati',shirtHex:'#1d1d1f',top:'felpa',width:1.05,beard:'curata',h:1})}];
+const QDEST={annetta:{...PXY('npc.annetta'),look:VECCHIO({sex:'f',skin:1,hairHex:'#bdbdbd',hs:'raccolti',shirtHex:'#3a2a40',top:'cappotto',bottom:'gonna',h:.92})},
+  peppina:{...PXY('npc.peppina'),look:VECCHIO({sex:'f',skin:2,hairHex:'#7a5a3a',hs:'caschetto',shirtHex:'#6e4aa8',top:'maglietta',bottom:'gonna'})}};
 let sqFatte=lsGet(DEMO_SEC,{});
 const sqOpen=()=>M1.step>=6;
 let QST=null;// missione secondaria in corso: {id, ...}
@@ -4903,7 +5065,7 @@ function paneText(){SIDE.text='Porta la cesta a Tzia Annetta, vicino alla chiesa
 
 // "Sos manifestos": notte, cinque muri, ronde dei Corvos (inventati) con le torce
 const NIGHT={on:0,v:0};const GUARDS=[];let POSTERS=[];
-const PPOS=[[30452,25205],[30572,25300],[30418,25125],[30606,25182],[30505,25330]];
+const PPOS=P('mis.manifesti_muri');
 const CORVO_LOOK={sex:'m',skin:2,hairHex:'#111',hs:'rasato',shirtHex:'#3a3d42',top:'giubbotto',pants:0,width:1.12,h:1.02};
 function manifestiStart(){NIGHT.on=1;POSTERS=PPOS.map(([x,y])=>Object.assign(wallSpot(x*PXM,y*PXM),{ok:0}));GUARDS.length=0;
   for(let i=0;i<4;i++){const h=POSTERS[(i+1)%5],pts=edgePointsNear(h.x,h.y,0,420,E=>E.ped);if(!pts.length)continue;
@@ -4929,7 +5091,7 @@ function postPoster(p){p.ok=1;QST.n++;removeItem('manifesti');sfx('pick');noise(
   if(QST.n>=5){NIGHT.on=0;GUARDS.length=0;sqDone('manifesti',50,'Sos manifestos');setTimeout(()=>{if(!codTrovati.includes(19))codeFound(19);},1800);}}
 
 // "S'Ape de tziu Bachis": checkpoint per il centro, tre tempi
-const CPM=[[30738,25656],[30348,25700],[30338,25615],[30269,25368],[30325,25238],[30395,25052],[30527,25243]];
+const CPM=P('mis.ape_checkpoint');
 function apeStart(){const q=QST,pts=CPM.map(([x,y])=>{const n=nearestDriveNode(x*PXM,y*PXM);return{n,x:NODES[2*n],y:NODES[2*n+1]};});
   let L=0,prev=nearestDriveNode(q.ape.x,q.ape.y);for(const p of pts){const w=astar(prev,p.n);let l=0,px=NODES[2*prev],py=NODES[2*prev+1];if(w)for(let i=0;i<w.length;i+=2){l+=Math.hypot(w[i]-px,w[i+1]-py);px=w[i];py=w[i+1];}else l=Math.hypot(p.x-px,p.y-py)*1.4;L+=l;prev=p.n;}
   q.cp=pts;q.k=0;q.t=0;q.oro=Math.round(L/150);q.arg=Math.round(L/118);q.bro=Math.round(L/92);SIDE.timer=SIDE.max=q.bro;SIDE.target=pts[0];apeText();banner('VIA!','Oro '+q.oro+' s · Argento '+q.arg+' s · Bronzo '+q.bro+' s',2600);sfx('drum');}
@@ -5029,13 +5191,13 @@ function wallDoor(x,y,dx,dy){x*=PXM;y*=PXM;for(let s=0;s<400;s+=2){if(solidAt(x+
 
 /* ---------- luoghi (metri, stessa proiezione dei dati) ---------- */
 // sbarra all'inizio di via Colle Cappuccini, entrando dall'incrocio di vicolo San Michele (bar La Coccinella all'angolo di fronte)
-const SB={x:30481*PXM,y:25743.2*PXM,a:Math.PI/2,len:46,open:0};// perno a nord, il braccio attraversa la strada verso sud
-const GABBIOTTO={x:30477.6*PXM,y:25740.3*PXM,a:-.08,hl:13,hw:10};
-const RAI_POS={x:30482.6*PXM,y:25741.2*PXM};
-const OSP_DOOR=wallDoor(30437,25740,0,1);// ingresso principale, in fondo alla strada lungo il padiglione alto
-const PS_DOOR=wallDoor(30487,25803,0,1);// pronto soccorso: padiglione più in basso, si arriva dal vicolo San Michele
-const POL_DOOR=wallDoor(30240,25168,0,-1);// commissariato davanti al Comune
-const PAD=M(30452,25776);// eliporto sul tetto del padiglione principale
+const SB_M=P('osp.sbarra_rai'),SB={x:SB_M[0]*PXM,y:SB_M[1]*PXM,a:Math.PI/2,len:46,open:0};// perno a nord, il braccio attraversa la strada verso sud
+const GB_M=P('osp.gabbiotto'),GABBIOTTO={x:GB_M[0]*PXM,y:GB_M[1]*PXM,a:GB_M[2],hl:13,hw:10};
+const RAI_M=P('npc.rai'),RAI_POS={x:RAI_M[0]*PXM,y:RAI_M[1]*PXM};
+const OSP_DOOR=wallDoor(...P('osp.porta_principale'),0,1);// ingresso principale, in fondo alla strada lungo il padiglione alto
+const PS_DOOR=wallDoor(...P('osp.porta_ps'),0,1);// pronto soccorso: padiglione più in basso, si arriva dal vicolo San Michele
+const POL_DOOR=wallDoor(...P('comm.porta'),0,-1);// commissariato davanti al Comune
+const PAD=M(...P('osp.eliporto'));// eliporto sul tetto del padiglione principale
 addSolid(boxPoly(GABBIOTTO.x,GABBIOTTO.y,GABBIOTTO.a,GABBIOTTO.hl,GABBIOTTO.hw));
 addTettoia(boxPoly(OSP_DOOR.x,OSP_DOOR.y-36,0,22,20),false,'#f6f4ee');// gazebo bianco davanti all'ingresso
 const pOsp={i:9000+POIS.length,c:4,n:'Ospedale A. Segni',t:'hospital',custom:'ospedale',x:OSP_DOOR.x,y:OSP_DOOR.y+40,door:OSP_DOOR};
@@ -5044,7 +5206,7 @@ const pPol={i:9002+POIS.length,c:2,n:'Commissariato',t:'police',custom:'polizia'
 POIS.push(pOsp,pPS,pPol);
 // cancello del pronto soccorso con gli archetti parapedonali e il cartello, sbarra, gabbiotto
 DECOR.push({x:SB.x,y:SB.y,r:120,hi(){drawSbarra();}});
-DECOR.push({x:30494*PXM,y:25797*PXM,r:80,lo(){const x=30494*PXM,y=25797*PXM;ctx.save();ctx.translate(x,y);
+const PS_CANC=P('osp.cancello_ps');DECOR.push({x:PS_CANC[0]*PXM,y:PS_CANC[1]*PXM,r:80,lo(){const x=PS_CANC[0]*PXM,y=PS_CANC[1]*PXM;ctx.save();ctx.translate(x,y);
   ctx.fillStyle='#7d8288';ctx.fillRect(-30,-2,10,4);ctx.fillRect(20,-2,10,4);ctx.strokeStyle='#5c6166';ctx.lineWidth=1.2;for(let k=0;k<5;k++){ctx.beginPath();ctx.moveTo(-36+k*2,-6);ctx.lineTo(-36+k*2,6);ctx.stroke();}
   ctx.strokeStyle='#9aa0a6';ctx.lineWidth=2;for(const [ax,ay] of [[-34,10],[-34,22],[30,10],[30,22]]){ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(ax+6,ay);ctx.stroke();ctx.fillStyle='#d8dadd';ctx.fillRect(ax-1,ay-1,2,2);ctx.fillRect(ax+5,ay-1,2,2);}
   ctx.fillStyle='#fff';ctx.fillRect(22,-16,20,10);ctx.fillStyle='#c0392b';ctx.fillRect(23,-15,18,8);ctx.fillStyle='#fff';ctx.font='800 3.2px Rubik, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('PRONTO',32,-12.8);ctx.fillText('SOCCORSO',32,-9.6);
@@ -5274,7 +5436,7 @@ function startMoscone(){say(BT.manunta.moscone_inizio.map(t=>['manunta',fill(t)]
 
 /* ---------- l'elicottero "Su moscone" ---------- */
 const HELI={heli:1,x:PAD.x,y:PAD.y,a:-Math.PI/2,vx:0,vy:0,alt:0,tAlt:0,rpm:0,rot:0,where:'tetto',fly:0,land:0,hp:100,lv:-1,br:null,cps:null};
-const MOSC_CP=[[30340,25270],[30420,25385],[30836,25585],[30960,25470],[29700,22420]];
+const MOSC_CP=P('mis.moscone_tappe');
 const HELI_MAX=430,HELIS=[HELI];// HELIS: tutti gli elicotteri pilotabili (aerei.js aggiunge quello di Chilivani)
 function onPad(x,y){return Math.hypot(x-PAD.x,y-PAD.y)<70;}
 function landFloor(x,y){if(onPad(x,y))return .3;let bad=0;for(let k=0;k<9;k++){const a=k*.785,r=k?46:0,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;if(solidAt(px,py,1)||waterAt(px,py)){bad=1;break;}}
@@ -5410,7 +5572,7 @@ function origasGemTick(){const q=QST;if(!q||q.id!=='origas'||q.stage!==1||INT!==
 /* ---------- "Sos imbriagos" (Alessia, dopo Origas longas): due ubriachi inventati hanno preso la borsa dell'incasso
    al fattorino di Supio durante una consegna, lontano dal locale. Si trovano dalle parti di via Volta, si stendono a pugni, si riporta la borsa. */
 Object.assign(ITEMS,{borsa:{n:'Borsa dell\'incasso',ic:'👜',d:'Del fattorino di Supio. Riportala ad Alessia.'}});
-const IMB_Z=M(30640,25290);
+const IMB_Z=M(...P('mis.imbriagos_zona'));
 function startImbriagos(){say(BT.alessia.imbriagos_inizio.map(t=>['alessia',fill(t)]),()=>{QST={id:'imbriagos',stage:0,g:[]};SIDE={demo:1,t:'Sos imbriagos',text:'Cerca i due ubriachi nei vicoli di via Volta',target:IMB_Z};});}
 function imbSpawn(q){const pts=edgePointsNear(IMB_Z.x,IMB_Z.y,0,260,E=>E.ped);q.g=[];
   for(let t=0;t<30&&q.g.length<2&&pts.length;t++){const [e,k]=pick(pts),E=EDGES[e],kk=Math.max(1,Math.min(E.n-1,k)),p=makePed(E.p[2*kk],E.p[2*kk+1]);if(solidAt(p.x,p.y))continue;
@@ -5500,15 +5662,16 @@ const FOOTBLK=[];
 {const fc=freeCircle;freeCircle=function(x,y,r){if(!fc(x,y,r))return false;return !(!INT&&curO&&curO===player&&blkHit(FOOTBLK,x,y,r));};}
 
 /* ---------- il muraglione (tra la salitina e la strada interna) ---------- */
-const MUR_PTS=[[30386,25716.6],[30395,25715.6],[30410,25717.6],[30425,25722.3],[30440,25729.2],[30455,25734.1],[30467,25737.1],[30473.2,25738.4]];
+const MUR_PTS=P('osp.muraglione');
 const MUR=wallLine(MUR_PTS,8);
 // sbarra di Rai: braccio dal perno verso sud, poi un pezzo di muro fino al palazzo. Il passaggio pedonale sta tra la fine del muraglione
 // e il gabbiotto (bollardi: le auto non passano); tra gabbiotto e perno è chiuso per le auto
 const SB_TIP={x:SB.x,y:SB.y+SB.len};
-wallLine([[30481,(SB_TIP.y+8)/PXM],[30481,25757]],8);
-carBlk([30474,25738.5],[30476.4,25739.3],8);carBlk([30479.2,25741.4],[30481,25743.2],8);
+const SB_MURO=P('osp.muro_sbarra_fine'),SB_BOLL=P('osp.bollardi_pedonale');
+wallLine([[SB_MURO[0],(SB_TIP.y+8)/PXM],SB_MURO],8);
+for(const [a,b] of SB_BOLL)carBlk(a,b,8);
 const sbClosed=()=>SB.open<.7;
-carBlk([30481,25743.2],[30481,SB_TIP.y/PXM],12,sbClosed);FOOTBLK.push(CARBLK[CARBLK.length-1]);
+const SB_BLK=P('osp.sbarra_inizio_blocco');carBlk(SB_BLK,[SB_BLK[0],SB_TIP.y/PXM],12,sbClosed);FOOTBLK.push(CARBLK[CARBLK.length-1]);
 // la sbarra si alza per le auto del traffico che arrivano; per la tua solo se ti fermi un attimo davanti (Rai deve vederti)
 SB.wait=0;
 function sbTick(dt){let up=false;for(const k of cars){if(k===player.inCar||!k.ai)continue;if(Math.abs(k.x-SB.x)<200&&Math.abs(k.y-SB.y)<200&&Math.hypot(k.x-SB.x,k.y-SB.y)<170){up=true;break;}}
@@ -5517,20 +5680,20 @@ function sbTick(dt){let up=false;for(const k of cars){if(k===player.inCar||!k.ai
   SB.open+=((up?1:0)-SB.open)*Math.min(1,dt*(up?3:1.2));}
 
 /* ---------- dopo la sbarra: 10 posti auto lungo il muraglione ---------- */
-const SLOTS=[];{const a0=Math.atan2(25745-25741,30469-30453);for(let i=0;i<10;i++){const x=30447.5+i*2.6,yw=25731.4+(x-30447)*.27;// dal muro verso la strada
-  SLOTS.push({x:x*PXM,y:(yw+2.6)*PXM,a:a0+Math.PI/2});}
+const SLOTS=[];{// dal muro verso la strada
+  for(const [x,y,a] of P('osp.posti_auto'))SLOTS.push({x:x*PXM,y:y*PXM,a});
   [1,2,4,5,7,9].forEach((i,k)=>{const s=SLOTS[i],c=makeCar(s.x,s.y,s.a+(k%2?Math.PI:0),null,pick(CARCOLS));c.model=pick(['panda','berlina','berlina','pickup']);c.keep=1;cars.push(c);});}
 
 /* ---------- piazzetta di Santi Cosma e Damiano e secondo ingresso dell'ospedale ---------- */
-const OSP_DOOR2=wallDoor(30390,25743,0,1);
+const OSP_DOOR2=wallDoor(...P('osp.porta_piazzetta'),0,1);
 const pOsp2={i:9003+POIS.length,c:4,n:'Ospedale · ingresso della piazzetta',t:'hospital',custom:'ospedale2',x:OSP_DOOR2.x,y:OSP_DOOR2.y-30,door:OSP_DOOR2,int:H0};POIS.push(pOsp2);
-const PIAZZETTA=[[30371,25739],[30378,25735.5],[30386,25737],[30397,25743],[30398,25748],[30372,25748.5]].map(p=>M(...p));
+const PIAZZETTA=P('osp.piazzetta').map(p=>M(...p));
 
 /* ---------- parcheggio grande: sbarra automatica a pagamento all'ingresso (punto b), recinto per le auto ---------- */
-const PB={x:30508*PXM,y:25790*PXM,a:Math.PI/2,len:62,open:0,wait:0,paid:0};
-wallLine([[30508,25789],[30508,25786]],8);
-carBlk([30508,25790],[30508,25796.2],12,()=>PB.open<.7);
-carBlk([30507,25797],[30507,25845],10);carBlk([30507,25845.5],[30576,25845.5],10);carBlk([30576.5,25845],[30576.5,25771],10);carBlk([30576,25770.5],[30514,25770.5],10);
+const PB_M=P('osp.sbarra_parcheggio'),PB={x:PB_M[0]*PXM,y:PB_M[1]*PXM,a:Math.PI/2,len:62,open:0,wait:0,paid:0};
+wallLine([[PB_M[0],PB_M[1]-1],[PB_M[0],PB_M[1]-4]],8);
+carBlk(PB_M,[PB_M[0],PB_M[1]+6.2],12,()=>PB.open<.7);
+for(const [a,b] of P('osp.recinto_parcheggio'))carBlk(a,b,10);
 function pbTick(dt){const c=player.inCar&&!player.inCar.heli?player.inCar:null;let up=false;
   for(const k of cars){if(k===player.inCar||!k.ai)continue;if(Math.abs(k.x-PB.x)<160&&Math.abs(k.y-PB.y)<160){up=true;break;}}
   if(c&&Math.hypot(c.x-PB.x,c.y-(PB.y+30))<120){const inside=c.x>PB.x+8;
@@ -5556,12 +5719,12 @@ function murTick(dt){const c=player.inCar;if(!c||c.heli){return;}const s=Math.hy
 {const t0=ospTick;ospTick=function(dt){t0(dt);if(!INT){sbTick(dt);pbTick(dt);murTick(dt);}};}
 
 /* ---------- disegno: dislivelli leggibili dall'alto ---------- */
-const SALITA=[[30444,25719],[30458,25732],[30467,25734],[30498,25736]].map(p=>M(...p));
+const SALITA=P('osp.salita').map(p=>M(...p));
 function drawBarArm(s){const ang=s.a-s.open*1.35;ctx.save();ctx.translate(s.x,s.y);
   ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(-2,1,7,7);ctx.fillStyle='#d9d6cf';ctx.fillRect(-3.5,-3.5,7,7);ctx.strokeStyle='#555';ctx.lineWidth=.8;ctx.strokeRect(-3.5,-3.5,7,7);
   ctx.rotate(ang);const L=s.len*(1-.45*s.open);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(4,3,L,3);
   for(let u=0;u<L;u+=6){ctx.fillStyle=((u/6)|0)%2?'#d23c2c':'#f6f4ee';ctx.fillRect(u+2,-1.4,Math.min(6,L-u),2.8);}ctx.restore();}
-DECOR.push({x:M(30430,25726).x,y:M(30430,25726).y,r:700,lo(){
+DECOR.push({x:M(...MUR_PTS[4]).x,y:M(...MUR_PTS[4]).y,r:700,lo(){
   // salitina: asfalto più chiaro e righe del pendio
   ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='rgba(255,255,255,.06)';ctx.lineWidth=46;ctx.beginPath();for(const p of SALITA)ctx.lineTo(p.x,p.y);ctx.stroke();
   ctx.strokeStyle='rgba(0,0,0,.10)';ctx.lineWidth=1.2;for(let i=1;i<SALITA.length;i++){const a=SALITA[i-1],b=SALITA[i],L=Math.hypot(b.x-a.x,b.y-a.y),ux=(b.x-a.x)/L,uy=(b.y-a.y)/L;
@@ -5577,17 +5740,17 @@ DECOR.push({x:M(30430,25726).x,y:M(30430,25726).y,r:700,lo(){
   ctx.fillStyle='#b9ad98';ctx.beginPath();for(const p of PIAZZETTA)ctx.lineTo(p.x,p.y);ctx.closePath();ctx.fill();ctx.save();ctx.clip();ctx.strokeStyle='rgba(90,75,60,.25)';ctx.lineWidth=.8;
   const b0=PIAZZETTA[0];for(let i=-260;i<300;i+=9){ctx.beginPath();ctx.moveTo(b0.x+i,b0.y-60);ctx.lineTo(b0.x+i+60,b0.y+160);ctx.stroke();}ctx.restore();
   ctx.restore();}});
-DECOR.push({x:M(30430,25726).x,y:M(30430,25726).y,r:700,hi(){
+DECOR.push({x:M(...MUR_PTS[4]).x,y:M(...MUR_PTS[4]).y,r:700,hi(){
   // cima del muraglione e ringhiera arrugginita sul bordo del piano dell'ospedale
   ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#c9c2b2';ctx.lineWidth=6;ctx.beginPath();for(const p of MUR)ctx.lineTo(p.x,p.y);ctx.stroke();
   ctx.strokeStyle='#7a4a2c';ctx.lineWidth=1.3;ctx.beginPath();for(const p of MUR)ctx.lineTo(p.x,p.y-1.5);ctx.stroke();
   ctx.fillStyle='#5b3622';for(let i=1;i<MUR.length;i++){const a=MUR[i-1],b=MUR[i],L=Math.hypot(b.x-a.x,b.y-a.y);for(let u=0;u<L;u+=12)ctx.fillRect(a.x+(b.x-a.x)*u/L-1,a.y+(b.y-a.y)*u/L-2.5,2,2);}
   // bollardi del passaggio pedonale e muretto dopo la sbarra
-  ctx.fillStyle='#e8e4da';for(const [x,y] of [[30474.8,25738.8],[30475.6,25739.05],[30479.4,25741.6],[30480.4,25742.6]]){const p=M(x,y);ctx.beginPath();ctx.arc(p.x,p.y,1.6,0,6.283);ctx.fill();}
-  const t=M(30481,25748.4),u=M(30481,25755.5);ctx.strokeStyle='#bdb5a4';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(t.x,t.y);ctx.lineTo(u.x,u.y);ctx.stroke();ctx.restore();}});
+  ctx.fillStyle='#e8e4da';for(const [x,y] of SB_BOLL.flatMap(([a,b])=>[[a[0]+(b[0]-a[0])*.33,a[1]+(b[1]-a[1])*.33],[a[0]+(b[0]-a[0])*.67,a[1]+(b[1]-a[1])*.67]])){const p=M(x,y);ctx.beginPath();ctx.arc(p.x,p.y,1.6,0,6.283);ctx.fill();}
+  const t=M(SB_MURO[0],SB_MURO[1]-8.6),u=M(SB_MURO[0],SB_MURO[1]-1.5);ctx.strokeStyle='#bdb5a4';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(t.x,t.y);ctx.lineTo(u.x,u.y);ctx.stroke();ctx.restore();}});
 DECOR.push({x:PB.x,y:PB.y+300,r:520,lo(){ctx.save();ctx.strokeStyle='rgba(60,60,60,.85)';ctx.lineWidth=2;ctx.setLineDash([3,3]);
   for(const s of CARBLK.slice(-4)){ctx.beginPath();ctx.moveTo(s.x1,s.y1);ctx.lineTo(s.x2,s.y2);ctx.stroke();}ctx.setLineDash([]);ctx.restore();},
-  hi(){drawBarArm(PB);const m=M(30506.5,25788.2);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(m.x-3,m.y-2,8,8);ctx.fillStyle='#2c5aa0';ctx.fillRect(m.x-4,m.y-4,8,8);
+  hi(){drawBarArm(PB);const m=M(PB_M[0]-1.5,PB_M[1]-1.8);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(m.x-3,m.y-2,8,8);ctx.fillStyle='#2c5aa0';ctx.fillRect(m.x-4,m.y-4,8,8);
     ctx.fillStyle='#fff';ctx.font='800 5px Rubik, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('P',m.x,m.y);ctx.fillStyle='#f2b632';ctx.font='700 3px Rubik, sans-serif';ctx.fillText(P_PARK+' €',m.x,m.y+5.5);}});
 
 /* ---------- 0.26: lato ovest a senso unico, solo in uscita ----------
@@ -5596,17 +5759,17 @@ DECOR.push({x:PB.x,y:PB.y+300,r:520,lo(){ctx.save();ctx.strokeStyle='rgba(60,60,
    con il cartello del senso vietato verso fuori. A piedi si passa nei due sensi. Il traffico non entra (il raccordo è a senso unico
    anche in OSM, le stradine di servizio non le usa). Porte: [centro in metri, direzione verso dentro, mezza larghezza in metri] */
 // la discesa a sud della piazzetta (stradina di servizio verso via Cappuccini): in OSM passa dentro un edificio per 16 m, qui si apre un corridoio
-const DISCESA=[[30374,25737],[30370,25742],[30370,25746],[30368,25767],[30366,25772],[30363,25776],[30369,25793]].map(p=>M(...p));
+const DISCESA=P('osp.discesa').map(p=>M(...p));
 const nearDiscesa=(x,y)=>{if(Math.abs(x-DISCESA[3].x)>400||Math.abs(y-DISCESA[3].y)>400)return false;for(let i=1;i<DISCESA.length;i++)if(segD2(x,y,DISCESA[i-1].x,DISCESA[i-1].y,DISCESA[i].x,DISCESA[i].y)<289)return true;return false;};
 {const s0=solidAt;solidAt=function(x,y,car){const r=s0(x,y,car);return r&&!SOLID_HARD&&nearDiscesa(x,y)?false:r;};}
-const OW_GATES=[[[30366.5,25733],[.63,.77],2.8],[[30370,25744.5],[0,-1],2.8]].map(([c,d,hw])=>{const m=M(...c),ux=d[0],uy=d[1],px=-uy,py=ux;
+const OW_GATES=P('osp.paletti_uscita').map(([c,d,hw])=>{const m=M(...c),ux=d[0],uy=d[1],px=-uy,py=ux;
   const g={x:m.x,y:m.y,ux,uy,px,py,hw:hw*PXM,open:0};
   // aperta solo se la macchina del giocatore sta uscendo (si muove verso fuori)
   g.out=()=>{const c=player.inCar;if(!c||c.heli||c.plane)return false;const v=c.vx*ux+c.vy*uy;return v<-15&&Math.hypot(c.x-g.x,c.y-g.y)<160;};
   carBlk([(g.x-px*g.hw)/PXM,(g.y-py*g.hw)/PXM],[(g.x+px*g.hw)/PXM,(g.y+py*g.hw)/PXM],10,()=>!g.out()&&!(g.open>.6&&player.inCar&&player.inCar.vx*ux+player.inCar.vy*uy<0));return g;});
 {const t0=ospTick;ospTick=function(dt){t0(dt);for(const g of OW_GATES){const want=g.out()?1:0;g.open+=(want-g.open)*Math.min(1,dt*(want?6:2));
   const c=player.inCar;if(!want&&c&&!c.heli&&!c.plane&&Math.hypot(c.x-g.x,c.y-g.y)<70&&c.vx*g.ux+c.vy*g.uy>20&&time-(g.warn||0)>3){g.warn=time;banner('Senso vietato','Qui si esce soltanto: si entra dalla sbarra di Rai',2000);}}};}
-DECOR.push({x:30385*PXM,y:25755*PXM,r:520,hi(){for(const g of OW_GATES){
+DECOR.push({x:DISCESA[1].x+150,y:DISCESA[1].y+130,r:520,hi(){for(const g of OW_GATES){
   // paletti a scomparsa
   for(let k=-1;k<=1;k++){const x=g.x+g.px*k*g.hw*.8,y=g.y+g.py*k*g.hw*.8,h=1-g.open;ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.arc(x+1.5,y+2,3,0,6.283);ctx.fill();
     ctx.fillStyle=h>.3?'#e9e6df':'#7d7a72';ctx.beginPath();ctx.arc(x,y,2.6,0,6.283);ctx.fill();if(h>.3){ctx.fillStyle='#c0392b';ctx.beginPath();ctx.arc(x,y,1.3,0,6.283);ctx.fill();}}
@@ -5695,7 +5858,7 @@ function crowdTick(dt){const l=alcLvl(),f=fumoI();if(INT)return;
 {const t0=ospTick;ospTick=function(dt){t0(dt);NT.alc=Math.max(0,NT.alc-dt*.0055);crowdTick(dt);fxApply();};}
 
 /* ==[6]== il fumo: 5 spacciatori inventati, sempre negli stessi vicoli; allucinazioni, scia, musica ovattata ========== */
-const DEALERS=[[30941,25457],[30621,25304],[30370,25488],[30523,25026],[30159,25300]].map(([x,y],i)=>({x:x*PXM,y:y*PXM,i,
+const DEALERS=P('npc.spacciatori').map(([x,y],i)=>({x:x*PXM,y:y*PXM,i,
   look:{sex:'m',skin:(i*2+1)%6,hairHex:'#111',hs:pick(['rasato','sfumati','corti']),shirtHex:['#2a2c30','#3a3d42','#1d1d1f','#2c3a2a','#3a2a2a'][i],top:'felpa',cap:1,capHex:'#151515',pants:0,width:1.05}}));
 const dealerSpot=d=>d.s||(d.s=wallSpot(d.x,d.y));
 function talkDealer(d){if((player.money||0)<P_FUMO){say([['spaccio',pick(BN.spaccio_saluto)],['spaccio',pick(BN.spaccio_soldi)]]);return;}
@@ -5771,8 +5934,9 @@ if(MOSTRA_SPACCIATORI){{const m0=demoMini;demoMini=function(c,ox,oy,sc){m0(c,ox,
 {const d0=ospDrawTop;ospDrawTop=function(){d0();if(INT)return;for(const h of HALL)if(!h.scr&&Math.abs(h.x-cam.x)<1400&&Math.abs(h.y-cam.y)<1400)drawHall(h);};}
 
 /* ==[7]== l'Hangar: discoteca nella zona artigianale di Pontezzi (San Nicola). Sempre aperto: dentro è sempre notte ========== */
-const HANG_B=(()=>{const x=28965*PXM,y=22670*PXM;for(const f of bgrid[Math.floor(y/BCS)*BGW+Math.floor(x/BCS)])if(f.L===4&&pip(f.p,x,y))return f;return null;})();
-const HANG=(()=>{const f=HANG_B,cx=f?f.cx:28965*PXM,cy=f?f.cy:22670*PXM,ang=f?f.ang:-.44,ux=Math.cos(ang),uy=Math.sin(ang);let nx=Math.sin(ang),ny=-Math.cos(ang);if(ny>0){nx=-nx;ny=-ny;}// lato verso la strada (nord)
+const HANG_M=P('loc.hangar');
+const HANG_B=(()=>{const x=HANG_M[0]*PXM,y=HANG_M[1]*PXM;for(const f of bgrid[Math.floor(y/BCS)*BGW+Math.floor(x/BCS)])if(f.L===4&&pip(f.p,x,y))return f;return null;})();
+const HANG=(()=>{const f=HANG_B,cx=f?f.cx:HANG_M[0]*PXM,cy=f?f.cy:HANG_M[1]*PXM,ang=f?f.ang:HANG_M[2],ux=Math.cos(ang),uy=Math.sin(ang);let nx=Math.sin(ang),ny=-Math.cos(ang);if(ny>0){nx=-nx;ny=-ny;}// lato verso la strada (nord)
   const door=wallDoor((cx+nx*(f?f.hw+40:140))/PXM,(cy+ny*(f?f.hw+40:140))/PXM,-nx,-ny);return{cx,cy,ang,ux,uy,nx,ny,door};})();
 const pHangar={i:9000+POIS.length,c:0,n:'Hangar 07014',t:'nightclub',custom:'hangar',x:HANG.cx,y:HANG.cy,door:HANG.door};POIS.push(pHangar);
 // fuori: la fila davanti alla porta e le macchine parcheggiate nel piazzale
@@ -5840,10 +6004,10 @@ function danceEnd(){if(!DN.on)return;DN.on=0;DANCE.style.display='none';paused=f
 
 /* ==[8]== il 46 e Pattada sulla mappa grande ========== */
 {const i=POIS.findIndex(p=>p.n==='bar 46');if(i>=0)POIS.splice(i,1);}// in OSM il Bar 46 c'è due volte: ne resta uno
-DIST.push({t:'PATTADA',x:39650*PXM,y:25560*PXM,r:900*PXM});
+{const m=P('etichetta.pattada');DIST.push({t:'PATTADA',x:m[0]*PXM,y:m[1]*PXM,r:900*PXM});}
 // 0.26: "Il 46" è la strada lunga della Finanza (SS128bis, in OSM "Via Roma"): dalla fermata della Guardia di Finanza fino al Bar 46
 // e oltre, dove la statale gira verso nord (docs/riferimenti/il-46.jpg). Sulla mappa grande il nome corre lungo la strada; in gioco è il nome di zona.
-const IL46=[[30630,25691],[30673,25685],[30709,25665],[30753,25636],[30770,25624],[30801,25602],[30811,25590],[30818,25569],[30818,25530]].map(([x,y])=>({x:x*PXM,y:y*PXM}));
+const IL46=P('zona.il46').map(([x,y])=>({x:x*PXM,y:y*PXM}));
 const near46=(x,y,r)=>{for(let i=1;i<IL46.length;i++)if(segD2(x,y,IL46[i-1].x,IL46[i-1].y,IL46[i].x,IL46[i].y)<r*r)return true;return false;};
 {const d0=districtAt;districtAt=function(x,y){return near46(x,y,450)?'Il 46':d0(x,y);};}
 // Tabacchi 46: nei dati non c'è. Accanto al Bar 46, dalla stessa parte della statale, porta sulla strada. Dentro: gratta e vinci e acqua, niente sigarette
@@ -6056,9 +6220,10 @@ function lineExpr(l){let tx=l[1],ex=l[2]||'normale';const m=/^\[(normale|ride|ar
    calcolato sulla strada più breve, inseguitori da seminare), Su magasinu (magazzino in campagna, casse, il foglio). Battute in battute.json → oschiri.
    ===================================================================== */
 const BO=BATTUTE.oschiri,OM=(x,y)=>({x:x*PXM,y:y*PXM});
-const OSC={vicky:OM(39048.5,10443),lab:OM(39041,10446.5),gavinu:OM(38700,10700),gomme:OM(39150,11050),panada:OM(39550,11800),casa:OM(39828,12396),mag:OM(36120,11365),
-  cons:[{n:'Tziu Gavinu, vicino a San Demetrio',...OM(38700,10700)},{n:'la festa di Santo Stefano',...OM(39315,9566)},{n:'Tzia Maddalena',...OM(38250,10900)},{n:'un viaggiatore alla stazione',...OM(39440,11080)}]};
-LBL.push({t:'Stazione di Oschiri',...OM(39468,11095)});
+const OMP=(id,x,y,n)=>{const v=P(id,[x,y],{n});return OM(v[0],v[1]);};
+const OSC={vicky:OMP('npc.vicky'),lab:OMP('osc.lab'),gavinu:OMP('npc.gavinu'),gomme:OMP('osc.gomme'),panada:OMP('osc.panada'),casa:OMP('osc.casa'),mag:OMP('osc.magazzino'),
+  cons:[{n:'Tziu Gavinu, vicino a San Demetrio',...OMP('osc.consegna1')},{n:'la festa di Santo Stefano',...OMP('osc.consegna2')},{n:'Tzia Maddalena',...OMP('osc.consegna3')},{n:'un viaggiatore alla stazione',...OMP('osc.consegna4')}]};
+LBL.push({t:'Stazione di Oschiri',...OMP('etichetta.stazione_oschiri')});
 const OSC_IDS=['furgone','consegnas','magasinu'];
 Object.assign(SPEAKERS,{bachisia:{n:'Bachisia',c:'#f2d08a'},gavinu:{n:'Tziu Gavinu',c:'#9fd38a'},cliente:{n:'Cliente',c:'#e8b86a'}});
 Object.assign(ITEMS,{panadas:{n:'Panadas di Bachisia',ic:'🥟',d:'Una panada e torni come nuovo: +40 salute.'}});
@@ -6206,7 +6371,7 @@ Object.assign(SPEAKERS,{luciennn:{n:'Luciennn',c:'#ff5fd2'}});
 // ricci scuri, occhiali scuri sottili, giacca racing rossa e nera (solo righe e numero inventati), canottiera nera, jeans scuri, borsello
 const LUC_LOOK={sex:'m',skin:1,hairHex:'#120c08',hs:'ricci',glasses:1,top:'giubbotto',shirtHex:'#c4161c',jersey:'07',trim:'#121212',pantsHex:'#1f2738',bag:'#2a221c',width:1};
 const LUC={x:150,y:10,tx:150,ty:52};// in consolle, dentro l'Hangar (tx,ty: dove ti metti per parlargli, davanti alla consolle)
-const LUC_VAN_M=[30790,25140];// il furgone in panne: dall'altra parte del paese, su una strada (nessuna attività vicino)
+const LUC_VAN_M=P('mis.consolle_furgone');// il furgone in panne: dall'altra parte del paese, su una strada (nessuna attività vicino)
 const lucDone=()=>!!sqFatte.consolle,hangVip=()=>!!lsGet(LS_HVIP,0)||lucDone();
 const lucLines=k=>BL[k].map(l=>[l[0],fill(l[1])]);
 const lucRadio=k=>{for(const l of BL[k])radio('Luciennn',l[1].replace(/^\[radio\]\s*/,''));};
@@ -6277,7 +6442,7 @@ function consolleDebug(st){if(!QST||QST.id!=='consolle')return;const q=QST,v=q.v
    Ai bordi della mappa: "Il resto della Sardegna arriverà nei prossimi capitoli" e l'aereo vira indietro da solo.
    Per spostare tutto basta cambiare AVIO_M (metri).
    ===================================================================== */
-const AVIO_M=[20750,22500],AVIO_LEN=380,AVIO_W=18;// centro della pista, lunghezza e larghezza in metri
+const AVIO_V=P('avio.pista'),AVIO_M=[AVIO_V[0],AVIO_V[1]],AVIO_LEN=AVIO_V[2],AVIO_W=AVIO_V[3];// centro della pista, lunghezza e larghezza in metri
 const PLV={rot:260,min:230,max:720,taxi:120};// velocità in px/s: rotazione (decollo), minima in volo, massima, rullaggio
 // la pista: tra qualche orientamento, quello che non tocca case, strade, acqua e bosco
 const AVIO=(()=>{const cx=AVIO_M[0]*PXM,cy=AVIO_M[1]*PXM,L=AVIO_LEN*PXM,Wd=AVIO_W*PXM;let best=null;
@@ -6400,7 +6565,7 @@ const BTR=BATTUTE.testarossa;
 Object.assign(SPEAKERS,{testarossa:{n:'Testarossa',c:'#ff6a5d'}});
 const TR_LOOK=VECCHIO({sex:'m',skin:1,hairHex:'#d8d6d0',hs:'corti',shirtHex:'#b3261e',top:'giubbotto',pantsHex:'#3a3d44',beard:0});
 // percorso: sotto i portici, vicino ai pilastri (vede passare le macchine) (s = metri lungo la facciata, come porDoor in shops.js)
-const trPt=s=>({x:(30280+POR_U[0]*s+POR_O[0]*2.5)*PXM,y:(25177.5+POR_U[1]*s+POR_O[1]*2.5)*PXM});
+const trPt=s=>({x:(PORT_V[0][0]+POR_U[0]*s+POR_O[0]*2.5)*PXM,y:(PORT_V[0][1]+POR_U[1]*s+POR_O[1]*2.5)*PXM});
 const TR={s:20,dir:1,st:'corri',t:0,x:0,y:0,a:0,walk:0,bub:null,bt:0,seen:new Set(),talked:0};
 {const p=trPt(TR.s);TR.x=p.x;TR.y=p.y;}
 const isRed=c=>{const h=(c.color||'').replace('#','');if(h.length<6)return false;const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);return r>150&&g<100&&b<100;};
@@ -6435,11 +6600,13 @@ function trBubble(x,y,t){ctx.font='700 7px Rubik, sans-serif';ctx.textAlign='cen
    Tutto in metri, poi ×PXM. Il disegno è fatto una volta sola in un'immagine (CNT.img) e poi solo copiato.
    ===================================================================== */
 const CM=a=>a.flatMap(([x,y])=>[x*PXM,y*PXM]);
-const PARK_M=[[30157,25270.5],[30195,25268.7],[30215,25268.5],[30210.7,25288.5],[30204.2,25316.1],[30201,25330.8],[30103.6,25345.9],[30121.7,25327.9],[30147.3,25296.9]];
-const VALLE_M=[[30152.5,25170.1],[30170,25176],[30176.5,25190],[30177,25209],[30181,25224],[30222.5,25226],[30222,25245.4],[30216.5,25258.5],[30163.8,25261.5],[30161,25247.9],[30160.5,25204],[30157,25183]];
+const PARK_M=P('cantaro.parco');
+const VALLE_M=P('cantaro.valle');
+// spostamento di parco e valle rispetto a dove erano disegnati la prima volta: il disegno (alberi, prati, rocce) li segue
+const bbM=A=>[Math.min(...A.map(p=>p[0])),Math.min(...A.map(p=>p[1])),Math.max(...A.map(p=>p[0])),Math.max(...A.map(p=>p[1]))],PKB=bbM(PARK_M),VLB=bbM(VALLE_M),PD=[PKB[0]-30103.6,PKB[1]-25268.5],VD=[VLB[0]-30152.5,VLB[1]-25170.1];
 const PARKP=CM(PARK_M),VALP=CM(VALLE_M);
 // lati del parco: indice del primo vertice → muretto o scarpata; varchi (centro in metri) dove si entra a piedi
-const VARCHI_M=[[30141.8,25303.5],[30145,25339.5],[30174.7,25335],[30200.2,25331],[30213.5,25268.6]];
+const VARCHI_M=P('cantaro.varchi');
 const CNT_SIDES=PARK_M.map((p,i)=>({a:p,b:PARK_M[(i+1)%PARK_M.length],scarp:i>=6}));
 // segmenti (px) di muretti e scarpata, già tagliati ai varchi (3 m)
 const CNT_WALLS=[],CNT_SCARP=[];
@@ -6447,21 +6614,22 @@ for(const s of CNT_SIDES){const ax=s.a[0],ay=s.a[1],dx=s.b[0]-ax,dy=s.b[1]-ay,L=
   for(const [vx,vy] of VARCHI_M){const t=((vx-ax)*dx+(vy-ay)*dy)/(L*L),d=Math.abs((vx-ax)*dy-(vy-ay)*dx)/L;if(t>-.05&&t<1.05&&d<2.5)cuts.push(t*L);}
   cuts.sort((a,b)=>a-b);let t0=0;const out=s.scarp?CNT_SCARP:CNT_WALLS;
   for(const c of[...cuts.map(c=>[c-1.5,c+1.5]),[L,L]]){const t1=Math.max(t0,c[0]);if(t1-t0>.3)out.push([(ax+dx*t0/L)*PXM,(ay+dy*t0/L)*PXM,(ax+dx*t1/L)*PXM,(ay+dy*t1/L)*PXM]);t0=Math.max(t0,c[1]);}}
-const CNT={cx:30170*PXM,cy:25262*PXM,bb:[30098*PXM,25165*PXM,30245*PXM,25356*PXM],img:null,K:.6,cars:[],slideT:0};
-const VIALI_M=[[[30116,25336],[30208,25275]],[[30160,25276],[30197,25326]]];
+const CNT={cx:(Math.min(PKB[0],VLB[0])+66.4)*PXM,cy:(VLB[1]+91.9)*PXM,bb:[(Math.min(PKB[0],VLB[0])-5.6)*PXM,(Math.min(PKB[1],VLB[1])-5.1)*PXM,(Math.max(PKB[2],VLB[2])+22.5)*PXM,(Math.max(PKB[3],VLB[3])+10.1)*PXM],img:null,K:.6,cars:[],slideT:0};
+const VIALI_M=P('cantaro.viali');
 // parcheggi a spina di pesce: lungo il bordo strada (p0→p1), verso il parco (n), stalli a 45°
 function cntStalls(p0,p1,n,from,to,skip){const dx=p1[0]-p0[0],dy=p1[1]-p0[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,s2=Math.SQRT1_2,ddx=(n[0]+ux)*s2,ddy=(n[1]+uy)*s2,out=[];
   for(let s=from;s+3.5<=to;s+=3.5){if(skip.some(k=>Math.abs(s+1.75-k)<3))continue;out.push({x:p0[0]+ux*s,y:p0[1]+uy*s,ux,uy,dx:ddx,dy:ddy});}return out;}
-const CNT_STALLS=[...cntStalls([30104.5,25351.3],[30207.5,25335.3],[-.153,-.988],8,88,[41,71,95]),...cntStalls([30220.6,25269.3],[30209.6,25317.3],[-.975,-.2236],3,46,[])];
-const CNT_LOT_M=[[30216.3,25318.5],[30223.6,25319.5],[30219.5,25331.5],[30213.3,25331]];
+const CNT_STALLS=P('cantaro.stalli').flatMap(a=>cntStalls(...a));
+const CNT_LOT_M=P('cantaro.parcheggino');
 // strisce pedonali davanti ai varchi: centro sulla strada (m) e direzione dell'attraversamento
-const CNT_ZEBRE=[[30138,25300.3,.768,.64,7],[30145,25348.3,-.153,-.988,6.5],[30174.7,25343.7,-.153,-.988,6.5],[30200.5,25339.3,-.153,-.988,6.5]];
+const CNT_ASF=P('cantaro.asfalto_parcheggi');
+const CNT_ZEBRE=P('cantaro.strisce_pedonali');
 // alberi fitti nel parco (lontano dai viali, dai muretti e dai varchi), qualcuno nella valle: dentro REALT come quelli veri
 {const segD=(x,y,a,b)=>Math.sqrt(segD2(x,y,a[0],a[1],b[0],b[1])),addT=(x,y,r)=>{const X=x*PXM,Y=y*PXM,k=gi(Math.floor(X/CS),Math.floor(Y/CS));if(!REALT.has(k))REALT.set(k,[]);REALT.get(k).push([X,Y,r]);};
-  for(let y=25262;y<25350;y+=5.2)for(let x=30100;x<30222;x+=5.2){const i=Math.round(x),j=Math.round(y),px=x+(h2(i,j)-.5)*3.6,py=y+(h2(j,i)-.5)*3.6;
+  for(let y=25262+PD[1];y<25350+PD[1];y+=5.2)for(let x=30100+PD[0];x<30222+PD[0];x+=5.2){const i=Math.round(x),j=Math.round(y),px=x+(h2(i,j)-.5)*3.6,py=y+(h2(j,i)-.5)*3.6;
     if(!pip(PARK_M.flat(),px,py))continue;if(VIALI_M.some(v=>segD(px,py,v[0],v[1])<3.4))continue;if(CNT_SIDES.some(s=>segD(px,py,s.a,s.b)<2.6))continue;
     addT(px,py,30+h2(i+3,j)*18);}
-  for(let y=25172;y<25262;y+=9)for(let x=30152;x<30224;x+=9){const i=Math.round(x),j=Math.round(y);if(h2(i*3,j)>.28)continue;const px=x+(h2(i,j*5)-.5)*6,py=y+(h2(j,i*7)-.5)*6;
+  for(let y=25172+VD[1];y<25262+VD[1];y+=9)for(let x=30152+VD[0];x<30224+VD[0];x+=9){const i=Math.round(x),j=Math.round(y);if(h2(i*3,j)>.28)continue;const px=x+(h2(i,j*5)-.5)*6,py=y+(h2(j,i*7)-.5)*6;
     if(pip(VALLE_M.flat(),px,py))addT(px,py,26+h2(i,j)*14);}}
 // disegno del parco e della valle in un'immagine sola (si fa la prima volta che si vedono)
 function cntPaint(){const B=CNT.bb,K=CNT.K,w=Math.ceil((B[2]-B[0])*K),h=Math.ceil((B[3]-B[1])*K),c=mkCv(w,h),g=c.getContext('2d');g.setTransform(K,0,0,K,-B[0]*K,-B[1]*K);
@@ -6469,26 +6637,26 @@ function cntPaint(){const B=CNT.bb,K=CNT.K,w=Math.ceil((B[2]-B[0])*K),h=Math.cei
   const blob=(x,y,r,col,n)=>{g.fillStyle=col;g.beginPath();for(let k=0;k<=n;k++){const a=k/n*6.283,rr=r*(.75+R()*.4);k?g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr):g.moveTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);}g.closePath();g.fill();};
   // ---- parcheggi (asfalto e strisce) ----
   const strip=(a0,a1,b1,b0)=>{g.fillStyle='#4a4c51';g.fill(P(CM([a0,a1,b1,b0])));};
-  strip([30104.5,25351.6],[30207.5,25335.6],[30206.7,25329.9],[30103.7,25345.9]);strip([30220.9,25269.4],[30209.9,25317.5],[30204.2,25316.1],[30215,25268.5]);
+  for(const q of CNT_ASF)strip(...q);
   g.fillStyle='#4a4c51';g.fill(P(CM(CNT_LOT_M)));
   g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1.6;g.beginPath();
   for(const s of CNT_STALLS)for(const o of[0,3.5]){const x=M(s.x+s.ux*o),y=M(s.y+s.uy*o);g.moveTo(x,y);g.lineTo(x+M(s.dx*7.4),y+M(s.dy*7.4));}
-  for(let k=0;k<4;k++){const t=k/3,x=30216.3+(30213.3-30216.3)*t,y=25318.5+(25331-25318.5)*t,x2=30223.6+(30219.5-30223.6)*t,y2=25319.5+(25331.5-25319.5)*t;g.moveTo(M(x),M(y));g.lineTo(M(x2),M(y2));}
+  for(let k=0;k<4;k++){const t=k/3,L=CNT_LOT_M,x=L[0][0]+(L[3][0]-L[0][0])*t,y=L[0][1]+(L[3][1]-L[0][1])*t,x2=L[1][0]+(L[2][0]-L[1][0])*t,y2=L[1][1]+(L[2][1]-L[1][1])*t;g.moveTo(M(x),M(y));g.lineTo(M(x2),M(y2));}
   g.stroke();
   // ---- valle: prato in discesa verso nord, rocce, macchia ----
   const VP=P(VALP);g.save();g.clip(VP);g.fillStyle='#9ba65f';g.fillRect(B[0],B[1],B[2]-B[0],B[3]-B[1]);
-  for(let i=0;i<260;i++)blob(M(30150+R()*76),M(25168+R()*96),12+R()*30,R()<.5?'rgba(120,135,70,.35)':'rgba(190,190,120,.25)',7);
+  for(let i=0;i<260;i++)blob(M(30150+VD[0]+R()*76),M(25168+VD[1]+R()*96),12+R()*30,R()<.5?'rgba(120,135,70,.35)':'rgba(190,190,120,.25)',7);
   // il terreno scende: più scuro verso il fondo (nord) e righe di livello
-  const gr=g.createLinearGradient(0,M(25262),0,M(25172));gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(20,30,10,.32)');g.fillStyle=gr;g.fillRect(B[0],B[1],B[2]-B[0],B[3]-B[1]);
-  g.strokeStyle='rgba(60,50,30,.18)';g.lineWidth=2;for(let y=25252;y>25175;y-=11){g.beginPath();for(let x=30150;x<=30226;x+=4){const yy=y+Math.sin(x*.09+y)*1.6;x===30150?g.moveTo(M(x),M(yy)):g.lineTo(M(x),M(yy));}g.stroke();}
-  for(let i=0;i<70;i++){const x=M(30155+R()*70),y=M(25172+R()*88);blob(x+4,y+5,14+R()*22,'rgba(0,0,0,.25)',9);blob(x,y,14+R()*22,R()<.5?'#8f8b80':'#a29d90',9);blob(x-4,y-4,6+R()*8,'rgba(255,255,255,.18)',7);}
-  for(let i=0;i<120;i++){const x=M(30155+R()*70),y=M(25172+R()*88);blob(x+3,y+4,16+R()*20,'rgba(0,0,0,.22)',8);blob(x,y,16+R()*20,R()<.5?'#4c6a32':'#5b7a3a',8);}
+  const gr=g.createLinearGradient(0,M(25262+VD[1]),0,M(25172+VD[1]));gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(20,30,10,.32)');g.fillStyle=gr;g.fillRect(B[0],B[1],B[2]-B[0],B[3]-B[1]);
+  g.strokeStyle='rgba(60,50,30,.18)';g.lineWidth=2;for(let y=25252;y>25175;y-=11){g.beginPath();for(let x=30150;x<=30226;x+=4){const yy=y+Math.sin(x*.09+y)*1.6;x===30150?g.moveTo(M(x+VD[0]),M(yy+VD[1])):g.lineTo(M(x+VD[0]),M(yy+VD[1]));}g.stroke();}
+  for(let i=0;i<70;i++){const x=M(30155+VD[0]+R()*70),y=M(25172+VD[1]+R()*88);blob(x+4,y+5,14+R()*22,'rgba(0,0,0,.25)',9);blob(x,y,14+R()*22,R()<.5?'#8f8b80':'#a29d90',9);blob(x-4,y-4,6+R()*8,'rgba(255,255,255,.18)',7);}
+  for(let i=0;i<120;i++){const x=M(30155+VD[0]+R()*70),y=M(25172+VD[1]+R()*88);blob(x+3,y+4,16+R()*20,'rgba(0,0,0,.22)',8);blob(x,y,16+R()*20,R()<.5?'#4c6a32':'#5b7a3a',8);}
   // sotto la strada che taglia il terreno cade: scarpata scura lungo il bordo sud della valle
-  const sg=g.createLinearGradient(0,M(25262),0,M(25254));sg.addColorStop(0,'rgba(40,28,18,.75)');sg.addColorStop(1,'rgba(40,28,18,0)');g.fillStyle=sg;g.fillRect(B[0],M(25250),B[2]-B[0],M(14));
+  const sg=g.createLinearGradient(0,M(25262+VD[1]),0,M(25254+VD[1]));sg.addColorStop(0,'rgba(40,28,18,.75)');sg.addColorStop(1,'rgba(40,28,18,0)');g.fillStyle=sg;g.fillRect(B[0],M(25250+VD[1]),B[2]-B[0],M(14));
   g.restore();
   // ---- parco: erba fitta, viali, panchine nella roccia ----
   const PP=P(PARKP);g.save();g.clip(PP);g.fillStyle='#5f8f3c';g.fillRect(B[0],B[1],B[2]-B[0],B[3]-B[1]);
-  for(let i=0;i<320;i++)blob(M(30100+R()*122),M(25265+R()*85),10+R()*26,R()<.5?'rgba(40,80,30,.3)':'rgba(140,170,80,.22)',7);
+  for(let i=0;i<320;i++)blob(M(30100+PD[0]+R()*122),M(25265+PD[1]+R()*85),10+R()*26,R()<.5?'rgba(40,80,30,.3)':'rgba(140,170,80,.22)',7);
   for(const [a,b] of VIALI_M){const ax=M(a[0]),ay=M(a[1]),bx=M(b[0]),by=M(b[1]),ln=g.createLinearGradient(ax,ay,bx,by);
     // viali lunghi, che sfumano alle estremità (senza una fine precisa)
     ln.addColorStop(0,'rgba(205,190,155,0)');ln.addColorStop(.12,'rgba(205,190,155,1)');ln.addColorStop(.88,'rgba(205,190,155,1)');ln.addColorStop(1,'rgba(205,190,155,0)');
@@ -6501,7 +6669,7 @@ function cntPaint(){const B=CNT.bb,K=CNT.K,w=Math.ceil((B[2]-B[0])*K),h=Math.cei
       g.fillStyle='#6f6a60';g.fillRect(-11,sd>0?-6:2,22,4);g.restore();}}
   g.restore();
   // ---- bordi: muretti con l'ombra verso l'esterno (il parco è più in alto), scarpata scura a ovest ----
-  const cen=[30165,25305];
+  const cen=[30165+PD[0],25305+PD[1]];
   for(const s of CNT_SIDES){if(!s.scarp)continue;const dx=s.b[0]-s.a[0],dy=s.b[1]-s.a[1],L=Math.hypot(dx,dy);let nx=dy/L,ny=-dx/L;if((cen[0]-s.a[0])*nx+(cen[1]-s.a[1])*ny>0){nx=-nx;ny=-ny;}
     const x0=M(s.a[0]),y0=M(s.a[1]),x1=M(s.b[0]),y1=M(s.b[1]),gg=g.createLinearGradient(x0,y0,x0+nx*M(3.4),y0+ny*M(3.4));gg.addColorStop(0,'rgba(45,32,20,.95)');gg.addColorStop(1,'rgba(58,42,28,0)');
     g.fillStyle=gg;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.lineTo(x1+nx*M(3.4),y1+ny*M(3.4));g.lineTo(x0+nx*M(3.4),y0+ny*M(3.4));g.fill();
@@ -6923,7 +7091,7 @@ function paintInterior(I){const W=I.w+2*IPAD,H=I.h+2*IPAD,c=mkCv(Math.ceil(W*ISC
      (i passaggi a livello dei dati). A piedi si scavalca (è bassa): la strada vera per i binari è la stazione.
    ===================================================================== */
 // porta sul piazzale (metri) e normale verso il piazzale; uscita sui binari dall'altra parte dell'edificio (11 m più in là)
-const STAZ_N={x:.508,y:.861},STAZ_DOOR={x:24658.2*PXM,y:22619.8*PXM,a:Math.atan2(.861,.508)},STAZ_BIN={x:(24658.2-.508*15)*PXM,y:(22619.8-.861*15)*PXM};
+const STAZ_V=P('staz.porta'),STAZ_N={x:STAZ_V[2],y:STAZ_V[3]},STAZ_DOOR={x:STAZ_V[0]*PXM,y:STAZ_V[1]*PXM,a:Math.atan2(STAZ_V[3],STAZ_V[2])},STAZ_BIN={x:(STAZ_V[0]-STAZ_V[2]*15)*PXM,y:(STAZ_V[1]-STAZ_V[3]*15)*PXM};
 const STAZ_PL={nome:'Stazione di Ozieri-Chilivani',tipo:'stazione',w:330,h:210,porta:165,pavimento:'graniglia',pareti:'#efe6d2',legno:'#5a3d2a',
   // la tacca in alto (x 185–215) è la porta verso i binari
   contorno:[[0,0],[185,0],[185,-13],[215,-13],[215,0],[330,0],[330,210],[0,210]],
@@ -6981,12 +7149,12 @@ DECOR.push({x:STAZ_DOOR.x,y:STAZ_DOOR.y,r:200,hi(){ctx.save();ctx.translate(STAZ
   ctx.fillStyle='#fff';ctx.font='800 8.5px Rubik, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('STAZIONE',0,.6);ctx.restore();}});
 // ---------- la recinzione dei binari ----------
 // lungo il binario più vicino al piazzale, 4,5 m verso il piazzale; a pezzi da 8 m, saltando edifici e strade carrabili che attraversano
-const STAZ_RAIL=[[24460,22711],[24541,22669],[24665,22596],[24911,22455],[25007,22398],[25089,22344]],STAZ_FENCE=[];
+const STAZ_RAIL=P('staz.binario_recinzione'),STAZ_FENCE=[];
 for(let i=1;i<STAZ_RAIL.length;i++){const [ax,ay]=STAZ_RAIL[i-1],[bx,by]=STAZ_RAIL[i],L=Math.hypot(bx-ax,by-ay),ux=(bx-ax)/L,uy=(by-ay)/L,nx=-uy,ny=ux;
   for(let s=0;s<L-.5;s+=8){const e=Math.min(L,s+8),p1=[ax+ux*s+nx*4.5,ay+uy*s+ny*4.5],p2=[ax+ux*e+nx*4.5,ay+uy*e+ny*4.5],mx=(p1[0]+p2[0])/2*PXM,my=(p1[1]+p2[1])/2*PXM;
     let road=false;for(let k=-1;k<=1&&!road;k++)road=onDriveRoadAt(mx+ux*k*90,my+uy*k*90);
     if(road||solidAt(mx,my)||solidAt(p1[0]*PXM,p1[1]*PXM)||solidAt(p2[0]*PXM,p2[1]*PXM))continue;STAZ_FENCE.push([p1,p2]);carBlk(p1,p2,14);}}
-DECOR.push({x:24775*PXM,y:22525*PXM,r:4200,lo(){ctx.lineCap='butt';for(const [a,b] of STAZ_FENCE){const x1=a[0]*PXM,y1=a[1]*PXM,x2=b[0]*PXM,y2=b[1]*PXM;
+DECOR.push({x:STAZ_RAIL[2][0]*PXM,y:STAZ_RAIL[2][1]*PXM,r:4200,lo(){ctx.lineCap='butt';for(const [a,b] of STAZ_FENCE){const x1=a[0]*PXM,y1=a[1]*PXM,x2=b[0]*PXM,y2=b[1]*PXM;
     if(Math.abs((x1+x2)/2-cam.x)>1600||Math.abs((y1+y2)/2-cam.y)>2200)continue;ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(x1+1.5,y1+2.5);ctx.lineTo(x2+1.5,y2+2.5);ctx.stroke();
     ctx.strokeStyle='#8a8f96';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(x1,y1-.6);ctx.lineTo(x2,y2-.6);ctx.stroke();
     ctx.fillStyle='#5a5f66';for(let t=0;t<=1.001;t+=.25){ctx.fillRect(x1+(x2-x1)*t-1.2,y1+(y2-y1)*t-1.2,2.4,2.4);}}}});
@@ -7006,32 +7174,34 @@ DECOR.push({x:24775*PXM,y:22525*PXM,r:4200,lo(){ctx.lineCap='butt';for(const [a,
    tranne sul viale e sulla rampa. Il parcheggio sotto (GARAGE) è un interno: tre corsie, pilastri, posti numerati, neon.
    ===================================================================== */
 // ---------- la rampa: sistema locale (t lungo la discesa, v verso est) ----------
-const CT_RS=[30389.5,25340],CT_RM=[30398.8,25361.5],CT_RL=Math.hypot(CT_RM[0]-CT_RS[0],CT_RM[1]-CT_RS[1]),CT_U=[(CT_RM[0]-CT_RS[0])/CT_RL,(CT_RM[1]-CT_RS[1])/CT_RL],CT_V=[CT_U[1],-CT_U[0]];
+const CT_RAMPA=P('cantareddu.rampa'),CT_RS=CT_RAMPA[0],CT_RM=CT_RAMPA[1],CT_RL=Math.hypot(CT_RM[0]-CT_RS[0],CT_RM[1]-CT_RS[1]),CT_U=[(CT_RM[0]-CT_RS[0])/CT_RL,(CT_RM[1]-CT_RS[1])/CT_RL],CT_V=[CT_U[1],-CT_U[0]];
 const ctW=(t,v)=>[CT_RS[0]+CT_U[0]*t+CT_V[0]*v,CT_RS[1]+CT_U[1]*t+CT_V[1]*v],ctR=(x,y)=>{const dx=x-CT_RS[0],dy=y-CT_RS[1];return[dx*CT_U[0]+dy*CT_U[1],dx*CT_V[0]+dy*CT_V[1]];};
 const ctBox=(t0,t1,v0,v1)=>[ctW(t0,v0),ctW(t1,v0),ctW(t1,v1),ctW(t0,v1)];
 // ---------- le zone (metri) ----------
 const CT_RAMP=ctBox(0,CT_RL,-3.2,3.2),CT_SLAB=ctBox(CT_RL-5,CT_RL+1.2,-3.9,3.9);
 const CT_STE=ctBox(3,CT_RL+1.2,3.4,6.6),CT_STS=ctBox(CT_RL+1.2,CT_RL+4.4,-3.8,6.6);// la scalinata che gira intorno alla rampa
-const CT_LOW=[[30381,25354.5],ctW(11,-3.4),ctW(CT_RL+4.4,-3.8),ctW(CT_RL+4.4,6.6),[30410,25364.5],[30412.5,25378.5],[30405,25384.5],[30395,25381],[30386,25377]];
-const CT_MID=[[30386,25377],[30395,25381],[30405,25384.5],[30409.5,25389.5],[30406,25395.5],[30393,25387.2],[30385.2,25379.2]];
-const CT_WS=[[30405,25384.5],[30412.5,25378.5],[30415.2,25381.8],[30407.7,25387.8]];// scalinata larga: dall'alto (sud-est) al basso
-const CT_PIZ=(()=>{const c=[30400,25382.75],e=[.943,.333],n=[.333,-.943];return[[c[0]-e[0]*1.8,c[1]-e[1]*1.8],[c[0]+e[0]*1.8,c[1]+e[1]*1.8],[c[0]+e[0]*1.8+n[0]*2.6,c[1]+e[1]*1.8+n[1]*2.6],[c[0]-e[0]*1.8+n[0]*2.6,c[1]-e[1]*1.8+n[1]*2.6]];})();
-const CT_UOVO={x:30395.4,y:25373.4,rx:5.4,ry:4.2,a:.84},CT_KIOSK={x:30404.2,y:25370.2,w:2.6,h:3.2},CT_KDOOR=[30402.3,25370.2];
-const CT_GAZ={x:30418.5,y:25395.5,w:7,h:4.6,a:.84},CT_FIOR={x:30411.2,y:25391,r:2.1},CT_FONT={x:CT_UOVO.x,y:CT_UOVO.y,r:1.15};
-const CT_AIUOLA={x:30396.2,y:25384.3,w:4.2,h:2,a:.34};
+const CT_LOW=P('cantareddu.livello_basso');
+const CT_MID=P('cantareddu.livello_mezzo');
+const CT_WS=P('cantareddu.scalinata_larga');// scalinata larga: dall'alto (sud-est) al basso
+const CT_PIZ=P('cantareddu.scala_piz_stop');
+const ctO=(id,def,n,keys)=>{const v=P(id,def,{n});const o={};keys.forEach((k,i)=>o[k]=v[i]);return o;};
+const CT_UOVO=ctO('cantareddu.uovo',null,null,['x','y','rx','ry','a']),CT_KIOSK=ctO('cantareddu.chiosco',null,null,['x','y','w','h']),CT_KDOOR=P('cantareddu.chiosco_porta');
+const CT_GAZ=ctO('cantareddu.gazebo',null,null,['x','y','w','h','a']),CT_FIOR=ctO('cantareddu.fioriera',null,null,['x','y','r']),CT_FONT={x:CT_UOVO.x,y:CT_UOVO.y,r:1.15};
+const CT_AIUOLA=ctO('cantareddu.aiuola',null,null,['x','y','w','h','a']);
 // muretti e ringhiere (segmenti in metri): fermano chi va a piedi; ai lati della rampa, tra i livelli; varchi solo alle scale
-const CT_PARA=[[[30386,25377],[30395,25381]],[[30395,25381],[30398.2,25382.1]],[[30401.8,25383.4],[30405,25384.5]],
-  [ctW(CT_RL+4.4,6.6),[30410,25364.5]],[[30410,25364.5],[30412.5,25378.5]],
+const CT_PARA=[...P('cantareddu.muretti'),
+  // quelli ai lati della rampa e della scalinata che le gira intorno seguono la rampa
   [ctW(8,-3.3),ctW(CT_RL,-3.3)],[ctW(3,3.3),ctW(CT_RL,3.3)],[ctW(7,6.7),ctW(CT_RL+4.4,6.7)],[ctW(CT_RL+4.5,-.5),ctW(CT_RL+4.5,6.7)]];
-const CT={bb:[30366*PXM,25326*PXM,30462*PXM,25422*PXM],K:.8,img:null};
+const CT_AREA=P('cantareddu.area_disegno'),CT={bb:[CT_AREA[0][0]*PXM,CT_AREA[0][1]*PXM,CT_AREA[1][0]*PXM,CT_AREA[1][1]*PXM],K:.8,img:null};
+const CT_VIALE=P('cantareddu.viale'),CT_MEZZ=P('cantareddu.mezzaluna'),CT_TAV=P('cantareddu.tavolini_bar_italia'),CT_SQP=P('cantareddu.piazza_punto');
 const ctF=a=>a.flatMap(([x,y])=>[x*PXM,y*PXM]);
 // ---------- le macchine: niente piazza, scale, uovo e piazzetta; sì sul viale (è una strada) e sulla rampa ----------
 const ctOnRamp=(x,y)=>{const [t,v]=ctR(x/PXM,y/PXM);return t>-2&&t<CT_RL+1&&Math.abs(v)<3.4;};
-{const sq=grid[gi(Math.floor(30418*PXM/CS),Math.floor(25385*PXM/CS))].find(f=>f.L===0&&f.t===13&&pip(f.p,30418*PXM,25385*PXM));CT.sq=sq;
+{const sq=grid[gi(Math.floor(CT_SQP[0]*PXM/CS),Math.floor(CT_SQP[1]*PXM/CS))].find(f=>f.L===0&&f.t===13&&pip(f.p,CT_SQP[0]*PXM,CT_SQP[1]*PXM));CT.sq=sq;
   if(sq)RAISED.push({p:sq.p,bb:sq.bb,allow:ctOnRamp});
   for(const z of[CT_LOW,CT_MID,CT_WS,CT_STE,CT_STS,CT_PIZ]){const p=ctF(z);RAISED.push({p,bb:bbOf(p),allow:()=>false});}}
 // paletti alla fine di via Eritrea (la strettoia di Canalis): da qui solo a piedi
-const CT_PALETTI=[[30373.4,25347.4],[30378.2,25342.3]],CT_STRETTA=[[30385.3,25342.8],ctW(1.6,-3.3)];carBlk(CT_PALETTI[0],CT_PALETTI[1],16);carBlk(CT_STRETTA[0],CT_STRETTA[1],16);
+const CT_PALETTI=P('cantareddu.paletti_via_eritrea'),CT_STRETTA=[P('cantareddu.strettoia'),ctW(1.6,-3.3)];carBlk(CT_PALETTI[0],CT_PALETTI[1],16);carBlk(CT_STRETTA[0],CT_STRETTA[1],16);
 // le macchine restano sulla rampa: cordolo alto sul lato ovest (dove passa la gente) e su quello est (le scale)
 carBlk(ctW(0,-3.4),ctW(CT_RL,-3.4),12);carBlk(ctW(0,3.4),ctW(CT_RL,3.4),12);
 // chi va a piedi: muretti e ringhiere; il chiosco dell'ingresso pedonale e la fontanella sono solidi per tutti
@@ -7042,7 +7212,7 @@ addSolid(boxPoly(CT_FIOR.x*PXM,CT_FIOR.y*PXM,0,CT_FIOR.r*PXM*.8,CT_FIOR.r*PXM*.8
 // ---------- alberi: lungo il viale (tutti e due i lati) e i vialetti attorno all'uovo; via quelli che finivano su rampa e scale ----------
 {const busy=(x,y)=>[CT_RAMP,CT_STE,CT_STS,CT_WS,CT_PIZ,CT_SLAB].some(z=>pip(ctF(z),x*PXM,y*PXM)),addT=(x,y,r)=>{const X=x*PXM,Y=y*PXM,k=gi(Math.floor(X/CS),Math.floor(Y/CS));if(!REALT.has(k))REALT.set(k,[]);REALT.get(k).push([X,Y,r]);};
   for(const [k,L] of REALT)for(let i=L.length-1;i>=0;i--){const x=L[i][0]/PXM,y=L[i][1]/PXM;if(ctIn(L[i][0],L[i][1])&&(busy(x,y)||pip(ctF(CT_LOW),L[i][0],L[i][1])||pip(ctF(CT_MID),L[i][0],L[i][1])))L.splice(i,1);}
-  const VL=[[30380,25308],[30410,25357],[30416,25370],[30418,25381],[30419,25388],[30416,25399]];
+  const VL=CT_VIALE.slice(0,6);
   for(let i=1;i<VL.length;i++){const [ax,ay]=VL[i-1],[bx,by]=VL[i],L=Math.hypot(bx-ax,by-ay),ux=(bx-ax)/L,uy=(by-ay)/L;
     for(let s=4;s<L;s+=10)for(const sd of[-1,1]){const x=ax+ux*s-uy*sd*4.6,y=ay+uy*s+ux*sd*4.6;if(busy(x,y)||solidAt(x*PXM,y*PXM)||onDriveRoadAt(x*PXM,y*PXM)&&!pip(ctF(CT_LOW),x*PXM,y*PXM))continue;
       if(pip(ctF(CT_LOW),x*PXM,y*PXM)||pip(ctF(CT_MID),x*PXM,y*PXM))continue;addT(x,y,24+h2(i*7+s|0,sd+3)*10);}}
@@ -7051,19 +7221,19 @@ addSolid(boxPoly(CT_FIOR.x*PXM,CT_FIOR.y*PXM,0,CT_FIOR.r*PXM*.8,CT_FIOR.r*PXM*.8
 function ctPaint(){const B=CT.bb,K=CT.K,w=Math.ceil((B[2]-B[0])*K),h=Math.ceil((B[3]-B[1])*K),c=mkCv(w,h),g=c.getContext('2d'),R=rnd(41),M=v=>v*PXM;g.setTransform(K,0,0,K,-B[0]*K,-B[1]*K);
   const P=a=>{const q=new Path2D();a.forEach(([x,y],i)=>i?q.lineTo(M(x),M(y)):q.moveTo(M(x),M(y)));q.closePath();return q;},AX=Math.atan2(.743,.669);
   // lastricato a lastre lungo l'asse della piazza (grigio chiaro sopra, porfido più scuro sotto)
-  const pave=(path,base,dark,sz)=>{g.save();g.clip(path);g.fillStyle=base;g.fillRect(B[0],B[1],B[2]-B[0],B[3]-B[1]);g.translate(M(30410),M(25370));g.rotate(AX);
+  const pave=(path,base,dark,sz)=>{g.save();g.clip(path);g.fillStyle=base;g.fillRect(B[0],B[1],B[2]-B[0],B[3]-B[1]);g.translate(M(CT_AREA[0][0]+44),M(CT_AREA[0][1]+44));g.rotate(AX);
     for(let y=-700;y<700;y+=sz)for(let x=-700+((y/sz)%2)*sz/2;x<700;x+=sz*1.6){g.fillStyle=shade(base,(R()-.5)*.14);g.fillRect(x+.8,y+.8,sz*1.6-1.6,sz-1.6);}
     g.strokeStyle=dark;g.lineWidth=.8;for(let y=-700;y<700;y+=sz){g.beginPath();g.moveTo(-700,y);g.lineTo(700,y);g.stroke();}g.restore();};
   if(CT.sq){const q=new Path2D();const p=CT.sq.p;for(let i=0;i<p.length;i+=2)i?q.lineTo(p[i],p[i+1]):q.moveTo(p[i],p[i+1]);q.closePath();pave(q,'#d6cfc2','rgba(110,100,85,.25)',16);
     // la mezzaluna in fondo a sud-est: archi concentrici di pietra scura
-    g.save();g.clip(q);g.strokeStyle='rgba(120,105,90,.45)';for(let r=40;r<330;r+=34){g.lineWidth=r%68?3:6;g.beginPath();g.arc(M(30446),M(25403),r,Math.PI*.9,Math.PI*1.75);g.stroke();}
-    g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=2;for(let r=57;r<330;r+=68){g.beginPath();g.arc(M(30446),M(25403),r,Math.PI*.9,Math.PI*1.75);g.stroke();}g.restore();}
+    g.save();g.clip(q);g.strokeStyle='rgba(120,105,90,.45)';for(let r=40;r<330;r+=34){g.lineWidth=r%68?3:6;g.beginPath();g.arc(M(CT_MEZZ[0]),M(CT_MEZZ[1]),r,Math.PI*.9,Math.PI*1.75);g.stroke();}
+    g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=2;for(let r=57;r<330;r+=68){g.beginPath();g.arc(M(CT_MEZZ[0]),M(CT_MEZZ[1]),r,Math.PI*.9,Math.PI*1.75);g.stroke();}g.restore();}
   // ---- il viale in salita: selciato, più scuro in basso (nord-ovest), ombra del pendio sul lato della piazza ----
-  {const VL=[[30380,25308],[30410,25357],[30416,25370],[30418,25381],[30419,25388],[30416,25399],[30412,25404]],path=new Path2D();VL.forEach(([x,y],i)=>i?path.lineTo(M(x),M(y)):path.moveTo(M(x),M(y)));
+  {const VL=CT_VIALE,path=new Path2D();VL.forEach(([x,y],i)=>i?path.lineTo(M(x),M(y)):path.moveTo(M(x),M(y)));
     g.lineCap='round';g.lineJoin='round';g.strokeStyle='#8f877a';g.lineWidth=M(7.2);g.stroke(path);g.save();g.lineWidth=M(6.6);g.strokeStyle='#a39a8b';g.stroke(path);
     const cb=mkCv(24,24),cg=cb.getContext('2d');cg.fillStyle='#a39a8b';cg.fillRect(0,0,24,24);for(let i=0;i<4;i++)for(let j=0;j<4;j++){cg.fillStyle=shade('#a39a8b',(((i*7+j*3)%5)-2)*.05);cg.beginPath();cg.ellipse(3+i*6+(j%2)*3,3+j*6,2.6,2.3,0,0,6.283);cg.fill();cg.strokeStyle='rgba(60,50,40,.35)';cg.lineWidth=.6;cg.stroke();}
     g.strokeStyle=g.createPattern(cb,'repeat');g.lineWidth=M(6.4);g.stroke(path);
-    const sl=g.createLinearGradient(M(30380),M(25308),M(30416),M(25399));sl.addColorStop(0,'rgba(20,15,10,.42)');sl.addColorStop(.55,'rgba(20,15,10,.15)');sl.addColorStop(1,'rgba(255,250,235,.12)');g.strokeStyle=sl;g.lineWidth=M(6.6);g.stroke(path);
+    const sl=g.createLinearGradient(M(VL[0][0]),M(VL[0][1]),M(VL[5][0]),M(VL[5][1]));sl.addColorStop(0,'rgba(20,15,10,.42)');sl.addColorStop(.55,'rgba(20,15,10,.15)');sl.addColorStop(1,'rgba(255,250,235,.12)');g.strokeStyle=sl;g.lineWidth=M(6.6);g.stroke(path);
     // gradini del pendio: righe chiare di traverso, più fitte dove sale di più
     g.strokeStyle='rgba(255,255,255,.14)';g.lineWidth=1.2;for(let i=1;i<VL.length;i++){const [ax,ay]=VL[i-1],[bx,by]=VL[i],L=Math.hypot(bx-ax,by-ay),ux=(bx-ax)/L,uy=(by-ay)/L;
       for(let s=0;s<L;s+=2.4){const x=ax+ux*s,y=ay+uy*s;g.beginPath();g.moveTo(M(x-uy*3.1),M(y+ux*3.1));g.lineTo(M(x+uy*3.1),M(y-ux*3.1));g.stroke();}}
@@ -7073,7 +7243,7 @@ function ctPaint(){const B=CT.bb,K=CT.K,w=Math.ceil((B[2]-B[0])*K),h=Math.ceil((
   {g.save();g.translate(M(CT_AIUOLA.x),M(CT_AIUOLA.y));g.rotate(CT_AIUOLA.a);g.fillStyle='rgba(0,0,0,.25)';rrcG(g,-M(CT_AIUOLA.w/2)+3,-M(CT_AIUOLA.h/2)+4,M(CT_AIUOLA.w),M(CT_AIUOLA.h),8);
     g.fillStyle='#9a958a';rrcG(g,-M(CT_AIUOLA.w/2),-M(CT_AIUOLA.h/2),M(CT_AIUOLA.w),M(CT_AIUOLA.h),8);g.fillStyle='#5f8f3c';rrcG(g,-M(CT_AIUOLA.w/2)+3,-M(CT_AIUOLA.h/2)+3,M(CT_AIUOLA.w)-6,M(CT_AIUOLA.h)-6,6);
     for(let i=0;i<9;i++){g.fillStyle=i%3?'#3f7a34':'#e8c3e8';g.beginPath();g.arc(-M(1.6)+i*M(.4),(i%2?-1:1)*M(.35),M(.35),0,6.283);g.fill();}g.restore();}
-  for(const [x,y] of[[30390,25381.2],[30393.6,25383.3],[30402.2,25389.1],[30405.4,25391.6]]){g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.arc(M(x)+3,M(y)+4,M(.75),0,6.283);g.fill();
+  for(const [x,y] of CT_TAV){g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.arc(M(x)+3,M(y)+4,M(.75),0,6.283);g.fill();
     for(let k=0;k<3;k++){const a=k*2.1+.3;mChair(g,M(x+Math.cos(a)*1.15),M(y+Math.sin(a)*1.15),a+Math.PI,'#2f5a8a');}mDisc(g,M(x),M(y),M(.7),'#e8e4da');}
   // ---- livello basso: porfido scuro, l'uovo con la fontanella, i vialetti ----
   const PL=P(CT_LOW);pave(PL,'#8c867d','rgba(40,35,30,.35)',7);
@@ -7111,7 +7281,7 @@ function ctPaint(){const B=CT.bb,K=CT.K,w=Math.ceil((B[2]-B[0])*K),h=Math.ceil((
   // ---- i paletti di Canalis ----
   for(const [a,b] of[CT_PALETTI,CT_STRETTA])for(let k=0;k<=5;k++){const x=M(a[0]+(b[0]-a[0])*k/5),y=M(a[1]+(b[1]-a[1])*k/5);g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.arc(x+2,y+3,3,0,6.283);g.fill();g.fillStyle='#3a3d42';g.beginPath();g.arc(x,y,3,0,6.283);g.fill();g.fillStyle='#e8e4da';g.beginPath();g.arc(x,y,1.2,0,6.283);g.fill();}
   CT.img=c;}
-DECOR.push({x:30410*PXM,y:25372*PXM,r:900,lo(){if(!CT.img)ctPaint();const B=CT.bb,K=CT.K,hw=W/(2*cam.z)+20,hh=H/(2*cam.z)+20,x0=Math.max(B[0],cam.x-hw),y0=Math.max(B[1],cam.y-hh),x1=Math.min(B[2],cam.x+hw),y1=Math.min(B[3],cam.y+hh);
+DECOR.push({x:(CT_AREA[0][0]+44)*PXM,y:(CT_AREA[0][1]+46)*PXM,r:900,lo(){if(!CT.img)ctPaint();const B=CT.bb,K=CT.K,hw=W/(2*cam.z)+20,hh=H/(2*cam.z)+20,x0=Math.max(B[0],cam.x-hw),y0=Math.max(B[1],cam.y-hh),x1=Math.min(B[2],cam.x+hw),y1=Math.min(B[3],cam.y+hh);
     if(x1<=x0||y1<=y0)return;ctx.imageSmoothingEnabled=true;ctx.drawImage(CT.img,(x0-B[0])*K,(y0-B[1])*K,(x1-x0)*K,(y1-y0)*K,x0,y0,x1-x0,y1-y0);},// solo la parte che si vede
   hi(){const M=v=>v*PXM,o=player.inCar||player;
     // la soletta sopra l'imbocco della rampa: ci si passa sotto
@@ -7348,7 +7518,7 @@ const CVSPR=(()=>{const mk=(w,h,f)=>{const c=document.createElement('canvas');c.
   if(c.bach&&cvHas('adesivo'))ctx.drawImage(CVSPR.adesivo,-12,-4,14,8);
   ctx.restore();};}
 // graffito FURO su un muro vicino allo studio
-const GRAFF={x:30455*PXM,y:25318*PXM};
+const GRAFF={...PXY('studio.graffito')};GRAFF.x*=PXM;GRAFF.y*=PXM;
 {const d0=ospDraw;ospDraw=function(vis){d0(vis);if(!cvHas('graffito')||INT)return;if(!GRAFF.s)GRAFF.s=wallSpot(GRAFF.x,GRAFF.y);const s=GRAFF.s;if(!vis(s))return;
   ctx.save();ctx.translate(s.x+Math.cos(s.wa)*5,s.y+Math.sin(s.wa)*5);ctx.rotate(s.wa+Math.PI/2);ctx.font='900 11px Bungee, Impact, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.lineWidth=3;ctx.strokeStyle='#111';ctx.strokeText('FURO',0,0);ctx.fillStyle='#e8762c';ctx.fillText('FURO',0,0);ctx.fillStyle='#f2b632';circ(ctx,22,-3,2.4,1);ctx.fillRect(19,0,6,1.5);ctx.restore();};}

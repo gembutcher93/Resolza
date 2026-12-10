@@ -12,13 +12,13 @@ function wallDoor(x,y,dx,dy){x*=PXM;y*=PXM;for(let s=0;s<400;s+=2){if(solidAt(x+
 
 /* ---------- luoghi (metri, stessa proiezione dei dati) ---------- */
 // sbarra all'inizio di via Colle Cappuccini, entrando dall'incrocio di vicolo San Michele (bar La Coccinella all'angolo di fronte)
-const SB={x:30481*PXM,y:25743.2*PXM,a:Math.PI/2,len:46,open:0};// perno a nord, il braccio attraversa la strada verso sud
-const GABBIOTTO={x:30477.6*PXM,y:25740.3*PXM,a:-.08,hl:13,hw:10};
-const RAI_POS={x:30482.6*PXM,y:25741.2*PXM};
-const OSP_DOOR=wallDoor(30437,25740,0,1);// ingresso principale, in fondo alla strada lungo il padiglione alto
-const PS_DOOR=wallDoor(30487,25803,0,1);// pronto soccorso: padiglione più in basso, si arriva dal vicolo San Michele
-const POL_DOOR=wallDoor(30240,25168,0,-1);// commissariato davanti al Comune
-const PAD=M(30452,25776);// eliporto sul tetto del padiglione principale
+const SB_M=P('osp.sbarra_rai'),SB={x:SB_M[0]*PXM,y:SB_M[1]*PXM,a:Math.PI/2,len:46,open:0};// perno a nord, il braccio attraversa la strada verso sud
+const GB_M=P('osp.gabbiotto'),GABBIOTTO={x:GB_M[0]*PXM,y:GB_M[1]*PXM,a:GB_M[2],hl:13,hw:10};
+const RAI_M=P('npc.rai'),RAI_POS={x:RAI_M[0]*PXM,y:RAI_M[1]*PXM};
+const OSP_DOOR=wallDoor(...P('osp.porta_principale'),0,1);// ingresso principale, in fondo alla strada lungo il padiglione alto
+const PS_DOOR=wallDoor(...P('osp.porta_ps'),0,1);// pronto soccorso: padiglione più in basso, si arriva dal vicolo San Michele
+const POL_DOOR=wallDoor(...P('comm.porta'),0,-1);// commissariato davanti al Comune
+const PAD=M(...P('osp.eliporto'));// eliporto sul tetto del padiglione principale
 addSolid(boxPoly(GABBIOTTO.x,GABBIOTTO.y,GABBIOTTO.a,GABBIOTTO.hl,GABBIOTTO.hw));
 addTettoia(boxPoly(OSP_DOOR.x,OSP_DOOR.y-36,0,22,20),false,'#f6f4ee');// gazebo bianco davanti all'ingresso
 const pOsp={i:9000+POIS.length,c:4,n:'Ospedale A. Segni',t:'hospital',custom:'ospedale',x:OSP_DOOR.x,y:OSP_DOOR.y+40,door:OSP_DOOR};
@@ -27,7 +27,7 @@ const pPol={i:9002+POIS.length,c:2,n:'Commissariato',t:'police',custom:'polizia'
 POIS.push(pOsp,pPS,pPol);
 // cancello del pronto soccorso con gli archetti parapedonali e il cartello, sbarra, gabbiotto
 DECOR.push({x:SB.x,y:SB.y,r:120,hi(){drawSbarra();}});
-DECOR.push({x:30494*PXM,y:25797*PXM,r:80,lo(){const x=30494*PXM,y=25797*PXM;ctx.save();ctx.translate(x,y);
+const PS_CANC=P('osp.cancello_ps');DECOR.push({x:PS_CANC[0]*PXM,y:PS_CANC[1]*PXM,r:80,lo(){const x=PS_CANC[0]*PXM,y=PS_CANC[1]*PXM;ctx.save();ctx.translate(x,y);
   ctx.fillStyle='#7d8288';ctx.fillRect(-30,-2,10,4);ctx.fillRect(20,-2,10,4);ctx.strokeStyle='#5c6166';ctx.lineWidth=1.2;for(let k=0;k<5;k++){ctx.beginPath();ctx.moveTo(-36+k*2,-6);ctx.lineTo(-36+k*2,6);ctx.stroke();}
   ctx.strokeStyle='#9aa0a6';ctx.lineWidth=2;for(const [ax,ay] of [[-34,10],[-34,22],[30,10],[30,22]]){ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(ax+6,ay);ctx.stroke();ctx.fillStyle='#d8dadd';ctx.fillRect(ax-1,ay-1,2,2);ctx.fillRect(ax+5,ay-1,2,2);}
   ctx.fillStyle='#fff';ctx.fillRect(22,-16,20,10);ctx.fillStyle='#c0392b';ctx.fillRect(23,-15,18,8);ctx.fillStyle='#fff';ctx.font='800 3.2px Rubik, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('PRONTO',32,-12.8);ctx.fillText('SOCCORSO',32,-9.6);
@@ -257,7 +257,7 @@ function startMoscone(){say(BT.manunta.moscone_inizio.map(t=>['manunta',fill(t)]
 
 /* ---------- l'elicottero "Su moscone" ---------- */
 const HELI={heli:1,x:PAD.x,y:PAD.y,a:-Math.PI/2,vx:0,vy:0,alt:0,tAlt:0,rpm:0,rot:0,where:'tetto',fly:0,land:0,hp:100,lv:-1,br:null,cps:null};
-const MOSC_CP=[[30340,25270],[30420,25385],[30836,25585],[30960,25470],[29700,22420]];
+const MOSC_CP=P('mis.moscone_tappe');
 const HELI_MAX=430,HELIS=[HELI];// HELIS: tutti gli elicotteri pilotabili (aerei.js aggiunge quello di Chilivani)
 function onPad(x,y){return Math.hypot(x-PAD.x,y-PAD.y)<70;}
 function landFloor(x,y){if(onPad(x,y))return .3;let bad=0;for(let k=0;k<9;k++){const a=k*.785,r=k?46:0,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;if(solidAt(px,py,1)||waterAt(px,py)){bad=1;break;}}
@@ -393,7 +393,7 @@ function origasGemTick(){const q=QST;if(!q||q.id!=='origas'||q.stage!==1||INT!==
 /* ---------- "Sos imbriagos" (Alessia, dopo Origas longas): due ubriachi inventati hanno preso la borsa dell'incasso
    al fattorino di {{SUPIO}} durante una consegna, lontano dal locale. Si trovano dalle parti di via Volta, si stendono a pugni, si riporta la borsa. */
 Object.assign(ITEMS,{borsa:{n:'Borsa dell\'incasso',ic:'👜',d:'Del fattorino di {{SUPIO}}. Riportala ad Alessia.'}});
-const IMB_Z=M(30640,25290);
+const IMB_Z=M(...P('mis.imbriagos_zona'));
 function startImbriagos(){say(BT.alessia.imbriagos_inizio.map(t=>['alessia',fill(t)]),()=>{QST={id:'imbriagos',stage:0,g:[]};SIDE={demo:1,t:'Sos imbriagos',text:'Cerca i due ubriachi nei vicoli di via Volta',target:IMB_Z};});}
 function imbSpawn(q){const pts=edgePointsNear(IMB_Z.x,IMB_Z.y,0,260,E=>E.ped);q.g=[];
   for(let t=0;t<30&&q.g.length<2&&pts.length;t++){const [e,k]=pick(pts),E=EDGES[e],kk=Math.max(1,Math.min(E.n-1,k)),p=makePed(E.p[2*kk],E.p[2*kk+1]);if(solidAt(p.x,p.y))continue;

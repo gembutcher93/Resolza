@@ -16,12 +16,12 @@
   const split=(x,y)=>{for(let i=0;i<D.E.length;i++){const e=D.E[i],P=decE(e),k=P.findIndex(p=>p[0]===x&&p[1]===y);if(k<=0||k>=P.length-1)continue;
     const n=node(x,y);D.E[i]=[e[0],n,...e.slice(2,6),...enc(P.slice(0,k+1))];D.E.push([n,e[1],...e.slice(2,6),...enc(P.slice(k))]);return n;}return node(x,y);};
   const road=(c,pts,drive)=>{D.R.push([cls(c),0,-1,1,...enc(pts)]);const a=node(...pts[0]),b=node(...pts[pts.length-1]);D.E.push([a,b,cls(c),0,drive?1:0,1,...enc(pts)]);};
-  const CW=[30151.5,25267],NE=[30225,25262];
+  const T1=P('cantaro.strada_taglio'),CW=T1[0],NE=T1[T1.length-1];
   split(...CW);
-  road('residential',[CW,[30165,25266.5],[30195,25264.5],NE],1);                        // taglia il parco
-  road('residential',[[30208,25338.5],[30212.5,25318],[30219,25290],[30223.5,25270],NE],1);// lato est, coi parcheggi
-  road('residential',[[30240.5,25286.5],[30233,25267],NE],1);                           // raccordo con la via a est
-  road('steps',[NE,[30227,25236],[30229,25205]],0);                                      // gradinata
+  road('residential',T1,1);                                                             // taglia il parco
+  road('residential',P('cantaro.strada_est'),1);// lato est, coi parcheggi
+  road('residential',P('cantaro.raccordo'),1);// raccordo con la via a est
+  road('steps',P('cantaro.gradinata'),0);// gradinata
   // i due viali del parco, di traverso (li disegna cantaro.js; qui solo per far passeggiare la gente)
-  for(const v of [[[30116,25336],[30208,25275]],[[30160,25276],[30197,25326]]])D.E.push([node(...v[0]),node(...v[1]),cls('footway'),0,0,1,...enc(v)]);
+  for(const v of P('cantaro.viali'))D.E.push([node(...v[0]),node(...v[1]),cls('footway'),0,0,1,...enc(v)]);
 }

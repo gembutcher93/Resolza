@@ -10,7 +10,7 @@ Object.assign(SPEAKERS,{luciennn:{n:'Luciennn',c:'#ff5fd2'}});
 // ricci scuri, occhiali scuri sottili, giacca racing rossa e nera (solo righe e numero inventati), canottiera nera, jeans scuri, borsello
 const LUC_LOOK={sex:'m',skin:1,hairHex:'#120c08',hs:'ricci',glasses:1,top:'giubbotto',shirtHex:'#c4161c',jersey:'07',trim:'#121212',pantsHex:'#1f2738',bag:'#2a221c',width:1};
 const LUC={x:150,y:10,tx:150,ty:52};// in consolle, dentro l'Hangar (tx,ty: dove ti metti per parlargli, davanti alla consolle)
-const LUC_VAN_M=[30790,25140];// il furgone in panne: dall'altra parte del paese, su una strada (nessuna attività vicino)
+const LUC_VAN_M=P('mis.consolle_furgone');// il furgone in panne: dall'altra parte del paese, su una strada (nessuna attività vicino)
 const lucDone=()=>!!sqFatte.consolle,hangVip=()=>!!lsGet(LS_HVIP,0)||lucDone();
 const lucLines=k=>BL[k].map(l=>[l[0],fill(l[1])]);
 const lucRadio=k=>{for(const l of BL[k])radio('Luciennn',l[1].replace(/^\[radio\]\s*/,''));};

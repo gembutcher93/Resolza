@@ -24,15 +24,16 @@ const FOOTBLK=[];
 {const fc=freeCircle;freeCircle=function(x,y,r){if(!fc(x,y,r))return false;return !(!INT&&curO&&curO===player&&blkHit(FOOTBLK,x,y,r));};}
 
 /* ---------- il muraglione (tra la salitina e la strada interna) ---------- */
-const MUR_PTS=[[30386,25716.6],[30395,25715.6],[30410,25717.6],[30425,25722.3],[30440,25729.2],[30455,25734.1],[30467,25737.1],[30473.2,25738.4]];
+const MUR_PTS=P('osp.muraglione');
 const MUR=wallLine(MUR_PTS,8);
 // sbarra di Rai: braccio dal perno verso sud, poi un pezzo di muro fino al palazzo. Il passaggio pedonale sta tra la fine del muraglione
 // e il gabbiotto (bollardi: le auto non passano); tra gabbiotto e perno è chiuso per le auto
 const SB_TIP={x:SB.x,y:SB.y+SB.len};
-wallLine([[30481,(SB_TIP.y+8)/PXM],[30481,25757]],8);
-carBlk([30474,25738.5],[30476.4,25739.3],8);carBlk([30479.2,25741.4],[30481,25743.2],8);
+const SB_MURO=P('osp.muro_sbarra_fine'),SB_BOLL=P('osp.bollardi_pedonale');
+wallLine([[SB_MURO[0],(SB_TIP.y+8)/PXM],SB_MURO],8);
+for(const [a,b] of SB_BOLL)carBlk(a,b,8);
 const sbClosed=()=>SB.open<.7;
-carBlk([30481,25743.2],[30481,SB_TIP.y/PXM],12,sbClosed);FOOTBLK.push(CARBLK[CARBLK.length-1]);
+const SB_BLK=P('osp.sbarra_inizio_blocco');carBlk(SB_BLK,[SB_BLK[0],SB_TIP.y/PXM],12,sbClosed);FOOTBLK.push(CARBLK[CARBLK.length-1]);
 // la sbarra si alza per le auto del traffico che arrivano; per la tua solo se ti fermi un attimo davanti (Rai deve vederti)
 SB.wait=0;
 function sbTick(dt){let up=false;for(const k of cars){if(k===player.inCar||!k.ai)continue;if(Math.abs(k.x-SB.x)<200&&Math.abs(k.y-SB.y)<200&&Math.hypot(k.x-SB.x,k.y-SB.y)<170){up=true;break;}}
@@ -41,20 +42,20 @@ function sbTick(dt){let up=false;for(const k of cars){if(k===player.inCar||!k.ai
   SB.open+=((up?1:0)-SB.open)*Math.min(1,dt*(up?3:1.2));}
 
 /* ---------- dopo la sbarra: 10 posti auto lungo il muraglione ---------- */
-const SLOTS=[];{const a0=Math.atan2(25745-25741,30469-30453);for(let i=0;i<10;i++){const x=30447.5+i*2.6,yw=25731.4+(x-30447)*.27;// dal muro verso la strada
-  SLOTS.push({x:x*PXM,y:(yw+2.6)*PXM,a:a0+Math.PI/2});}
+const SLOTS=[];{// dal muro verso la strada
+  for(const [x,y,a] of P('osp.posti_auto'))SLOTS.push({x:x*PXM,y:y*PXM,a});
   [1,2,4,5,7,9].forEach((i,k)=>{const s=SLOTS[i],c=makeCar(s.x,s.y,s.a+(k%2?Math.PI:0),null,pick(CARCOLS));c.model=pick(['panda','berlina','berlina','pickup']);c.keep=1;cars.push(c);});}
 
 /* ---------- piazzetta di Santi Cosma e Damiano e secondo ingresso dell'ospedale ---------- */
-const OSP_DOOR2=wallDoor(30390,25743,0,1);
+const OSP_DOOR2=wallDoor(...P('osp.porta_piazzetta'),0,1);
 const pOsp2={i:9003+POIS.length,c:4,n:'Ospedale · ingresso della piazzetta',t:'hospital',custom:'ospedale2',x:OSP_DOOR2.x,y:OSP_DOOR2.y-30,door:OSP_DOOR2,int:H0};POIS.push(pOsp2);
-const PIAZZETTA=[[30371,25739],[30378,25735.5],[30386,25737],[30397,25743],[30398,25748],[30372,25748.5]].map(p=>M(...p));
+const PIAZZETTA=P('osp.piazzetta').map(p=>M(...p));
 
 /* ---------- parcheggio grande: sbarra automatica a pagamento all'ingresso (punto b), recinto per le auto ---------- */
-const PB={x:30508*PXM,y:25790*PXM,a:Math.PI/2,len:62,open:0,wait:0,paid:0};
-wallLine([[30508,25789],[30508,25786]],8);
-carBlk([30508,25790],[30508,25796.2],12,()=>PB.open<.7);
-carBlk([30507,25797],[30507,25845],10);carBlk([30507,25845.5],[30576,25845.5],10);carBlk([30576.5,25845],[30576.5,25771],10);carBlk([30576,25770.5],[30514,25770.5],10);
+const PB_M=P('osp.sbarra_parcheggio'),PB={x:PB_M[0]*PXM,y:PB_M[1]*PXM,a:Math.PI/2,len:62,open:0,wait:0,paid:0};
+wallLine([[PB_M[0],PB_M[1]-1],[PB_M[0],PB_M[1]-4]],8);
+carBlk(PB_M,[PB_M[0],PB_M[1]+6.2],12,()=>PB.open<.7);
+for(const [a,b] of P('osp.recinto_parcheggio'))carBlk(a,b,10);
 function pbTick(dt){const c=player.inCar&&!player.inCar.heli?player.inCar:null;let up=false;
   for(const k of cars){if(k===player.inCar||!k.ai)continue;if(Math.abs(k.x-PB.x)<160&&Math.abs(k.y-PB.y)<160){up=true;break;}}
   if(c&&Math.hypot(c.x-PB.x,c.y-(PB.y+30))<120){const inside=c.x>PB.x+8;
@@ -80,12 +81,12 @@ function murTick(dt){const c=player.inCar;if(!c||c.heli){return;}const s=Math.hy
 {const t0=ospTick;ospTick=function(dt){t0(dt);if(!INT){sbTick(dt);pbTick(dt);murTick(dt);}};}
 
 /* ---------- disegno: dislivelli leggibili dall'alto ---------- */
-const SALITA=[[30444,25719],[30458,25732],[30467,25734],[30498,25736]].map(p=>M(...p));
+const SALITA=P('osp.salita').map(p=>M(...p));
 function drawBarArm(s){const ang=s.a-s.open*1.35;ctx.save();ctx.translate(s.x,s.y);
   ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(-2,1,7,7);ctx.fillStyle='#d9d6cf';ctx.fillRect(-3.5,-3.5,7,7);ctx.strokeStyle='#555';ctx.lineWidth=.8;ctx.strokeRect(-3.5,-3.5,7,7);
   ctx.rotate(ang);const L=s.len*(1-.45*s.open);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(4,3,L,3);
   for(let u=0;u<L;u+=6){ctx.fillStyle=((u/6)|0)%2?'#d23c2c':'#f6f4ee';ctx.fillRect(u+2,-1.4,Math.min(6,L-u),2.8);}ctx.restore();}
-DECOR.push({x:M(30430,25726).x,y:M(30430,25726).y,r:700,lo(){
+DECOR.push({x:M(...MUR_PTS[4]).x,y:M(...MUR_PTS[4]).y,r:700,lo(){
   // salitina: asfalto più chiaro e righe del pendio
   ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='rgba(255,255,255,.06)';ctx.lineWidth=46;ctx.beginPath();for(const p of SALITA)ctx.lineTo(p.x,p.y);ctx.stroke();
   ctx.strokeStyle='rgba(0,0,0,.10)';ctx.lineWidth=1.2;for(let i=1;i<SALITA.length;i++){const a=SALITA[i-1],b=SALITA[i],L=Math.hypot(b.x-a.x,b.y-a.y),ux=(b.x-a.x)/L,uy=(b.y-a.y)/L;
@@ -101,17 +102,17 @@ DECOR.push({x:M(30430,25726).x,y:M(30430,25726).y,r:700,lo(){
   ctx.fillStyle='#b9ad98';ctx.beginPath();for(const p of PIAZZETTA)ctx.lineTo(p.x,p.y);ctx.closePath();ctx.fill();ctx.save();ctx.clip();ctx.strokeStyle='rgba(90,75,60,.25)';ctx.lineWidth=.8;
   const b0=PIAZZETTA[0];for(let i=-260;i<300;i+=9){ctx.beginPath();ctx.moveTo(b0.x+i,b0.y-60);ctx.lineTo(b0.x+i+60,b0.y+160);ctx.stroke();}ctx.restore();
   ctx.restore();}});
-DECOR.push({x:M(30430,25726).x,y:M(30430,25726).y,r:700,hi(){
+DECOR.push({x:M(...MUR_PTS[4]).x,y:M(...MUR_PTS[4]).y,r:700,hi(){
   // cima del muraglione e ringhiera arrugginita sul bordo del piano dell'ospedale
   ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#c9c2b2';ctx.lineWidth=6;ctx.beginPath();for(const p of MUR)ctx.lineTo(p.x,p.y);ctx.stroke();
   ctx.strokeStyle='#7a4a2c';ctx.lineWidth=1.3;ctx.beginPath();for(const p of MUR)ctx.lineTo(p.x,p.y-1.5);ctx.stroke();
   ctx.fillStyle='#5b3622';for(let i=1;i<MUR.length;i++){const a=MUR[i-1],b=MUR[i],L=Math.hypot(b.x-a.x,b.y-a.y);for(let u=0;u<L;u+=12)ctx.fillRect(a.x+(b.x-a.x)*u/L-1,a.y+(b.y-a.y)*u/L-2.5,2,2);}
   // bollardi del passaggio pedonale e muretto dopo la sbarra
-  ctx.fillStyle='#e8e4da';for(const [x,y] of [[30474.8,25738.8],[30475.6,25739.05],[30479.4,25741.6],[30480.4,25742.6]]){const p=M(x,y);ctx.beginPath();ctx.arc(p.x,p.y,1.6,0,6.283);ctx.fill();}
-  const t=M(30481,25748.4),u=M(30481,25755.5);ctx.strokeStyle='#bdb5a4';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(t.x,t.y);ctx.lineTo(u.x,u.y);ctx.stroke();ctx.restore();}});
+  ctx.fillStyle='#e8e4da';for(const [x,y] of SB_BOLL.flatMap(([a,b])=>[[a[0]+(b[0]-a[0])*.33,a[1]+(b[1]-a[1])*.33],[a[0]+(b[0]-a[0])*.67,a[1]+(b[1]-a[1])*.67]])){const p=M(x,y);ctx.beginPath();ctx.arc(p.x,p.y,1.6,0,6.283);ctx.fill();}
+  const t=M(SB_MURO[0],SB_MURO[1]-8.6),u=M(SB_MURO[0],SB_MURO[1]-1.5);ctx.strokeStyle='#bdb5a4';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(t.x,t.y);ctx.lineTo(u.x,u.y);ctx.stroke();ctx.restore();}});
 DECOR.push({x:PB.x,y:PB.y+300,r:520,lo(){ctx.save();ctx.strokeStyle='rgba(60,60,60,.85)';ctx.lineWidth=2;ctx.setLineDash([3,3]);
   for(const s of CARBLK.slice(-4)){ctx.beginPath();ctx.moveTo(s.x1,s.y1);ctx.lineTo(s.x2,s.y2);ctx.stroke();}ctx.setLineDash([]);ctx.restore();},
-  hi(){drawBarArm(PB);const m=M(30506.5,25788.2);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(m.x-3,m.y-2,8,8);ctx.fillStyle='#2c5aa0';ctx.fillRect(m.x-4,m.y-4,8,8);
+  hi(){drawBarArm(PB);const m=M(PB_M[0]-1.5,PB_M[1]-1.8);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(m.x-3,m.y-2,8,8);ctx.fillStyle='#2c5aa0';ctx.fillRect(m.x-4,m.y-4,8,8);
     ctx.fillStyle='#fff';ctx.font='800 5px Rubik, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('P',m.x,m.y);ctx.fillStyle='#f2b632';ctx.font='700 3px Rubik, sans-serif';ctx.fillText(P_PARK+' €',m.x,m.y+5.5);}});
 
 /* ---------- 0.26: lato ovest a senso unico, solo in uscita ----------
@@ -120,17 +121,17 @@ DECOR.push({x:PB.x,y:PB.y+300,r:520,lo(){ctx.save();ctx.strokeStyle='rgba(60,60,
    con il cartello del senso vietato verso fuori. A piedi si passa nei due sensi. Il traffico non entra (il raccordo è a senso unico
    anche in OSM, le stradine di servizio non le usa). Porte: [centro in metri, direzione verso dentro, mezza larghezza in metri] */
 // la discesa a sud della piazzetta (stradina di servizio verso via Cappuccini): in OSM passa dentro un edificio per 16 m, qui si apre un corridoio
-const DISCESA=[[30374,25737],[30370,25742],[30370,25746],[30368,25767],[30366,25772],[30363,25776],[30369,25793]].map(p=>M(...p));
+const DISCESA=P('osp.discesa').map(p=>M(...p));
 const nearDiscesa=(x,y)=>{if(Math.abs(x-DISCESA[3].x)>400||Math.abs(y-DISCESA[3].y)>400)return false;for(let i=1;i<DISCESA.length;i++)if(segD2(x,y,DISCESA[i-1].x,DISCESA[i-1].y,DISCESA[i].x,DISCESA[i].y)<289)return true;return false;};
 {const s0=solidAt;solidAt=function(x,y,car){const r=s0(x,y,car);return r&&!SOLID_HARD&&nearDiscesa(x,y)?false:r;};}
-const OW_GATES=[[[30366.5,25733],[.63,.77],2.8],[[30370,25744.5],[0,-1],2.8]].map(([c,d,hw])=>{const m=M(...c),ux=d[0],uy=d[1],px=-uy,py=ux;
+const OW_GATES=P('osp.paletti_uscita').map(([c,d,hw])=>{const m=M(...c),ux=d[0],uy=d[1],px=-uy,py=ux;
   const g={x:m.x,y:m.y,ux,uy,px,py,hw:hw*PXM,open:0};
   // aperta solo se la macchina del giocatore sta uscendo (si muove verso fuori)
   g.out=()=>{const c=player.inCar;if(!c||c.heli||c.plane)return false;const v=c.vx*ux+c.vy*uy;return v<-15&&Math.hypot(c.x-g.x,c.y-g.y)<160;};
   carBlk([(g.x-px*g.hw)/PXM,(g.y-py*g.hw)/PXM],[(g.x+px*g.hw)/PXM,(g.y+py*g.hw)/PXM],10,()=>!g.out()&&!(g.open>.6&&player.inCar&&player.inCar.vx*ux+player.inCar.vy*uy<0));return g;});
 {const t0=ospTick;ospTick=function(dt){t0(dt);for(const g of OW_GATES){const want=g.out()?1:0;g.open+=(want-g.open)*Math.min(1,dt*(want?6:2));
   const c=player.inCar;if(!want&&c&&!c.heli&&!c.plane&&Math.hypot(c.x-g.x,c.y-g.y)<70&&c.vx*g.ux+c.vy*g.uy>20&&time-(g.warn||0)>3){g.warn=time;banner('Senso vietato','Qui si esce soltanto: si entra dalla sbarra di Rai',2000);}}};}
-DECOR.push({x:30385*PXM,y:25755*PXM,r:520,hi(){for(const g of OW_GATES){
+DECOR.push({x:DISCESA[1].x+150,y:DISCESA[1].y+130,r:520,hi(){for(const g of OW_GATES){
   // paletti a scomparsa
   for(let k=-1;k<=1;k++){const x=g.x+g.px*k*g.hw*.8,y=g.y+g.py*k*g.hw*.8,h=1-g.open;ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.arc(x+1.5,y+2,3,0,6.283);ctx.fill();
     ctx.fillStyle=h>.3?'#e9e6df':'#7d7a72';ctx.beginPath();ctx.arc(x,y,2.6,0,6.283);ctx.fill();if(h>.3){ctx.fillStyle='#c0392b';ctx.beginPath();ctx.arc(x,y,1.3,0,6.283);ctx.fill();}}

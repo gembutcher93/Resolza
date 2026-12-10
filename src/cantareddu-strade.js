@@ -4,7 +4,8 @@
    - Via Eritrea finisce contro il palazzo di Canalis Sport (che OSM non ha: si aggiunge qui); dopo si va solo a piedi.
    - La strada della BNL finisce un po' prima di oggi: lì comincia la rampa che scende al parcheggio sotto la piazza.
    ===================================================================== */
-const CANALIS_M=[[30378.5,25345],[30385.3,25342.8],[30387.6,25351],[30381,25354]],ERITREA_END=[30375.9,25344.5],BNL_END=[30388.5,25339];
+const CANALIS_M=P('cantareddu.palazzo_canalis'),ERITREA_END=P('cantareddu.fine_via_eritrea'),BNL_END=P('cantareddu.fine_strada_bnl');
+const PASS=P('cantareddu.passaggio_canalis');
 {const Q=m=>Math.round(m*2),cls=n=>D.cls.indexOf(n);
   const enc=pts=>{const o=[];let px=0,py=0;for(const [x,y] of pts){o.push(Q(x)-px,Q(y)-py);px=Q(x);py=Q(y);}return o;};
   const dec=(a,s)=>{const o=[];let x=0,y=0;for(let i=s;i+1<a.length;i+=2){x+=a[i];y+=a[i+1];o.push([x/2,y/2]);}return o;};
@@ -15,7 +16,7 @@ const CANALIS_M=[[30378.5,25345],[30385.3,25342.8],[30387.6,25351],[30381,25354]
     D.R[i]=[...r.slice(0,4),...enc([...P.slice(0,k+1),ERITREA_END])];}
   for(let i=0;i<D.E.length;i++){const e=D.E[i],P=dec(e,6);if(near(P,30365,25334)<0||near(P,30387,25363)<0)continue;const k=near(P,30365,25334),n=node(...ERITREA_END);
     D.E[i]=[e[0],n,...e.slice(2,6),...enc([...P.slice(0,k+1),ERITREA_END])];
-    D.E.push([n,e[1],cls('footway'),0,0,1,...enc([ERITREA_END,[30377,25350],[30382,25356.5],P[P.length-1]])]);}
+    D.E.push([n,e[1],cls('footway'),0,0,1,...enc([ERITREA_END,...PASS,P[P.length-1]])]);}
   for(const e of D.E){const P=dec(e,6);if(near(P,30387,25363)===0&&near(P,30392.5,25376.5)>0){e[2]=cls('footway');e[4]=0;}}
   // la strada della BNL (Via Cirenaica, di servizio) finisce dove comincia la rampa
   for(let i=0;i<D.R.length;i++){const r=D.R[i];if(D.cls[r[0]]!=='service')continue;const P=dec(r,4);if(near(P,30393.5,25347.5)<0||near(P,30379.5,25323.5)<0)continue;

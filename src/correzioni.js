@@ -7,12 +7,7 @@
    Muri, livelli, porte, attività, oggetti si applicano dopo, in correzioni-dopo.js. Formato: docs/correzioni.md.
    Coordinate in metri, stessa proiezione dei dati (px = metri × 10). Nei dati D l'unità è 0,5 m.
    ===================================================================== */
-const URLQ=new URLSearchParams(location.search),PROVA=URLQ.get('prova')==='1',IS_ED=typeof EDITOR!=='undefined';
-const CORR_KEY='furo_editor_corr';
-// l'elenco in uso: quelle approvate, più (nell'editor e in prova) le bozze del telefono, che vincono per id; ?base=1 = senza bozze
-const CORR=(()=>{let L=((typeof CORREZIONI!=='undefined'&&CORREZIONI.correzioni)||[]).map(c=>Object.assign({},c));
-  if((PROVA||IS_ED)&&URLQ.get('base')!=='1'){try{const d=JSON.parse(localStorage.getItem(CORR_KEY)||'null');if(d&&d.correzioni){const ids=new Set(d.correzioni.map(c=>c.id));L=[...L.filter(c=>!ids.has(c.id)),...d.correzioni];}}catch(e){}}
-  return L.filter(c=>c&&!c.annullata);})();
+// URLQ, PROVA, CORR_KEY e CORR (l'elenco delle correzioni in uso) stanno in oggetti.js, che gira per primo.
 // per l'editor: quale correzione ha toccato quale elemento dei dati, e quelle che non hanno trovato il loro elemento
 const CORR_IDX={R:{},B:{},SQ:{}},CORR_ERR=[];
 {const Q=m=>Math.round(m*2),cls=n=>D.cls.indexOf(n);
