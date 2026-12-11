@@ -407,7 +407,8 @@ async function prova026() {
     out.push(cam.z < baseZ * userZoom * .8 ? 'ok camera più alta' : 'FAIL camera ' + cam.z.toFixed(2));
     const p = makePed(P.x + Math.cos(P.a) * 150, P.y + Math.sin(P.a) * 150); peds.push(p); await sl(800); out.push(p.state !== 'dead' && p.state !== 'ko' ? 'ok passa sopra un pedone senza toccarlo' : 'FAIL pedone ' + p.state);
     // fuori pista non atterra
-    P.x = AVIO.cx + AVIO.nx * 3000; P.y = AVIO.cy + AVIO.ny * 3000; demoTick(0.016); planeLand(); out.push(!P.land ? 'ok rifiuta di atterrare nei campi' : 'FAIL atterra ovunque');
+    P.x = 30300 * PXM; P.y = 25300 * PXM; demoTick(0.016); planeLand(); out.push(!P.land ? 'ok rifiuta di atterrare in paese' : 'FAIL atterra in paese'); P.land = 0;
+    { let F = null; for (let i = 0; i < 3000 && !F; i++) { const x = (20000 + Math.random() * 3000) * PXM, y = (21000 + Math.random() * 3000) * PXM, a = Math.random() * 6.28; if (landOk({ x, y, a }) === 'campo') F = { x, y, a }; } out.push(F ? 'ok si atterra nei campi liberi' : 'FAIL nessun campo buono'); }
     // torna in finale sulla pista e atterra
     P.x = AVIO.cx - AVIO.ux * (AVIO.L / 2 + 400); P.y = AVIO.cy - AVIO.uy * (AVIO.L / 2 + 400); P.a = AVIO.a; P.alt = .2; const iv = setInterval(() => { if (P.fly && !P.land && onRunway(P.x, P.y, 40)) planeLand(); }, 50);
     for (let i = 0; i < 120 && P.fly; i++) await sl(100); clearInterval(iv); for (let i = 0; i < 60 && P.sp > 5; i++) { keys.add('Space'); await sl(100); } keys.delete('Space');

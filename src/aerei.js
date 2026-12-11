@@ -34,14 +34,21 @@ Object.assign(ITEMS,{chiavi_avio:{n:"Chiavi dell'elicottero di Chilivani",ic:'�
 let PLA=null;// l'aereo in uso
 function planeBoard(P){PLA=P;player.inCar=P;P.fly=0;P.land=0;P.thr=0;player.x=P.x;player.y=P.y;document.body.classList.add('incar');sfx('door');
   banner(P.i?'Aereo giallo':'Aereo bianco','DECOLLA per prendere velocità sulla pista',2400);}
-function planeTakeoff(){const P=PLA;if(!P||P.fly)return;P.thr=1;P.run=1;sfx('drum');banner('Motore al massimo','Tieni dritto sulla pista',1600);}
-// atterra solo su pista o su strada dritta e lunga (almeno 250 m davanti, allineata con il muso)
-function landOk(P){const ca=Math.cos(P.a),sa=Math.sin(P.a);
-  const da=Math.abs(angDiff(P.a,AVIO.a));if(onRunway(P.x,P.y,60)&&(da<.35||da>Math.PI-.35))return'pista';
-  for(let d=0;d<=2500;d+=125){const x=P.x+ca*d,y=P.y+sa*d;if(!onDriveRoadAt(x,y))return null;}// strada sotto il muso, dritta per 250 m
-  return'strada';}
-function planeLand(){const P=PLA;if(!P||!P.fly)return;const k=landOk(P);if(!k){banner('Qui non puoi atterrare','Serve una pista o una strada dritta e lunga, allineata col muso',2200);sfx('hurt');return;}
-  P.land=1;banner(k==='pista'?'Atterraggio':'Atterraggio su strada','Scendi piano, motore al minimo',1600);}
+function planeTakeoff(){const P=PLA;if(!P||P.fly)return;
+  // fuori dalla pista e dalle strade: decolla se davanti al muso c'è un campo libero per la corsa
+  P.runOk=onRunway(P.x,P.y,LAND.pista)||onDriveRoadAt(P.x,P.y)||fieldOk(P.x,P.y,P.a,500);if(!P.runOk){sfx('hurt');banner("Davanti non c'è spazio","Gira l'aereo verso un tratto libero (niente case, alberi o acqua)",2200);return;}
+  P.thr=1;P.run=1;sfx('drum');banner('Motore al massimo','Tieni dritto sulla pista',1600);}
+// 0.31.1: atterra su pista (larga), su strada abbastanza dritta (150 m, si perdona qualche metro di lato) o su un campo libero:
+// niente case, acqua o bosco per 180 m davanti e 12 m per lato, pendenza sotto il 22% (le colline dolci vanno bene, in paese no)
+const LAND={pista:250,angolo:.6,strada:1500,campo:1800,lato:120,pend:.22};
+function fieldOk(x,y,a,L){const ca=Math.cos(a),sa=Math.sin(a);for(let d=0;d<=L;d+=100)for(const v of[-LAND.lato,0,LAND.lato]){const px=x+ca*d-sa*v,py=y+sa*d+ca*v;
+    if(px<200||py<200||px>WX-200||py>WY-200||solidAt(px,py,1)||waterAt(px,py)||forestAt(px,py)||trunkHit(px,py,45))return false;}
+  return Math.abs(hAt(x+ca*L,y+sa*L)-hAt(x,y))/(L/PXM)<LAND.pend;}
+function roadOk(x,y,a,L){const ca=Math.cos(a),sa=Math.sin(a);for(let d=0;d<=L;d+=125){const px=x+ca*d,py=y+sa*d;if(!onDriveRoadAt(px,py)&&!onDriveRoadAt(px-sa*60,py+ca*60)&&!onDriveRoadAt(px+sa*60,py-ca*60))return false;}return true;}
+function landOk(P){const da=Math.abs(angDiff(P.a,AVIO.a));if(onRunway(P.x,P.y,LAND.pista)&&(da<LAND.angolo||da>Math.PI-LAND.angolo))return'pista';
+  if(roadOk(P.x,P.y,P.a,LAND.strada))return'strada';if(fieldOk(P.x,P.y,P.a,LAND.campo))return'campo';return null;}
+function planeLand(){const P=PLA;if(!P||!P.fly)return;const k=landOk(P);if(!k){banner('Qui non puoi atterrare','Serve la pista, una strada dritta o un campo libero davanti al muso (niente case, alberi o acqua)',2400);sfx('hurt');return;}
+  P.land=1;banner(k==='pista'?'Atterraggio':k==='campo'?'Atterraggio nel campo':'Atterraggio su strada','Scendi piano, motore al minimo',1600);}
 function planeExit(){const P=PLA;if(!P)return;if(P.fly||P.sp>40){banner('Prima fermati','Atterra e frena',1400);return;}
   player.inCar=null;PLA=null;document.body.classList.remove('incar');const s=freeSpotNear(P.x+Math.cos(P.a+1.57)*60,P.y+Math.sin(P.a+1.57)*60);player.x=s.x;player.y=s.y;sfx('door');}
 function planeCrash(P){noise(1.2,.6,300);sfx('big');P.fly=0;P.land=0;P.alt=0;P.sp=0;P.vx=P.vy=0;P.thr=0;P.x=P.hx;P.y=P.hy;P.a=P.ha;player.inCar=null;PLA=null;document.body.classList.remove('incar');gameOver('FATTO FUORI');}
@@ -51,8 +58,8 @@ function planeStep(dt){const P=PLA;if(!P)return;
   const brake=kd('Space')||handBtn;P.rot+=dt*(8+P.sp*.12);
   if(!P.fly){// a terra: rullaggio come una macchina lenta, oppure la corsa di decollo
     if(P.run){P.sp=Math.min(PLV.max,P.sp+150*dt);if(m>0)P.a+=clamp(angDiff(Math.atan2(jy,jx),P.a),-1,1)*dt*.6;
-      if(P.sp>=PLV.rot){if(onRunway(P.x,P.y,40)||onDriveRoadAt(P.x,P.y)){P.fly=1;P.run=0;P.land=0;sfx('pick');banner('In volo!','Il joystick dà la direzione, più lo spingi più vai veloce',2200);}
-        else{P.run=0;P.thr=0;banner('Niente pista','Il decollo si fa sulla pista',1600);}}}
+      if(P.sp>=PLV.rot){if(P.runOk||onRunway(P.x,P.y,LAND.pista)||onDriveRoadAt(P.x,P.y)){P.fly=1;P.run=0;P.land=0;sfx('pick');banner('In volo!','Il joystick dà la direzione, più lo spingi più vai veloce',2200);}
+        else{P.run=0;P.thr=0;banner('Niente spazio','Per decollare serve la pista, una strada o un campo libero davanti',1800);}}}
     else{const tgt=m>0?PLV.taxi*m:0;P.sp+=((brake?0:tgt)-P.sp)*Math.min(1,dt*(brake?3:1.2));if(m>0&&P.sp>8)P.a+=clamp(angDiff(Math.atan2(jy,jx),P.a),-1,1)*dt*1.6;}
     const nx=P.x+Math.cos(P.a)*P.sp*dt,ny=P.y+Math.sin(P.a)*P.sp*dt;
     if(solidAt(nx+Math.cos(P.a)*30,ny+Math.sin(P.a)*30,1)||waterAt(nx,ny)){if(P.sp>150){P.sp=0;return planeCrash(P);}P.sp=0;P.run=0;}else{P.x=nx;P.y=ny;}
@@ -64,10 +71,10 @@ function planeStep(dt){const P=PLA;if(!P)return;
     const mg=1500;if(P.x<mg||P.y<mg||P.x>WX-mg||P.y>WY-mg){P.edgeT-=dt;if(P.edgeT<=0){P.edgeT=6;banner('FINE DELLA MAPPA','Il resto della Sardegna arriverà nei prossimi capitoli',3000);}
       P.a+=clamp(angDiff(Math.atan2(WY/2-P.y,WX/2-P.x),P.a),-1,1)*dt*1.6;}
     P.x=clamp(P.x+Math.cos(P.a)*P.sp*dt,200,WX-200);P.y=clamp(P.y+Math.sin(P.a)*P.sp*dt,200,WY-200);
-    if(P.land){P.alt-=dt*.16;if(P.alt<=0){P.alt=0;P.fly=0;P.land=0;P.thr=0;P.sp=Math.min(P.sp,PLV.rot);
-        if(!landOk(P)&&!onRunway(P.x,P.y,80)){return planeCrash(P);}sfx('door');banner('Atterrato','Frena e scendi',1600);}}
+    if(P.land){P.alt-=dt*.16;if(P.alt<=0){P.alt=0;P.fly=0;P.land=0;P.thr=0;P.sp=Math.min(P.sp,180);
+        if(solidAt(P.x,P.y,1)||waterAt(P.x,P.y)||forestAt(P.x,P.y)){return planeCrash(P);}sfx('door');banner('Atterrato','Frena e scendi',1600);}}
     else P.alt=Math.min(1,P.alt+dt*.3);}
-  if(!P.fly&&!P.run&&P.sp>0)P.sp=Math.max(0,P.sp-(brake?260:40)*dt);
+  if(!P.fly&&!P.run&&P.sp>0)P.sp=Math.max(0,P.sp-(brake?260:110)*dt);
   P.vx=Math.cos(P.a)*P.sp;P.vy=Math.sin(P.a)*P.sp;player.x=P.x;player.y=P.y;player.a=P.a;}
 {const tc=toggleCar;toggleCar=function(){if(paused||dlgOpen)return;if(player.inCar&&player.inCar.plane)return planeExit();return tc();};}
 {const a0=ospAct;ospAct=function(){if(player.inCar&&player.inCar.plane){const P=player.inCar;if(dlgOpen)return true;
@@ -108,9 +115,9 @@ function drawPlane(g,x,y,a,s,P,shadow){g.save();g.translate(x,y);g.rotate(a);g.s
   const hp=HELI2_P;ctx.fillStyle='#7b7d7a';ctx.beginPath();ctx.arc(hp.x,hp.y,70,0,6.283);ctx.fill();ctx.strokeStyle='#f2f2ee';ctx.lineWidth=4;ctx.beginPath();ctx.arc(hp.x,hp.y,62,0,6.283);ctx.stroke();
   // le chiavi appese al gancio, finché non le prendi
   {const k=AVIO_KEY;ctx.fillStyle='#8a8f96';ctx.fillRect(k.x-6,k.y-2,12,3);if(!hasItem('chiavi_avio')){ctx.fillStyle='#f2c230';ctx.beginPath();ctx.arc(k.x,k.y+5,3.2,0,6.283);ctx.fill();ctx.strokeStyle='rgba(242,194,48,'+(.4+.4*Math.sin(time*3))+')';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(k.x,k.y+5,9,0,6.283);ctx.stroke();}}
-  // aerei fermi a terra (quello in volo si disegna sopra a tutto)
-  for(const P of PLANES)if(!(P.alt>0)){drawPlane(ctx,P.x+4,P.y+6,P.a,1.55,P,1);drawPlane(ctx,P.x,P.y,P.a,1.55,P);}};}
-{const d0=ospDrawTop;ospDrawTop=function(){d0();if(INT)return;for(const P of PLANES)if(P.alt>0){const al=P.alt;drawPlane(ctx,P.x+al*160,P.y+al*220,P.a,1.55-al*.45,P,1);drawPlane(ctx,P.x,P.y,P.a,1.55+al*.7,P);}};}
+  };}
+// gli aerei si disegnano sopra a case e alberi, ovunque siano (0.31.1: prima quelli a terra si vedevano solo vicino alla pista e finivano sotto le chiome)
+{const d0=ospDrawTop;ospDrawTop=function(){d0();if(INT)return;for(const P of PLANES){if(Math.abs(P.x-cam.x)>3000||Math.abs(P.y-cam.y)>3000)continue;if(!(P.alt>0)){drawPlane(ctx,P.x+4,P.y+6,P.a,1.55,P,1);drawPlane(ctx,P.x,P.y,P.a,1.55,P);continue;}const al=P.alt;drawPlane(ctx,P.x+al*160,P.y+al*220,P.a,1.55-al*.45,P,1);drawPlane(ctx,P.x,P.y,P.a,1.55+al*.7,P);}};}
 
 // a piedi: PRENDI le chiavi al gancio dell'hangarino, PILOTA vicino all'elicottero
 {const a0=ospAct;ospAct=function(){if(a0())return true;if(INT||player.inCar||dlgOpen)return false;
