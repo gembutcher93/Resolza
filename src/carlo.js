@@ -44,3 +44,10 @@ function carloSleep(){CARLO.sleep=240;CARLO.bub=null;banner('Carlo è crollato',
   if(CARLO.bub&&CARLO.bubT>0){ctx.font='700 6px Rubik, sans-serif';const tw=ctx.measureText(CARLO.bub).width,bx=n.x-tw/2-4,by=n.y-40;ctx.fillStyle='rgba(255,255,255,.95)';
     ctx.beginPath();if(ctx.roundRect)ctx.roundRect(bx,by,tw+8,11,4);else ctx.rect(bx,by,tw+8,11);ctx.fill();ctx.beginPath();ctx.moveTo(n.x-2,by+11);ctx.lineTo(n.x+2,by+11);ctx.lineTo(n.x,by+14);ctx.fill();
     ctx.fillStyle='#1b1206';ctx.textAlign='center';ctx.fillText(CARLO.bub,n.x,by+7.8);}};}
+
+/* ---------- 0.32: altezze vere dei personaggi fissi (metri, in src/ritratti.json → "altezza"; Gem = 1,80) ----------
+   In 2D la misura dello sprite e dell'ombra è altezza / 1,72 (un pedone qualunque, h=1). Godot usa gli stessi metri per i modelli. */
+const ALT_BASE=1.72;
+{const L={gem:STAFF_LOOK.gem,luca:STAFF_LOOK.luca,vicky:STAFF_LOOK.vicky,aldo:STAFF_LOOK.aldo,rai:RAI_LOOK,manunta:MAN_LOOK,alessia:ALE_LOOK,
+  luciennn:LUC_LOOK,carlo:CARLO_LOOK,testarossa:TR_LOOK,bachisia:BACHISIA_LOOK,gavinu:GAVINU_LOOK};
+  for(const k in L){const a=(RITRATTI.personaggi[k]||{}).altezza;if(a&&L[k])L[k].h=Math.round(a/ALT_BASE*1000)/1000;}}

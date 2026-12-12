@@ -10,6 +10,14 @@ Per sostituirlo con un disegno fatto a mano basta mettere un PNG in `assets/ritr
 
 Nei dialoghi l'espressione si sceglie battuta per battuta: terzo elemento (`['rai','Testo','ride']`) oppure prefisso nel testo (`"[ride] Testo"`, vale anche in `src/battute.json`). Senza indicazione: `normale`.
 
+## Ritratti disegnati (0.32)
+
+Gem, Luca, Vicky, Rai, il dottor Manunta e Alessia hanno `<id>_normale.png`, ritagliato (testa e spalle) dalle tavole di Gem in `C:/Progetti/furo-godot/docs/riferimenti/personaggi/` (le tavole intere non vanno su git). Le altre espressioni usano lo stesso disegno. Godot li prende da `assets/ritratti/` di questo repo.
+
+## Altezze
+
+Ogni personaggio fisso ha `altezza` in metri in `src/ritratti.json` (Gem = 1,80). In 2D sprite e ombra sono scalati di `altezza / 1,72` (un pedone qualunque); Godot usa i metri per i modelli 3D.
+
 ## Nomi dei file
 
 | id | personaggio | file |
