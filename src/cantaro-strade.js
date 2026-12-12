@@ -22,6 +22,6 @@
   road('residential',P('cantaro.strada_est'),1);// lato est, coi parcheggi
   road('residential',P('cantaro.raccordo'),1);// raccordo con la via a est
   road('steps',P('cantaro.gradinata'),0);// gradinata
-  // i due viali del parco, di traverso (li disegna cantaro.js; qui solo per far passeggiare la gente)
-  for(const v of P('cantaro.viali'))D.E.push([node(...v[0]),node(...v[1]),cls('footway'),0,0,1,...enc(v)]);
+  // i vialetti del parco (0.32, li disegna cantaro.js; qui solo per far passeggiare la gente)
+  for(const [v] of P('cantaro.vialetti'))D.E.push([node(...v[0]),node(...v[v.length-1]),cls('footway'),0,0,1,...enc(v)]);
 }

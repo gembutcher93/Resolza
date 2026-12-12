@@ -1,7 +1,7 @@
 # Oggetti della mappa (`src/oggetti.json`)
 
 Prima erano scritti a mano nel codice; dalla 0.31 il gioco li legge da `src/oggetti.json` (`P('nome')` in `src/oggetti.js`) e l'editor li prende, sposta, cancella.
-Elenco generato da `src/oggetti.json` (128 oggetti).
+Elenco generato da `src/oggetti.json` (137 oggetti).
 
 ## Aviosuperficie
 
@@ -123,9 +123,16 @@ Elenco generato da `src/oggetti.json` (128 oggetti).
 - `cantaro.strada_est` — Cantaro: la strada lungo il lato est
 - `cantaro.strada_taglio` — Cantaro: la strada che taglia il parco
 - `cantaro.strisce_pedonali` — Cantaro: strisce pedonali [x, y, verso, lunghezza]
+- `cantaro.vialetti` — Cantaro: i vialetti pedonali [punti, larghezza in m]
+- `cantaro.aiuole` — Cantaro: aiuole con la siepe intorno, non ci si entra (le due grandi a nord, quella stretta, le fasce lungo i bordi est, sud e ovest)
+- `cantaro.prati` — Cantaro: prati con la siepe intorno e l'apertura [contorno, apertura: punto sul bordo]
+- `cantaro.anfiteatro` — Cantaro: anfiteatro [centro, verso in gradi (dove guarda), raggio dentro, raggio fuori, gradini, alzata di un gradino in m]
+- `cantaro.palco` — Cantaro: palco a D [centro del lato dritto, verso in gradi, mezza larghezza, profondità, quota in m]
+- `cantaro.giochi` — Cantaro: parco giochi [tipo, x, y, angolo in gradi]
+- `cantaro.alberi` — Cantaro: alberi (file tra i vialetti a sud, nelle aiuole, nei prati)
+- `cantaro.tavolini` — Cantaro: i tavolini d'estate sul vialetto a sud [estate: 1 accesi / 0 tolti, locali: nome, da, a, ombrelloni, tavoli]
 - `cantaro.valle` — Cantaro: la valle in discesa
 - `cantaro.varchi` — Cantaro: i varchi nei muretti
-- `cantaro.viali` — Cantaro: i due viali del parco
 
 ## Personaggi fissi
 
@@ -184,3 +191,8 @@ Elenco generato da `src/oggetti.json` (128 oggetti).
 ## Zone
 
 - `zona.il46` — Il 46: la strada della zona
+
+## Piazza San Sebastiano (0.32)
+
+- `sseb.pullman` — Piazza San Sebastiano: pullman fermi [x, y, angolo]
+- `sseb.pensilina` — Piazza San Sebastiano: pensilina della fermata [x, y, angolo, lunghezza]

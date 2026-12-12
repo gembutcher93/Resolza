@@ -43,6 +43,7 @@ const wait = ms => pg.waitForTimeout(ms);
 const flush = () => pg.evaluate(() => { let n = 0; while (dlgOpen && n++ < 50) nextLine(); });
 const tp = (x, y) => pg.evaluate(([x, y]) => { const v = player.inCar; if (v) { v.x = x; v.y = y; v.vx = v.vy = 0; } player.x = x; player.y = y; cam.x = x; cam.y = y; }, [x, y]);
 const act = () => pg.evaluate(() => { const l = ACT && ACT.label; if (ACT) ACT.fn(); return l || 'nessuno'; });
+if (process.argv[2] === '032') { await prova032(); console.log(errs.length ? 'ERRORI:'+String.fromCharCode(10) + errs.join(String.fromCharCode(10)) : 'Nessun errore JS'); await b.close(); srv.close(); process.exit(0); }
 if (process.argv[2] === '031') { await prova031(); console.log(errs.length ? 'ERRORI:'+String.fromCharCode(10) + errs.join(String.fromCharCode(10)) : 'Nessun errore JS'); await b.close(); srv.close(); process.exit(0); }
 if (process.argv[2] === '030') { await prova030(); console.log(errs.length ? 'ERRORI:'+String.fromCharCode(10) + errs.join(String.fromCharCode(10)) : 'Nessun errore JS'); await b.close(); srv.close(); process.exit(0); }
 if (process.argv[2] === '029') { await prova029(); console.log(errs.length ? 'ERRORI:'+String.fromCharCode(10) + errs.join(String.fromCharCode(10)) : 'Nessun errore JS'); await b.close(); srv.close(); process.exit(0); }
@@ -346,6 +347,7 @@ await prova028();
 await prova029();
 await prova030();
 await prova031();
+await prova032();
 console.log(errs.length ? 'ERRORI:\n' + errs.join('\n') : 'Nessun errore JS');
 await b.close(); srv.close();
 
@@ -545,7 +547,7 @@ async function prova027cantaro() {
     // a piedi: il muretto ferma, il varco fa entrare, dalla scarpata si scivola giù
     const walk = (x, y, kx, n) => { player.x = x * PXM; player.y = y * PXM; for (let f = 0; f < n; f++) { keys.clear(); for (const k of kx) keys.add(k); update(1 / 30); } keys.clear(); };
     walk(30160, 25345, ['KeyW'], 60); const mur = !pip(PARKP, player.x, player.y); walk(30174.7, 25343, ['KeyW'], 60); const varco = pip(PARKP, player.x, player.y);
-    player.hp = 100; walk(30128, 25322, ['KeyA'], 90); const scivola = !pip(PARKP, player.x, player.y) && player.hp < 100;
+    player.hp = 100; { const v = P('cantaro.vialetti')[5][0], a0 = v[0], a1 = v[1], d = Math.hypot(a1[0] - a0[0], a1[1] - a0[1]); walk(a0[0] + (a1[0] - a0[0]) / d * 6, a0[1] + (a1[1] - a0[1]) / d * 6, ['KeyA'], 90); } /* 0.32: alla scarpata si arriva dove finiscono i vialetti (il resto del bordo ha la siepe) */ const scivola = !pip(PARKP, player.x, player.y) && player.hp < 100;
     out.push((mur ? 'ok' : 'FAIL') + ' il muretto ferma, ' + (varco ? 'ok' : 'FAIL') + ' dal varco si entra, ' + (scivola ? 'ok dalla scarpata scivoli giù (salute ' + Math.round(player.hp) + ')' : 'FAIL scarpata ' + Math.round(player.hp)));
     out.push(CNT.cars.length ? 'ok ' + CNT.cars.length + ' macchine parcheggiate a spina di pesce' : 'FAIL nessuna macchina parcheggiata');
     const st = EDGES.filter(E => E.cls === 'steps' && Math.hypot(E.p[0] - 30225 * PXM, E.p[1] - 25262 * PXM) < 30); out.push(st.length ? 'ok gradinata' : 'FAIL gradinata');
@@ -730,4 +732,34 @@ async function prova031() {
   console.log('editor v2:', await app().evaluate(() => { const B = BRIDGES.find(B => B.bri != null && Math.abs(B.cx / PXM - 30271.25) < 3); const r = (B && 2 * B.lh / PXM > 12 ? 'ok il ponte si allunga e la mappa si rifà da sola' : 'FAIL ponte') + ', ' + (ED.sel && ED.sel.c ? 'ok la selezione resta' : 'FAIL selezione');
     localStorage.removeItem(CORR_KEY); return r; }));
   await tel.close();
+}
+
+// 0.32: Cantaro nuovo, piazza San Sebastiano, ritratti nuovi, altezze
+async function prova032() {
+  console.log('Cantaro:', await pg.evaluate(() => { if (INT) exitInterior(); if (player.inCar) { player.inCar = null; document.body.classList.remove('incar'); }
+    const v = P('cantaro.vialetti'), a = P('cantaro.aiuole'), o = [];
+    const A = a[1], c = [A.reduce((s, q) => s + q[0], 0) / A.length, A.reduce((s, q) => s + q[1], 0) / A.length];
+    o.push(solidAt(c[0] * PXM, c[1] * PXM, 0) ? 'ok le aiuole fermano' : 'FAIL aiuola');
+    const S = v[1][0], m = [(S[0][0] + S[1][0]) / 2, (S[0][1] + S[1][1]) / 2];
+    o.push(!solidAt(m[0] * PXM, m[1] * PXM, 0) ? 'ok i vialetti no' : 'FAIL vialetto bloccato');
+    o.push(CNT_TAVOLI.length === 20 && CNT_OMBR.length === 6 ? 'ok 20 tavolini e 6 ombrelloni' : 'FAIL tavolini ' + CNT_TAVOLI.length + '/' + CNT_OMBR.length);
+    const an = P('cantaro.anfiteatro'); o.push(an[4] >= 3 && an[5] > 0 ? 'ok gradinate con ' + an[4] + ' gradini da ' + an[5] + ' m' : 'FAIL gradinate');
+    // niente risse vicino ai tavolini
+    const t = CNT_TAVOLI[0], p = peds[0]; if (p) { p.x = t.x + 30; p.y = t.y + 30; p.state = 'fight'; crowdTick(.016); o.push(p.state !== 'fight' ? 'ok niente risse ai tavolini' : 'FAIL rissa ai tavolini'); }
+    // a piedi lungo il vialetto dei tavolini, in mezzo alle due file
+    const L = CNT_TAV.locali[0]; player.x = L.da[0] * PXM; player.y = L.da[1] * PXM; const dx = L.a[0] - L.da[0], dy = L.a[1] - L.da[1], d = Math.hypot(dx, dy);
+    let ok = true; for (let s = 0; s < d; s += .5) if (solidAt((L.da[0] + dx / d * s) * PXM, (L.da[1] + dy / d * s) * PXM, 0)) ok = false; o.push(ok ? 'ok si passa tra le due file' : 'FAIL passaggio tra i tavolini chiuso');
+    return o.join(', '); }));
+  await pg.evaluate(() => { player.x = 30172 * PXM; player.y = 25305 * PXM; cam.x = player.x; cam.y = player.y; }); await pg.waitForTimeout(1200); await pg.screenshot({ path: join(OUT, '032-cantaro.png') });
+  console.log('San Sebastiano:', await pg.evaluate(() => { const o = [];
+    o.push(!BLDS.some(f => pip(f.p, 30404 * PXM, 25028 * PXM)) ? 'ok il palazzo finto non c’è più' : 'FAIL palazzo');
+    o.push(SSEB_BUS.length >= 2 && SSEB_BUS.every(b => solidAt(b.x, b.y, 1)) ? 'ok ' + SSEB_BUS.length + ' pullman fermi che fanno da ostacolo' : 'FAIL pullman');
+    o.push(!solidAt(SSEB_PENS.x, SSEB_PENS.y, 0) ? 'ok sotto la pensilina si passa' : 'FAIL pensilina');
+    const h1 = hAt(30372 * PXM, 25058 * PXM), h2 = hAt(30385 * PXM, 25085 * PXM); o.push(h2 > h1 ? 'ok la rotonda sale verso il paese (' + h1.toFixed(1) + ' → ' + h2.toFixed(1) + ' m)' : 'FAIL rotonda piatta');
+    return o.join(', '); }));
+  await pg.evaluate(() => { player.x = 30388 * PXM; player.y = 25058 * PXM; cam.x = player.x; cam.y = player.y; }); await pg.waitForTimeout(1200); await pg.screenshot({ path: join(OUT, '032-san-sebastiano.png') });
+  console.log('ritratti e altezze:', await pg.evaluate(async () => { const ids = ['gem', 'luca', 'vicky', 'rai', 'manunta', 'alessia'], ok = [];
+    for (const id of ids) { const r = await new Promise(res => { const im = new Image(); im.onload = () => res(im.width === 512 && im.height === 512); im.onerror = () => res(false); im.src = 'assets/ritratti/' + id + '_normale.png'; }); if (r) ok.push(id); }
+    const H = k => RITRATTI.personaggi[k].altezza, hh = [STAFF_LOOK.gem.h, STAFF_LOOK.luca.h, ALE_LOOK.h];
+    return (ok.length === 6 ? 'ok 6 ritratti nuovi 512×512' : 'FAIL ritratti: ' + ok.join(',')) + ', ' + (H('gem') === 1.8 && H('luca') < H('gem') && H('luca') > H('alessia') && hh[0] > hh[1] && hh[1] > hh[2] ? 'ok Gem > Luca > Alessia anche negli sprite' : 'FAIL altezze'); }));
 }

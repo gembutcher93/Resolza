@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#14181d">
-<title>Editor · FURO – Othieri · bozza 0.31.1</title>
+<title>Editor · FURO – Othieri · bozza 0.32</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
@@ -329,7 +329,7 @@ body.inside #btnPause{top:calc(env(safe-area-inset-top,0px) + 10px);}
 <canvas id="introcv"></canvas>
 <button id="skip">Salta ›</button>
 <div class="overlay" id="boot"><div><canvas id="bootlogo" width="512" height="512" aria-label="FURO"></canvas><div class="bootsub">Othieri</div><p>Tocca per iniziare</p><small>Meglio con l'audio acceso · telefono in verticale</small></div></div>
-<div id="menu"><div class="mdemo">DEMO · 0.31.1</div><canvas id="stemma" width="1200" height="896" aria-label="FURO – Frades Unidos pro sa Rinàschida de Othieri"></canvas><div class="mbtn"><button id="btnNew">Nuova partita</button><button id="btnContinue">Continua</button><button id="btnIntro">Rivedi l'intro</button><button id="btnHelp">Comandi</button><button id="btnSet">Impostazioni</button><button id="btnMute">Audio: sì</button></div><div class="mver">FURO · Othieri · versione 0.31.1</div></div>
+<div id="menu"><div class="mdemo">DEMO · 0.32</div><canvas id="stemma" width="1200" height="896" aria-label="FURO – Frades Unidos pro sa Rinàschida de Othieri"></canvas><div class="mbtn"><button id="btnNew">Nuova partita</button><button id="btnContinue">Continua</button><button id="btnIntro">Rivedi l'intro</button><button id="btnHelp">Comandi</button><button id="btnSet">Impostazioni</button><button id="btnMute">Audio: sì</button></div><div class="mver">FURO · Othieri · versione 0.32</div></div>
 <div class="overlay" id="help"><div class="card"><h3>Comandi</h3>
 <p><b>Telefono:</b> joystick con il pollice sinistro, a destra SALI/SCENDI, COLPISCI (a piedi) e FRENO (in auto). Tocca la minimappa per la mappa grande. Tocca il riquadro dei dialoghi per andare avanti.</p>
 <p><b>Tastiera:</b> WASD o frecce per muoverti, E per salire e scendere, F per colpire, Spazio per il freno a mano e i dialoghi, M per la mappa.</p>
@@ -361,7 +361,7 @@ body.inside #btnPause{top:calc(env(safe-area-inset-top,0px) + 10px);}
 <div id="banner"></div>
 <button id="btnPause" aria-label="Pausa">II</button>
 <div id="zoomctl"><button id="zin" aria-label="Avvicina">+</button><button id="zout" aria-label="Allontana">−</button></div>
-<div class="overlay" id="pause"><div class="card pz"><h3>Pausa</h3><p style="margin:-6px 0 8px;opacity:.6;font-size:12px">FURO · Othieri · 0.31.1</p>
+<div class="overlay" id="pause"><div class="card pz"><h3>Pausa</h3><p style="margin:-6px 0 8px;opacity:.6;font-size:12px">FURO · Othieri · 0.32</p>
 <button id="presume">Riprendi</button><button id="pcodes">Codici</button><button id="pdemo">La demo</button><button id="psave">Salva partita</button><button id="phelp">Comandi</button><button id="pset">Impostazioni</button><button id="paudio">Audio: sì</button><button id="pquit">Salva ed esci al menu</button>
 <p id="psaved"></p></div></div>
 <div class="overlay" id="demoend"><div class="de"><canvas id="dstemma" width="600" height="448" aria-label="FURO"></canvas><div id="detext"></div>
@@ -1333,35 +1333,35 @@ const BATTUTE={
 const RITRATTI={
  "_nota": "Ritratti dei dialoghi. Ogni personaggio è descritto a parole-chiave e il gioco lo disegna in vettoriale. Se esiste assets/ritratti/<id>_<espressione>.png (512x512, sfondo trasparente) si usa quello. Elenco dei file in docs/ritratti.md. 'base' = parte da un altro personaggio e cambia solo quello che scrivi.",
  "personaggi": {
-  "luciennn": {"nome": "Luciennn", "sfondo": ["#4a0f2e", "#12060d"], "sesso": "m", "viso": "ovale", "pelle": "#e3b48e", "capelli": {"stile": "ricci", "colore": "#120c08"}, "occhiali": {"tipo": "scuri", "colore": "#050505"}, "vestiti": {"tipo": "racing", "colore": "#c4161c", "accento": "#121212", "scritta": "07"}, "spalle": 1.0, "bocca": "sorriso"},
-  "carlo": {"nome": "Carlo", "soprannome": "il re del Taras", "sfondo": ["#7a1418", "#1a1030"], "sesso": "m", "viso": "lungo", "pelle": "#e3b08c", "capelli": {"stile": "corti", "colore": "#9a7550"}, "sopracciglia": {"colore": "#7a5a3a"}, "segni": ["rughe"], "vestiti": {"tipo": "racing", "colore": "#d42a2a", "accento": "#1f2a7a"}, "spalle": 1.0, "bocca": "sorriso"},
-  "testarossa": {"nome": "Testarossa", "soprannome": "quello delle rosse veloci", "sfondo": ["#5a1010", "#1a0606"], "sesso": "m", "viso": "lungo", "pelle": "#e8c1a0", "capelli": {"stile": "corti", "colore": "#d8d6d0"}, "sopracciglia": {"colore": "#bdb9b0"}, "segni": ["rughe"], "vestiti": {"tipo": "giubbotto", "colore": "#b3261e"}, "spalle": 0.92, "bocca": "sorriso"},
-  "gem": {"nome": "Gem", "soprannome": "GemButcher", "sfondo": ["#3a2f12", "#15110a"], "sesso": "m", "viso": "lungo", "pelle": "#ecc6a4",
+  "luciennn": {"altezza": 1.76, "nome": "Luciennn", "sfondo": ["#4a0f2e", "#12060d"], "sesso": "m", "viso": "ovale", "pelle": "#e3b48e", "capelli": {"stile": "ricci", "colore": "#120c08"}, "occhiali": {"tipo": "scuri", "colore": "#050505"}, "vestiti": {"tipo": "racing", "colore": "#c4161c", "accento": "#121212", "scritta": "07"}, "spalle": 1.0, "bocca": "sorriso"},
+  "carlo": {"altezza": 1.75, "nome": "Carlo", "soprannome": "il re del Taras", "sfondo": ["#7a1418", "#1a1030"], "sesso": "m", "viso": "lungo", "pelle": "#e3b08c", "capelli": {"stile": "corti", "colore": "#9a7550"}, "sopracciglia": {"colore": "#7a5a3a"}, "segni": ["rughe"], "vestiti": {"tipo": "racing", "colore": "#d42a2a", "accento": "#1f2a7a"}, "spalle": 1.0, "bocca": "sorriso"},
+  "testarossa": {"altezza": 1.72, "nome": "Testarossa", "soprannome": "quello delle rosse veloci", "sfondo": ["#5a1010", "#1a0606"], "sesso": "m", "viso": "lungo", "pelle": "#e8c1a0", "capelli": {"stile": "corti", "colore": "#d8d6d0"}, "sopracciglia": {"colore": "#bdb9b0"}, "segni": ["rughe"], "vestiti": {"tipo": "giubbotto", "colore": "#b3261e"}, "spalle": 0.92, "bocca": "sorriso"},
+  "gem": {"altezza": 1.8, "nome": "Gem", "soprannome": "GemButcher", "sfondo": ["#3a2f12", "#15110a"], "sesso": "m", "viso": "lungo", "pelle": "#ecc6a4",
    "capelli": {"stile": "tirati", "colore": "#0b0909"}, "barba": {"tipo": "corta", "colore": "#0b0909"}, "occhiali": {"tipo": "sottili", "colore": "#101010"},
    "segni": ["setto", "dilatatori", "collotattoo"], "vestiti": {"tipo": "jersey", "colore": "#f3f1ec", "accento": "#6d1a24", "scritta": "666"}, "spalle": 0.94},
-  "gem_maschera": {"base": "gem", "nome": "Gem", "soprannome": "in incognito", "maschera": 1},
-  "luca": {"nome": "Luca", "sfondo": ["#4a1a16", "#1d0b09"], "sesso": "m", "viso": "squadrato", "pelle": "#ecc6a4",
+  "gem_maschera": {"altezza": 1.8, "base": "gem", "nome": "Gem", "soprannome": "in incognito", "maschera": 1},
+  "luca": {"altezza": 1.74, "nome": "Luca", "sfondo": ["#4a1a16", "#1d0b09"], "sesso": "m", "viso": "squadrato", "pelle": "#ecc6a4",
    "capelli": {"stile": "sfumati", "colore": "#2a1d14"}, "barba": {"tipo": "curata", "colore": "#2a1d14"},
    "segni": ["collotattoo"], "vestiti": {"tipo": "maglietta", "colore": "#161616", "accento": "#c0392b"}, "spalle": 1.1, "bocca": "sorriso"},
-  "vicky": {"nome": "Vicky", "soprannome": "Vittoria", "sfondo": ["#3a2650", "#150d1d"], "sesso": "f", "viso": "magro", "pelle": "#f3d2b3",
+  "vicky": {"altezza": 1.66, "nome": "Vicky", "soprannome": "Vittoria", "sfondo": ["#3a2650", "#150d1d"], "sesso": "f", "viso": "magro", "pelle": "#f3d2b3",
    "capelli": {"stile": "lunghiLisci", "colore": "#0e0c0c"}, "segni": ["labbro", "naso", "fronteTattoo"], "vestiti": {"tipo": "maglietta", "colore": "#121212"}, "spalle": 0.86, "bocca": "seria"},
-  "aldo": {"nome": "Aldo", "sfondo": ["#1d3d46", "#0b1a1e"], "sesso": "m", "viso": "tondo", "pelle": "#ecc6a4",
+  "aldo": {"altezza": 1.83, "nome": "Aldo", "sfondo": ["#1d3d46", "#0b1a1e"], "sesso": "m", "viso": "tondo", "pelle": "#ecc6a4",
    "capelli": {"stile": "pelato", "colore": "#d9b99a"}, "sopracciglia": {"colore": "#b08a62"}, "segni": ["collotattoo"], "vestiti": {"tipo": "maglietta", "colore": "#2b2b30"}, "spalle": 1.08, "bocca": "sorriso"},
-  "rai": {"nome": "Rai", "soprannome": "lo sbirro", "sfondo": ["#2a3550", "#141a2a"], "sesso": "m", "viso": "ovale", "pelle": "#e2b48f",
+  "rai": {"altezza": 1.78, "nome": "Rai", "soprannome": "lo sbirro", "sfondo": ["#2a3550", "#141a2a"], "sesso": "m", "viso": "ovale", "pelle": "#e2b48f",
    "capelli": {"stile": "pelato", "colore": "#c8622a"}, "sopracciglia": {"colore": "#8a5a3a"}, "barba": {"tipo": "pizzettoLungo", "colore": "#c8622a"}, "occhiali": {"tipo": "goccia", "colore": "#d4ad45"},
    "vestiti": {"tipo": "divisa", "colore": "#1c2c4a", "accento": "#e2c35a", "scritta": "VIGILANZA"}, "spalle": 1, "bocca": "sorriso"},
-  "manunta": {"nome": "Dott. Antonio Manunta", "sfondo": ["#21453a", "#0f221c"], "sesso": "m", "viso": "ovale", "pelle": "#e2b48f",
+  "manunta": {"altezza": 1.7, "nome": "Dott. Antonio Manunta", "sfondo": ["#21453a", "#0f221c"], "sesso": "m", "viso": "ovale", "pelle": "#e2b48f",
    "capelli": {"stile": "calvizie", "colore": "#cfcfca"}, "sopracciglia": {"colore": "#9a9a94", "spesse": 1}, "barba": {"tipo": "piena", "colore": "#e4e4df"}, "occhiali": {"tipo": "fronte"},
    "segni": ["rughe"], "vestiti": {"tipo": "camice", "colore": "#f1f1ec", "accento": "#3f9a73"}, "spalle": 1.05, "bocca": "ghigno"},
-  "alessia": {"nome": "Alessia", "sfondo": ["#4a2a3a", "#1d1018"], "sesso": "f", "viso": "tondo", "pelle": "#e2b48f",
+  "alessia": {"altezza": 1.55, "nome": "Alessia", "sfondo": ["#4a2a3a", "#1d1018"], "sesso": "f", "viso": "tondo", "pelle": "#e2b48f",
    "capelli": {"stile": "ricci", "colore": "#1b1411"}, "occhiali": {"tipo": "tondi", "colore": "#121212"}, "copricapo": {"tipo": "berretto", "colore": "#26262c"},
    "vestiti": {"tipo": "maglione", "colore": "#121214"}, "spalle": 0.92, "bocca": "sorrisone"},
-  "supio": {"nome": "Supio", "sfondo": ["#4a2e12", "#1d1208"], "sesso": "m", "viso": "tondo", "pelle": "#cf9a6c",
+  "supio": {"altezza": 1.75, "nome": "Supio", "sfondo": ["#4a2e12", "#1d1208"], "sesso": "m", "viso": "tondo", "pelle": "#cf9a6c",
    "capelli": {"stile": "rasato", "colore": "#121010"}, "barba": {"tipo": "corta", "colore": "#121010"}, "vestiti": {"tipo": "maglietta", "colore": "#f2f0ea", "accento": "#c0392b"}, "spalle": 1.2, "bocca": "sorriso"},
-  "commendatore": {"nome": "Il Commendatore", "sfondo": ["#4a0f14", "#160406"], "sesso": "m", "viso": "squadrato", "pelle": "#d9a882",
+  "commendatore": {"altezza": 1.7, "nome": "Il Commendatore", "sfondo": ["#4a0f14", "#160406"], "sesso": "m", "viso": "squadrato", "pelle": "#d9a882",
    "capelli": {"stile": "tirati", "colore": "#c9c9c9"}, "sopracciglia": {"colore": "#6a6a6a", "spesse": 1}, "barba": {"tipo": "baffi", "colore": "#bdbdbd"},
    "segni": ["rughe", "denteOro", "occhiaie"], "vestiti": {"tipo": "giacca", "colore": "#1d1d24", "accento": "#8a1a22"}, "spalle": 1.18, "bocca": "ghigno"},
-  "sucorvu": {"nome": "Su Corvu", "sfondo": ["#24142e", "#08040c"], "sesso": "m", "viso": "magro", "pelle": "#c9a284",
+  "sucorvu": {"altezza": 1.85, "nome": "Su Corvu", "sfondo": ["#24142e", "#08040c"], "sesso": "m", "viso": "magro", "pelle": "#c9a284",
    "capelli": {"stile": "lunghiLisci", "colore": "#0a0a0c"}, "sopracciglia": {"colore": "#0a0a0c", "spesse": 1}, "barba": {"tipo": "corta", "colore": "#121214"},
    "segni": ["cicatrice", "occhiaie", "piume", "nasoRotto"], "vestiti": {"tipo": "giubbotto", "colore": "#121214"}, "spalle": 0.95, "bocca": "seria"},
   "corvo": {"nome": "Scagnozzo", "soprannome": "dei Corvos", "sfondo": ["#3a1414", "#120606"], "sesso": "m", "viso": "squadrato", "pelle": "#d6a47c",
@@ -1385,19 +1385,19 @@ const RITRATTI={
    "capelli": {"stile": "corti", "colore": "#3b2414"}, "barba": {"tipo": "curata", "colore": "#3b2414"}, "vestiti": {"tipo": "polo", "colore": "#2f7d4f"}, "bocca": "seria"},
   "adulta_f": {"nome": "Donna", "sfondo": ["#3a2430", "#160d12"], "sesso": "f", "viso": "ovale", "pelle": "#e6b893",
    "capelli": {"stile": "caschetto", "colore": "#3b2414"}, "segni": ["orecchino"], "vestiti": {"tipo": "camicia", "colore": "#e07ac0"}, "bocca": "sorriso"},
-  "marilena": {"base": "adulta_f", "nome": "Marilena", "capelli": {"stile": "lunghiLisci", "colore": "#6b4325"}, "vestiti": {"tipo": "maglietta", "colore": "#1d1d1f"}},
-  "timpanari": {"base": "adulto_m", "nome": "Timpanari", "occhiali": {"tipo": "squadrati", "colore": "#111"}},
-  "bonaria": {"base": "anziana", "nome": "Tzia Bonaria"},
-  "annetta": {"base": "anziana_occhiali", "nome": "Tzia Annetta"},
-  "peppina": {"base": "anziana_occhiali", "nome": "Tzia Peppina", "capelli": {"stile": "caschetto", "colore": "#7a5a3a"}, "vestiti": {"tipo": "maglione", "colore": "#6e4aa8"}},
-  "bachis": {"base": "anziano_coppola", "nome": "Tziu Bachis"},
-  "larentu": {"base": "anziano", "nome": "Tziu Larentu", "vestiti": {"tipo": "felpa", "colore": "#2c5aa0"}},
-  "antoni": {"base": "giovane_m", "nome": "Antoni", "capelli": {"stile": "sfumati", "colore": "#1a1410"}, "barba": {"tipo": "curata", "colore": "#1a1410"}, "pelle": "#b07a4f"},
-  "furbu": {"base": "adulto_m", "nome": "Il furbo della sbarra", "occhiali": {"tipo": "squadrati", "colore": "#111"}, "vestiti": {"tipo": "camicia", "colore": "#c9a7ff"}},
+  "marilena": {"altezza": 1.62, "base": "adulta_f", "nome": "Marilena", "capelli": {"stile": "lunghiLisci", "colore": "#6b4325"}, "vestiti": {"tipo": "maglietta", "colore": "#1d1d1f"}},
+  "timpanari": {"altezza": 1.73, "base": "adulto_m", "nome": "Timpanari", "occhiali": {"tipo": "squadrati", "colore": "#111"}},
+  "bonaria": {"altezza": 1.55, "base": "anziana", "nome": "Tzia Bonaria"},
+  "annetta": {"altezza": 1.57, "base": "anziana_occhiali", "nome": "Tzia Annetta"},
+  "peppina": {"altezza": 1.56, "base": "anziana_occhiali", "nome": "Tzia Peppina", "capelli": {"stile": "caschetto", "colore": "#7a5a3a"}, "vestiti": {"tipo": "maglione", "colore": "#6e4aa8"}},
+  "bachis": {"altezza": 1.68, "base": "anziano_coppola", "nome": "Tziu Bachis"},
+  "larentu": {"altezza": 1.74, "base": "anziano", "nome": "Tziu Larentu", "vestiti": {"tipo": "felpa", "colore": "#2c5aa0"}},
+  "antoni": {"altezza": 1.79, "base": "giovane_m", "nome": "Antoni", "capelli": {"stile": "sfumati", "colore": "#1a1410"}, "barba": {"tipo": "curata", "colore": "#1a1410"}, "pelle": "#b07a4f"},
+  "furbu": {"altezza": 1.71, "base": "adulto_m", "nome": "Il furbo della sbarra", "occhiali": {"tipo": "squadrati", "colore": "#111"}, "vestiti": {"tipo": "camicia", "colore": "#c9a7ff"}},
   "agente": {"base": "adulta_f", "nome": "Agente allo sportello", "capelli": {"stile": "raccolti", "colore": "#2a1d14"}, "vestiti": {"tipo": "divisa", "colore": "#22324f", "accento": "#cfd6e0", "scritta": "POLIZIA"}, "bocca": "seria"},
   "infermiera": {"base": "giovane_f", "nome": "Infermiera", "vestiti": {"tipo": "maglietta", "colore": "#86bfe0"}},
-  "bachisia": {"base": "adulta_f", "nome": "Bachisia", "soprannome": "le panadas di Oschiri", "capelli": {"stile": "raccolti", "colore": "#3b2414"}, "vestiti": {"tipo": "camicia", "colore": "#f1ede4"}, "bocca": "sorriso"},
-  "gavinu": {"base": "anziano_coppola", "nome": "Tziu Gavinu", "vestiti": {"tipo": "giubbotto", "colore": "#4a4a3a"}},
+  "bachisia": {"altezza": 1.58, "base": "adulta_f", "nome": "Bachisia", "soprannome": "le panadas di Oschiri", "capelli": {"stile": "raccolti", "colore": "#3b2414"}, "vestiti": {"tipo": "camicia", "colore": "#f1ede4"}, "bocca": "sorriso"},
+  "gavinu": {"altezza": 1.77, "base": "anziano_coppola", "nome": "Tziu Gavinu", "vestiti": {"tipo": "giubbotto", "colore": "#4a4a3a"}},
   "cliente": {"base": "adulta_f", "nome": "Cliente", "capelli": {"stile": "caschetto", "colore": "#5a3a22"}}
  },
  "parlanti": {
@@ -1647,7 +1647,6 @@ const OGGETTI={"versione":1,"_nota":"Oggetti della mappa messi a mano (prima era
   "cantaro.strisce_pedonali": {"n":"Cantaro: strisce pedonali [x, y, verso, lunghezza]","v":[[30138,25300.3,0.768,0.64,7],[30145,25348.3,-0.153,-0.988,6.5],[30174.7,25343.7,-0.153,-0.988,6.5],[30200.5,25339.3,-0.153,-0.988,6.5]]},
   "cantaro.valle": {"n":"Cantaro: la valle in discesa","v":[[30152.5,25170.1],[30170,25176],[30176.5,25190],[30177,25209],[30181,25224],[30222.5,25226],[30222,25245.4],[30216.5,25258.5],[30163.8,25261.5],[30161,25247.9],[30160.5,25204],[30157,25183]]},
   "cantaro.varchi": {"n":"Cantaro: i varchi nei muretti","v":[[30141.8,25303.5],[30145,25339.5],[30174.7,25335],[30200.2,25331],[30213.5,25268.6]]},
-  "cantaro.viali": {"n":"Cantaro: i due viali del parco","v":[[[30116,25336],[30208,25275]],[[30160,25276],[30197,25326]]]},
   "codice.01": {"n":"Codice 1 · Centro, in alto","v":[30418,25385]},
   "codice.02": {"n":"Codice 2 · Centro, sotto qualcosa","v":[30272,25377]},
   "codice.03": {"n":"Codice 3 · Centro, tra le scale","v":[30502,25436]},
@@ -1739,12 +1738,104 @@ const OGGETTI={"versione":1,"_nota":"Oggetti della mappa messi a mano (prima era
   "studio.porta": {"n":"Studio Podere 173: il portone ([x, y, verso])","v":[30483,25373,0.217]},
   "treno.chilivani": {"n":"Treno: fermata Stazione di Chilivani","v":[24660,22608]},
   "treno.oschiri": {"n":"Treno: fermata Stazione di Oschiri","v":[39468,11078]},
-  "zona.il46": {"n":"Il 46: la strada della zona","v":[[30630,25691],[30673,25685],[30709,25665],[30753,25636],[30770,25624],[30801,25602],[30811,25590],[30818,25569],[30818,25530]]}
+  "zona.il46": {"n":"Il 46: la strada della zona","v":[[30630,25691],[30673,25685],[30709,25665],[30753,25636],[30770,25624],[30801,25602],[30811,25590],[30818,25569],[30818,25530]]},
+  "cantaro.vialetti": {"n":"Cantaro: i vialetti pedonali [punti, larghezza in m]","v":[[[[30149.4,25281.4],[30205.0,25284.4]],2.6],[[[30162.4,25265.9],[30164.4,25319.2]],2.6],[[[30184.3,25265.0],[30182.0,25318.5]],2.6],[[[30210.2,25266.3],[30205.7,25281.4],[30204.3,25296.3],[30199.4,25320.0]],2.6],[[[30126.1,25322.6],[30193.2,25316.4]],2.6],[[[30121.1,25328.5],[30198.3,25322.2]],2.6],[[[30111.9,25337.3],[30196.9,25327.7]],5.4]]},
+  "cantaro.aiuole": {"n":"Cantaro: aiuole con la siepe intorno, non ci si entra (le due grandi a nord, quella stretta, le fasce lungo i bordi est, sud e ovest)","v":[[[30156.9,25267.0],[30160.7,25266.8],[30160.4,25278.3],[30156.7,25277.9]],[[30165.1,25266.6],[30182.4,25266.0],[30181.3,25278.3],[30165.6,25277.9]],[[30186.5,25265.9],[30207.4,25266.0],[30204.4,25279.4],[30186.5,25279.2]],[[30214.5,25270.7],[30212.0,25282.4],[30210.3,25282.0],[30212.8,25270.3]],[[30211.0,25287.1],[30210.7,25288.5],[30208.9,25288.1],[30209.2,25286.7]],[[30210.7,25288.5],[30205.0,25312.6],[30203.3,25312.2],[30208.9,25288.1]],[[30204.2,25316.1],[30203.5,25319.1],[30201.8,25318.8],[30202.4,25315.7]],[[30198.4,25331.2],[30183.8,25333.5],[30183.5,25331.7],[30198.1,25329.4]],[[30178.9,25334.2],[30176.5,25334.6],[30176.2,25332.8],[30178.6,25332.5]],[[30172.9,25335.2],[30146.8,25339.2],[30146.5,25337.4],[30172.6,25333.4]],[[30143.2,25339.8],[30103.6,25345.9],[30103.3,25344.1],[30142.9,25338.0]],[[30103.6,25345.9],[30106.7,25342.8],[30108.0,25344.1],[30104.9,25347.2]],[[30129.1,25318.9],[30140.7,25304.9],[30142.1,25306.1],[30130.5,25320.1]],[[30143.0,25302.1],[30147.3,25296.9],[30148.7,25298.0],[30144.4,25303.3]],[[30147.3,25296.9],[30152.0,25284.2],[30153.7,25284.8],[30149.0,25297.5]],[[30153.9,25279.0],[30157.0,25270.5],[30158.7,25271.1],[30155.6,25279.6]]]},
+  "cantaro.prati": {"n":"Cantaro: prati con la siepe intorno e l'apertura [contorno, apertura: punto sul bordo]","v":[[[[30153.7,25283.8],[30158.9,25284.6],[30159.8,25315.1],[30143.5,25316.3],[30143.5,25300.7]],[30159.5,25303.7]],[[[30166.1,25285.1],[30179.8,25285.5],[30178.7,25318.1],[30166.9,25318.5]],[30179.2,25301.8]],[[[30185.4,25286.0],[30200.7,25286.5],[30196.9,25315.1],[30185.4,25314.8]],[30185.4,25301.8]]]},
+  "cantaro.anfiteatro": {"n":"Cantaro: anfiteatro [centro, verso in gradi (dove guarda), raggio dentro, raggio fuori, gradini, alzata di un gradino in m]","v":[[30178.5,25301.8],0,4.2,10.8,4,0.4]},
+  "cantaro.palco": {"n":"Cantaro: palco a D [centro del lato dritto, verso in gradi, mezza larghezza, profondità, quota in m]","v":[[30185.9,25301.8],180,9.5,8.5,0.8]},
+  "cantaro.giochi": {"n":"Cantaro: parco giochi [tipo, x, y, angolo in gradi]","v":[["scivolo",30154.3,25293.3,80],["altalena",30150.2,25308.9,0],["giostrina",30156.1,25308.9,0],["panchina",30158.3,25296.3,90],["panchina",30158.3,25312.6,90],["molla",30149.4,25302.2,0]]},
+  "cantaro.alberi": {"n":"Cantaro: alberi (file tra i vialetti a sud, nelle aiuole, nei prati)","v":[[30151.0,25323.0],[30157.1,25322.5],[30163.2,25322.0],[30169.4,25321.5],[30175.5,25321.0],[30181.6,25320.5],[30187.7,25320.0],[30193.8,25319.5],[30151.0,25329.7],[30157.1,25329.0],[30163.2,25328.4],[30169.4,25327.8],[30175.5,25327.2],[30181.6,25326.6],[30187.7,25325.9],[30193.8,25325.3],[30154.3,25267.4],[30216.5,25268.1],[30159.1,25337.7],[30167.2,25337.0],[30150.6,25339.2],[30202.8,25331.8],[30181.3,25334.0],[30164.3,25288.1],[30167.2,25301.4],[30175.0,25287.4],[30190.9,25326.3],[30205.7,25314.0],[30210.2,25288.8],[30149.4,25274.0],[30170.2,25271.1],[30176.9,25274.0],[30196.9,25270.3],[30202.8,25275.5],[30148.0,25287.4],[30147.2,25313.3],[30153.9,25314.8]]},
+  "cantaro.tavolini": {"n":"Cantaro: i tavolini d'estate sul vialetto a sud [estate: 1 accesi / 0 tolti, locali: nome, da, a, ombrelloni, tavoli]","v":{"estate":1,"locali":[{"nome":"Bar Il Cantaro","chi":"Marilena","da":[30148.3,25333.0],"a":[30164.4,25331.4],"ombrelloni":3,"tavoli":10},{"nome":"Pizzeria Sanna","chi":"Supio","da":[30165.9,25331.2],"a":[30182.4,25329.4],"ombrelloni":3,"tavoli":10}]}},
+  "sseb.pullman": {"n":"Piazza San Sebastiano: pullman fermi [x, y, angolo]","v":[[30400,25023.5,-24],[30402,25028.5,-24],[30404,25033.5,-24]]},
+  "sseb.pensilina": {"n":"Piazza San Sebastiano: pensilina della fermata [x, y, angolo, lunghezza]","v":[30377,25036,-44,9]}
 }};
-const CORREZIONI={"versione":1,"correzioni":[]};
+const CORREZIONI={
+ "versione": 1,
+ "correzioni": [
+  {
+   "id": "sseb-palazzo",
+   "tipo": "edificio",
+   "quando": "2026-12-12",
+   "commento": "Piazza San Sebastiano: qui non c'è un palazzo, è il piazzale dei pullman",
+   "rif": {
+    "centro": [
+     30403.89,
+     25028.29
+    ]
+   },
+   "elimina": true
+  },
+  {
+   "id": "sseb-piazzale",
+   "tipo": "area",
+   "quando": "2026-12-12",
+   "commento": "Piazza San Sebastiano: piazzale asfaltato dove si fermano i pullman",
+   "poligono": [
+    [
+     30382.5,
+     25025.5
+    ],
+    [
+     30369,
+     25033.5
+    ],
+    [
+     30383.5,
+     25046
+    ],
+    [
+     30390.5,
+     25045.5
+    ],
+    [
+     30395,
+     25047
+    ],
+    [
+     30403,
+     25042.5
+    ],
+    [
+     30415.5,
+     25036
+    ],
+    [
+     30428,
+     25026
+    ],
+    [
+     30430.5,
+     25019
+    ],
+    [
+     30428,
+     25014.5
+    ],
+    [
+     30425,
+     25017
+    ],
+    [
+     30418.5,
+     25017
+    ],
+    [
+     30405,
+     25004
+    ],
+    [
+     30380.5,
+     25022.5
+    ]
+   ],
+   "pavimento": "asfalto"
+  }
+ ]
+};
 const RADIO_FILES={};
 const MOSTRA_SPACCIATORI=true;
-const VERSIONE="0.31.1";
+const VERSIONE="0.32";
 /* ===== oggetti.js ===== */
 /* =====================================================================
    FURO 0.31 – il registro degli oggetti della mappa. Gira per PRIMO.
@@ -1801,8 +1892,8 @@ function PXY(id,x,y,n){const v=P(id,[x,y],{n});return{x:v[0],y:v[1]};}
   road('residential',P('cantaro.strada_est'),1);// lato est, coi parcheggi
   road('residential',P('cantaro.raccordo'),1);// raccordo con la via a est
   road('steps',P('cantaro.gradinata'),0);// gradinata
-  // i due viali del parco, di traverso (li disegna cantaro.js; qui solo per far passeggiare la gente)
-  for(const v of P('cantaro.viali'))D.E.push([node(...v[0]),node(...v[1]),cls('footway'),0,0,1,...enc(v)]);
+  // i vialetti del parco (0.32, li disegna cantaro.js; qui solo per far passeggiare la gente)
+  for(const [v] of P('cantaro.vialetti'))D.E.push([node(...v[0]),node(...v[v.length-1]),cls('footway'),0,0,1,...enc(v)]);
 }
 
 /* ===== cantareddu-strade.js ===== */
@@ -6717,7 +6808,8 @@ for(const s of CNT_SIDES){const ax=s.a[0],ay=s.a[1],dx=s.b[0]-ax,dy=s.b[1]-ay,L=
   cuts.sort((a,b)=>a-b);let t0=0;const out=s.scarp?CNT_SCARP:CNT_WALLS;
   for(const c of[...cuts.map(c=>[c-1.5,c+1.5]),[L,L]]){const t1=Math.max(t0,c[0]);if(t1-t0>.3)out.push([(ax+dx*t0/L)*PXM,(ay+dy*t0/L)*PXM,(ax+dx*t1/L)*PXM,(ay+dy*t1/L)*PXM]);t0=Math.max(t0,c[1]);}}
 const CNT={cx:(Math.min(PKB[0],VLB[0])+66.4)*PXM,cy:(VLB[1]+91.9)*PXM,bb:[(Math.min(PKB[0],VLB[0])-5.6)*PXM,(Math.min(PKB[1],VLB[1])-5.1)*PXM,(Math.max(PKB[2],VLB[2])+22.5)*PXM,(Math.max(PKB[3],VLB[3])+10.1)*PXM],img:null,K:.6,cars:[],slideT:0};
-const VIALI_M=P('cantaro.viali');
+// 0.32: il parco com'è disegnato nello schema di Gem (docs/riferimenti/cantaro-schema-colori.jpg): vialetti a griglia, aiuole, prati con le siepi, anfiteatro, palco, giochi, tavolini
+const VIALI_M=P('cantaro.vialetti').map(v=>v[0]),VIALI_W=P('cantaro.vialetti').map(v=>v[1]);
 // parcheggi a spina di pesce: lungo il bordo strada (p0→p1), verso il parco (n), stalli a 45°
 function cntStalls(p0,p1,n,from,to,skip){const dx=p1[0]-p0[0],dy=p1[1]-p0[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,s2=Math.SQRT1_2,ddx=(n[0]+ux)*s2,ddy=(n[1]+uy)*s2,out=[];
   for(let s=from;s+3.5<=to;s+=3.5){if(skip.some(k=>Math.abs(s+1.75-k)<3))continue;out.push({x:p0[0]+ux*s,y:p0[1]+uy*s,ux,uy,dx:ddx,dy:ddy});}return out;}
@@ -6728,9 +6820,7 @@ const CNT_ASF=P('cantaro.asfalto_parcheggi');
 const CNT_ZEBRE=P('cantaro.strisce_pedonali');
 // alberi fitti nel parco (lontano dai viali, dai muretti e dai varchi), qualcuno nella valle: dentro REALT come quelli veri
 {const segD=(x,y,a,b)=>Math.sqrt(segD2(x,y,a[0],a[1],b[0],b[1])),addT=(x,y,r)=>{const X=x*PXM,Y=y*PXM,k=gi(Math.floor(X/CS),Math.floor(Y/CS));if(!REALT.has(k))REALT.set(k,[]);REALT.get(k).push([X,Y,r]);};
-  for(let y=25262+PD[1];y<25350+PD[1];y+=5.2)for(let x=30100+PD[0];x<30222+PD[0];x+=5.2){const i=Math.round(x),j=Math.round(y),px=x+(h2(i,j)-.5)*3.6,py=y+(h2(j,i)-.5)*3.6;
-    if(!pip(PARK_M.flat(),px,py))continue;if(VIALI_M.some(v=>segD(px,py,v[0],v[1])<3.4))continue;if(CNT_SIDES.some(s=>segD(px,py,s.a,s.b)<2.6))continue;
-    addT(px,py,30+h2(i+3,j)*18);}
+  for(const [x,y] of P('cantaro.alberi'))if(pip(PARK_M.flat(),x,y))addT(x,y,20+h2(Math.round(x),Math.round(y))*10);
   for(let y=25172+VD[1];y<25262+VD[1];y+=9)for(let x=30152+VD[0];x<30224+VD[0];x+=9){const i=Math.round(x),j=Math.round(y);if(h2(i*3,j)>.28)continue;const px=x+(h2(i,j*5)-.5)*6,py=y+(h2(j,i*7)-.5)*6;
     if(pip(VALLE_M.flat(),px,py))addT(px,py,26+h2(i,j)*14);}}
 // disegno del parco e della valle in un'immagine sola (si fa la prima volta che si vedono)
@@ -6759,16 +6849,7 @@ function cntPaint(){const B=CNT.bb,K=CNT.K,w=Math.ceil((B[2]-B[0])*K),h=Math.cei
   // ---- parco: erba fitta, viali, panchine nella roccia ----
   const PP=P(PARKP);g.save();g.clip(PP);g.fillStyle='#5f8f3c';g.fillRect(B[0],B[1],B[2]-B[0],B[3]-B[1]);
   for(let i=0;i<320;i++)blob(M(30100+PD[0]+R()*122),M(25265+PD[1]+R()*85),10+R()*26,R()<.5?'rgba(40,80,30,.3)':'rgba(140,170,80,.22)',7);
-  for(const [a,b] of VIALI_M){const ax=M(a[0]),ay=M(a[1]),bx=M(b[0]),by=M(b[1]),ln=g.createLinearGradient(ax,ay,bx,by);
-    // viali lunghi, che sfumano alle estremità (senza una fine precisa)
-    ln.addColorStop(0,'rgba(205,190,155,0)');ln.addColorStop(.12,'rgba(205,190,155,1)');ln.addColorStop(.88,'rgba(205,190,155,1)');ln.addColorStop(1,'rgba(205,190,155,0)');
-    g.lineCap='round';g.strokeStyle='rgba(0,0,0,.12)';g.lineWidth=M(3.6);g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();
-    g.strokeStyle=ln;g.lineWidth=M(3);g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();
-    const L=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/L,uy=(b[1]-a[1])/L;
-    for(let s=10,k=0;s<L-8;s+=11,k++){const sd=k%2?1:-1,x=M(a[0]+ux*s-uy*sd*2.6),y=M(a[1]+uy*s+ux*sd*2.6);g.save();g.translate(x,y);g.rotate(Math.atan2(uy,ux));
-      // panchina scavata nella roccia: blocco irregolare, seduta incavata verso il viale
-      blob(3,4,16,'rgba(0,0,0,.3)',9);g.fillStyle='#8a857a';g.beginPath();g.ellipse(0,0,17,9,0,0,6.283);g.fill();g.fillStyle='#a8a296';g.beginPath();g.ellipse(-2,-sd*2,15,6,0,0,6.283);g.fill();
-      g.fillStyle='#6f6a60';g.fillRect(-11,sd>0?-6:2,22,4);g.restore();}}
+  cntPark2(g,M,P,R,blob);
   g.restore();
   // ---- bordi: muretti con l'ombra verso l'esterno (il parco è più in alto), scarpata scura a ovest ----
   const cen=[30165+PD[0],25305+PD[1]];
@@ -6803,6 +6884,89 @@ function cntCars(){if(INT)return;const near=Math.hypot(player.x-CNT.cx,player.y-
   for(const s of CNT_STALLS){if(R()>.45)continue;const x=(s.x+s.ux*1.75+s.dx*3.6)*PXM,y=(s.y+s.uy*1.75+s.dy*3.6)*PXM;if(Math.hypot(x-player.x,y-player.y)<120)continue;
     const c=makeCar(x,y,Math.atan2(s.dy,s.dx)+(R()<.5?Math.PI:0),null);c.cnt=1;cars.push(c);CNT.cars.push(c);}}
 {const t0=ospTick;ospTick=function(dt){t0(dt);cntCars();};}
+
+/* =====================================================================
+   0.32 – il parco nuovo (schema di Gem): tutto in src/oggetti.json (cantaro.vialetti, aiuole, prati, anfiteatro, palco, giochi, alberi, tavolini).
+   Aiuole e siepi fermano chi va a piedi, i vialetti no. Le gradinate hanno la quota di ogni gradino (alzata): Godot le alza in 3D.
+   I tavolini d'estate (cantaro.tavolini.v.estate = 0 per toglierli) sono dei due locali veri: lì vicino niente risse.
+   ===================================================================== */
+const CNT_AIU=P('cantaro.aiuole'),CNT_PRATI=P('cantaro.prati'),CNT_ANF=P('cantaro.anfiteatro'),CNT_PALCO=P('cantaro.palco'),CNT_GIOCHI=P('cantaro.giochi'),CNT_TAV=P('cantaro.tavolini');
+const CNT_BLOCK=CNT_AIU.map(a=>CM(a)),CNT_HEDGE=[],CNT_DOTS=[];
+// siepi dei prati: tutto il contorno tranne 2,4 m attorno all'apertura
+for(const [poly,op] of CNT_PRATI)for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);
+  const t=((op[0]-a[0])*dx+(op[1]-a[1])*dy)/(L*L),d=Math.abs((op[0]-a[0])*dy-(op[1]-a[1])*dx)/L,seg=(t0,t1)=>{if(t1-t0>.2)CNT_HEDGE.push([(a[0]+dx*t0/L)*PXM,(a[1]+dy*t0/L)*PXM,(a[0]+dx*t1/L)*PXM,(a[1]+dy*t1/L)*PXM]);};
+  if(d<2&&t>-.05&&t<1.05){seg(0,t*L-1.2);seg(t*L+1.2,L);}else seg(0,L);}
+// palco a D: lato dritto sul centro, pancia nel verso opposto a dove guarda
+const CNT_PALCO_P=(()=>{const [c,dir,hw,dep]=[CNT_PALCO[0],CNT_PALCO[1]*Math.PI/180,CNT_PALCO[2],CNT_PALCO[3]],ux=-Math.cos(dir),uy=-Math.sin(dir),vx=-uy,vy=ux,o=[];
+  for(let k=0;k<=24;k++){const a=-Math.PI/2+k*Math.PI/24;o.push([c[0]+ux*Math.cos(a)*dep+vx*Math.sin(a)*hw,c[1]+uy*Math.cos(a)*dep+vy*Math.sin(a)*hw]);}return o;})();
+// giochi: ingombro (m) per le collisioni
+const GIOCO_R={scivolo:1.3,altalena:1.4,giostrina:1.2,panchina:.7,molla:.5};
+for(const [t,x,y] of CNT_GIOCHI)CNT_DOTS.push([x*PXM,y*PXM,(GIOCO_R[t]||.8)*PXM]);
+// tavolini e ombrelloni: due file lungo il vialetto, passaggio stretto in mezzo
+const CNT_TAVOLI=[],CNT_OMBR=[],CNT_QUIETE=[];
+if(CNT_TAV.estate)for(const lo of CNT_TAV.locali){const [ax,ay]=lo.da,[bx,by]=lo.a,L=Math.hypot(bx-ax,by-ay),ux=(bx-ax)/L,uy=(by-ay)/L,nx=-uy,ny=ux,n=Math.ceil(lo.tavoli/2);
+  for(let k=0;k<n;k++)for(const s of[-1,1]){if(CNT_TAVOLI.filter(t=>t.lo===lo).length>=lo.tavoli)break;const t=(k+.5)/n*L;CNT_TAVOLI.push({lo,x:(ax+ux*t+nx*s*1.55)*PXM,y:(ay+uy*t+ny*s*1.55)*PXM,a:Math.atan2(uy,ux)});}
+  for(let k=0;k<lo.ombrelloni;k++){const t=(k+.5)/lo.ombrelloni*L;CNT_OMBR.push({lo,x:(ax+ux*t)*PXM,y:(ay+uy*t)*PXM,r:2.7*PXM,c:lo.chi==='Marilena'?'#e8e2d0':'#b8312f'});}
+  CNT_QUIETE.push({x:(ax+bx)/2*PXM,y:(ay+by)/2*PXM,r:(L/2+8)*PXM});}
+for(const t of CNT_TAVOLI)CNT_DOTS.push([t.x,t.y,.5*PXM]);
+const cntQuiete=(x,y)=>CNT_QUIETE.some(q=>Math.hypot(x-q.x,y-q.y)<q.r);
+// a piedi: aiuole, siepi, giochi e tavolini fermano (le macchine nel parco non entrano comunque)
+{const s0=solidAt;solidAt=function(x,y,car){if(!car&&cntIn(x,y)){if(CNT_BLOCK.some(p=>pip(p,x,y))){SOLID_HARD=1;return true;}
+    for(const w of CNT_HEDGE)if(segD2(x,y,w[0],w[1],w[2],w[3])<25){SOLID_HARD=1;return true;}
+    for(const d of CNT_DOTS)if(Math.hypot(x-d[0],y-d[1])<d[2]){SOLID_HARD=1;return true;}}
+  return s0(x,y,car);};}
+// niente risse vicino ai tavolini dei locali veri: chi litiga si calma, le provocazioni da sbronzo lì non partono
+{const c0=crowdTick;crowdTick=function(dt){if(cntQuiete(player.x,player.y)){NT.provT=Math.max(NT.provT,2);}c0(dt);
+  for(const p of peds)if(p.state==='fight'&&cntQuiete(p.x,p.y)){p.state='walk';p.t=0;}};}
+// disegno del parco nuovo, dentro cntPaint (g è già ritagliato sul parco)
+function cntPark2(g,M,Pp,R,blob){
+  const path=pts=>{g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(M(x),M(y)):g.moveTo(M(x),M(y)));},poly=pts=>{path(pts);g.closePath();};
+  // prati con la siepe
+  for(const [p] of CNT_PRATI){poly(p);g.fillStyle='#78a64c';g.fill();}
+  for(let i=0;i<180;i++){const x=M(30100+PD[0]+R()*122),y=M(25265+PD[1]+R()*85);if(CNT_PRATI.some(([p])=>pip(CM(p),x,y)))blob(x,y,8+R()*14,R()<.5?'rgba(60,110,40,.25)':'rgba(170,200,100,.22)',7);}
+  // vialetti
+  g.lineCap='round';g.lineJoin='round';VIALI_M.forEach((v,i)=>{path(v);g.strokeStyle='rgba(0,0,0,.14)';g.lineWidth=M(VIALI_W[i]+.5);g.stroke();});
+  VIALI_M.forEach((v,i)=>{path(v);g.strokeStyle='#d3c6a6';g.lineWidth=M(VIALI_W[i]);g.stroke();});
+  VIALI_M.forEach((v,i)=>{path(v);g.strokeStyle='rgba(120,100,70,.18)';g.lineWidth=1.2;g.setLineDash([M(.6),M(.6)]);g.stroke();g.setLineDash([]);});
+  // anfiteatro: gradoni a semicerchio dietro, che salgono verso fuori (luce in alto, ombra sul gradino sotto)
+  {const [c,dir,r0,r1,n]=CNT_ANF,a0=dir*Math.PI/180+Math.PI/2,a1=a0+Math.PI,cx=M(c[0]),cy=M(c[1]);
+    g.fillStyle='#cbbd9c';g.beginPath();g.arc(cx,cy,M(r0),0,6.283);g.fill();// platea
+    for(let k=n-1;k>=0;k--){const ra=M(r0+(r1-r0)*k/n),rb=M(r0+(r1-r0)*(k+1)/n);g.beginPath();g.arc(cx,cy,rb,a0,a1);g.arc(cx,cy,ra,a1,a0,true);g.closePath();
+      const l=150+k*18;g.fillStyle=`rgb(${l+20},${l+10},${l-15})`;g.fill();g.strokeStyle='rgba(40,30,20,.45)';g.lineWidth=M(.25);g.beginPath();g.arc(cx,cy,ra+M(.12),a0,a1);g.stroke();}
+    g.strokeStyle='#8f8470';g.lineWidth=M(.35);g.beginPath();g.arc(cx,cy,M(r1),a0,a1);g.stroke();
+    // scalette in mezzo ai gradoni
+    for(const da of[Math.PI/3,2*Math.PI/3]){const a=a0+da;g.strokeStyle='rgba(70,55,40,.5)';g.lineWidth=M(.9);g.setLineDash([M(.25),M(.35)]);g.beginPath();g.moveTo(cx+Math.cos(a)*M(r0),cy+Math.sin(a)*M(r0));g.lineTo(cx+Math.cos(a)*M(r1),cy+Math.sin(a)*M(r1));g.stroke();g.setLineDash([]);}}
+  // palco rialzato: ombra, piano in legno, bordo
+  poly(CNT_PALCO_P.map(([x,y])=>[x+.6,y+.9]));g.fillStyle='rgba(0,0,0,.35)';g.fill();
+  poly(CNT_PALCO_P);g.fillStyle='#a88458';g.fill();g.strokeStyle='#6d5134';g.lineWidth=M(.3);g.stroke();
+  g.save();poly(CNT_PALCO_P);g.clip();g.strokeStyle='rgba(80,55,30,.35)';g.lineWidth=1.5;const pc=CNT_PALCO[0];for(let u=-12;u<=12;u+=.7){g.beginPath();g.moveTo(M(pc[0]-12),M(pc[1]+u));g.lineTo(M(pc[0]+12),M(pc[1]+u));g.stroke();}g.restore();
+  // parco giochi: tappeto morbido sotto i giochi, poi i giochi
+  for(const [t,x,y,ang] of CNT_GIOCHI){const X=M(x),Y=M(y),a=ang*Math.PI/180;if(t!=='panchina'){g.fillStyle='#c0744f';g.beginPath();g.arc(X,Y,M(GIOCO_R[t]+1),0,6.283);g.fill();}
+    g.save();g.translate(X,Y);g.rotate(a);g.fillStyle='rgba(0,0,0,.25)';
+    if(t==='scivolo'){g.fillRect(-M(1.2)+4,-M(.4)+5,M(2.6),M(.8));g.fillStyle='#e0b02e';g.fillRect(-M(.4),-M(.5),M(1.8),M(1));g.fillStyle='#d24b3c';g.fillRect(-M(1.3),-M(.55),M(.9),M(1.1));g.strokeStyle='#7a2a20';g.lineWidth=2;for(let k=0;k<4;k++){g.beginPath();g.moveTo(-M(1.3)+k*M(.25),-M(.55));g.lineTo(-M(1.3)+k*M(.25),M(.55));g.stroke();}}
+    else if(t==='altalena'){g.strokeStyle='#3b5f8a';g.lineWidth=M(.18);g.beginPath();g.moveTo(-M(1.6),0);g.lineTo(M(1.6),0);g.stroke();for(const s of[-1,1]){g.fillStyle='#3b5f8a';g.fillRect(s*M(1.6)-3,-M(.6),6,M(1.2));g.fillStyle='#e0b02e';g.fillRect(s*M(.7)-M(.25),-M(.15),M(.5),M(.3));}}
+    else if(t==='giostrina'){g.fillStyle='#3f8fd0';g.beginPath();g.arc(0,0,M(1.1),0,6.283);g.fill();g.strokeStyle='#e0b02e';g.lineWidth=M(.15);for(let k=0;k<3;k++){const b=k*2.094;g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(b)*M(1.05),Math.sin(b)*M(1.05));g.stroke();}g.fillStyle='#d24b3c';g.beginPath();g.arc(0,0,M(.25),0,6.283);g.fill();}
+    else if(t==='molla'){g.fillStyle='#4caf50';g.beginPath();g.ellipse(0,0,M(.5),M(.25),0,0,6.283);g.fill();g.fillStyle='#e0b02e';g.beginPath();g.arc(M(.3),0,M(.15),0,6.283);g.fill();}
+    else{g.fillRect(-M(.8)+3,-M(.25)+4,M(1.6),M(.5));g.fillStyle='#8a5a32';g.fillRect(-M(.8),-M(.25),M(1.6),M(.5));g.fillStyle='#3a3a3a';g.fillRect(-M(.8),-M(.32),M(1.6),M(.1));}
+    g.restore();}
+  // aiuole con la siepe: bordo verde scuro squadrato, dentro terra e piante
+  for(const a of CNT_AIU){poly(a.map(([x,y])=>[x+.3,y+.5]));g.fillStyle='rgba(0,0,0,.3)';g.fill();poly(a);g.fillStyle='#4d3a26';g.fill();
+    const bb=bbM(a),nn=Math.min(160,Math.round((bb[2]-bb[0])*(bb[3]-bb[1])*.6));g.save();poly(a);g.clip();for(let i=0;i<nn;i++){const x=M(bb[0]+R()*(bb[2]-bb[0])),y=M(bb[1]+R()*(bb[3]-bb[1]));if(pip(CM(a),x,y))blob(x,y,5+R()*9,R()<.3?'#c96b8b':R()<.6?'#5f8a3a':'#456d2c',7);}g.restore();
+    poly(a);g.strokeStyle='#2f5222';g.lineWidth=M(.9);g.stroke();g.strokeStyle='rgba(140,190,90,.35)';g.lineWidth=M(.3);g.stroke();}
+  // siepi dei prati
+  g.lineCap='round';for(const [ax,ay,bx,by] of CNT_HEDGE){g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=M(.9);g.beginPath();g.moveTo(ax+4,ay+6);g.lineTo(bx+4,by+6);g.stroke();
+    g.strokeStyle='#2f5222';g.lineWidth=M(.8);g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();g.strokeStyle='rgba(140,190,90,.35)';g.lineWidth=M(.28);g.stroke();}
+  // tavolini con le sedie (gli ombrelloni si disegnano sopra, in cntOmbrelloni)
+  for(const t of CNT_TAVOLI){g.save();g.translate(t.x,t.y);g.rotate(t.a);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(-M(.4)+3,-M(.4)+4,M(.8),M(.8));
+    g.fillStyle=t.lo.chi==='Marilena'?'#6b6b6b':'#f0ede4';for(const s of[-1,1])g.fillRect(s*M(.75)-M(.22),-M(.22),M(.44),M(.44));
+    g.fillStyle=t.lo.chi==='Marilena'?'#d9d4c4':'#3d3d3d';g.fillRect(-M(.4),-M(.4),M(.8),M(.8));g.restore();}}
+// ombrelloni sopra le persone: trasparenti se ci sei sotto
+function cntOmbrelloni(){if(INT||!CNT_OMBR.length||Math.hypot(player.x-CNT.cx,player.y-CNT.cy)>2500)return;
+  for(const o of CNT_OMBR){const under=!player.inCar&&Math.hypot(player.x-o.x,player.y-o.y)<o.r;ctx.globalAlpha=under?.3:.95;
+    ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.arc(o.x+8,o.y+12,o.r,0,6.283);ctx.fill();
+    for(let k=0;k<8;k++){const a=k*Math.PI/4;ctx.fillStyle=k%2?o.c:'#f5f2ea';ctx.beginPath();ctx.moveTo(o.x,o.y);ctx.arc(o.x,o.y,o.r,a,a+Math.PI/4);ctx.closePath();ctx.fill();}
+    ctx.fillStyle='#555';ctx.beginPath();ctx.arc(o.x,o.y,3,0,6.283);ctx.fill();}ctx.globalAlpha=1;}
+{const d0=ospDrawTop;ospDrawTop=function(){d0();cntOmbrelloni();};}
 
 /* ===== interni.js ===== */
 /* =====================================================================
@@ -7461,6 +7625,42 @@ function cantUpdate(){if(INT)return;const o=player.inCar||player,[t,v]=ctR(o.x/P
 {const t0=ospTick;ospTick=function(dt){t0(dt);const G=GARAGE;if(INT!==G||player.inCar||dlgOpen)return;if(Math.hypot(player.x-G.ped.x,player.y-G.ped.y)<16){intReturn=CT_KOUT;exitInterior();}};}
 {const e0=exitInterior;exitInterior=function(){if(INT===GARAGE&&intReturn===CT_KOUT&&player.y>GARAGE.h-20)intReturn=CT_OUT;e0();};}
 
+/* ===== sansebastiano.js ===== */
+/* =====================================================================
+   FURO 0.32 – piazza San Sebastiano, la fermata dei pullman (docs/riferimenti/san-sebastiano-*.jpg, solo per capire dove).
+   Il palazzo che nei dati OSM stava qui non esiste: lo toglie data/correzioni.json ("sseb-palazzo") e al suo posto c'è il piazzale
+   asfaltato ("sseb-piazzale"). Qui: i pullman di linea blu fermi (senza scritte né loghi, fanno da ostacolo) e la pensilina
+   della fermata a fianco del supermercato (neutro, senza nome). Posizioni in src/oggetti.json.
+   ===================================================================== */
+// pullman: [x, y, angolo in gradi] in metri; 12 m × 2,55 m
+const SSEB_BUS=P('sseb.pullman',[[30400,25023.5,-24],[30402,25028.5,-24],[30404,25033.5,-24]],{n:'Piazza San Sebastiano: pullman fermi [x, y, angolo]'}).map(([x,y,g])=>({x:x*PXM,y:y*PXM,a:g*Math.PI/180,hl:60,hw:12.8}));
+// pensilina: [x, y, angolo in gradi, lunghezza in m]
+const SSEB_PENS=(([x,y,g,l])=>({x:x*PXM,y:y*PXM,a:g*Math.PI/180,hl:l*PXM/2,hw:14}))(P('sseb.pensilina',[30377,25036,-44,9],{n:'Piazza San Sebastiano: pensilina della fermata [x, y, angolo, lunghezza]'}));
+for(const b of SSEB_BUS)addSolid(boxPoly(b.x,b.y,b.a,b.hl,b.hw));
+// i pali della pensilina (sotto si passa)
+for(const s of[-1,1])addSolid(boxPoly(SSEB_PENS.x+Math.cos(SSEB_PENS.a)*s*(SSEB_PENS.hl-6)+Math.sin(SSEB_PENS.a)*(SSEB_PENS.hw-3),SSEB_PENS.y+Math.sin(SSEB_PENS.a)*s*(SSEB_PENS.hl-6)-Math.cos(SSEB_PENS.a)*(SSEB_PENS.hw-3),SSEB_PENS.a,2,2));
+// pullman visto dall'alto: blu, tetto chiaro con le botole e il condizionatore, parabrezza scuro davanti
+function drawPullman(g,b){g.save();g.translate(b.x,b.y);g.rotate(b.a);const L=b.hl,W=b.hw;
+  g.fillStyle='rgba(0,0,0,.3)';g.fillRect(-L+6,-W+7,2*L,2*W);
+  g.fillStyle='#1f4f9c';rr2(g,-L,-W,2*L,2*W,5);g.fill();g.strokeStyle='#0e2b5a';g.lineWidth=1.2;g.stroke();
+  g.fillStyle='#e4e8ee';rr2(g,-L+10,-W+3,2*L-18,2*W-6,4);g.fill();
+  g.fillStyle='#c3c9d2';g.fillRect(-14,-7,26,14);g.fillStyle='#9aa2ad';for(const u of[-40,26])g.fillRect(u,-5,10,10);
+  g.fillStyle='#1b2430';g.fillRect(L-8,-W+2,6,2*W-4);g.fillStyle='rgba(160,200,230,.35)';g.fillRect(L-7,-W+3,2,2*W-6);
+  g.fillStyle='#1b2430';for(const s of[-1,1])g.fillRect(L-4,s*(W+2)-1.5,4,3);// specchietti
+  g.fillStyle='#14335f';g.fillRect(-L,-W,4,2*W);g.restore();}
+function rr2(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+// la pensilina: tetto in vetro fumé con la struttura grigia, panca sotto; quando ci sei sotto diventa trasparente
+function drawPensilina(g,top){const s=SSEB_PENS;g.save();g.translate(s.x,s.y);g.rotate(s.a);
+  if(!top){g.fillStyle='#6e5b45';g.fillRect(-s.hl+10,-s.hw+5,2*s.hl-20,6);g.restore();return;}
+  const u=player.x-s.x,v=player.y-s.y,lu=u*Math.cos(s.a)+v*Math.sin(s.a),lv=-u*Math.sin(s.a)+v*Math.cos(s.a),under=!player.inCar&&Math.abs(lu)<s.hl+4&&Math.abs(lv)<s.hw+4;
+  g.globalAlpha=under?.35:1;g.fillStyle='rgba(0,0,0,.22)';g.fillRect(-s.hl+5,-s.hw+6,2*s.hl,2*s.hw);
+  g.fillStyle='rgba(70,90,100,.75)';g.fillRect(-s.hl,-s.hw,2*s.hl,2*s.hw);g.strokeStyle='#8d949a';g.lineWidth=2.5;g.strokeRect(-s.hl,-s.hw,2*s.hl,2*s.hw);
+  g.lineWidth=1.2;for(let x=-s.hl+18;x<s.hl;x+=18){g.beginPath();g.moveTo(x,-s.hw);g.lineTo(x,s.hw);g.stroke();}
+  g.fillStyle='#2a6fd0';g.fillRect(s.hl-12,-s.hw-7,10,7);g.fillStyle='#fff';g.font='900 6px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('BUS',s.hl-7,-s.hw-3.5);
+  g.restore();}
+{const d0=ospDraw;ospDraw=function(vis){d0(vis);if(INT||Math.abs(SSEB_PENS.x-cam.x)>2500||Math.abs(SSEB_PENS.y-cam.y)>2500)return;drawPensilina(ctx,false);for(const b of SSEB_BUS)drawPullman(ctx,b);};}
+{const d0=ospDrawTop;ospDrawTop=function(){d0();if(INT||Math.abs(SSEB_PENS.x-cam.x)>2500||Math.abs(SSEB_PENS.y-cam.y)>2500)return;drawPensilina(ctx,true);};}
+
 /* ===== carlo.js ===== */
 /* =====================================================================
    FURO 0.30 – Carlo al bar Taras, sotto i portici. Persona vera, amico di Gem e d'accordo: in chiave affettuosa.
@@ -7508,6 +7708,13 @@ function carloSleep(){CARLO.sleep=240;CARLO.bub=null;banner('Carlo è crollato',
   if(CARLO.bub&&CARLO.bubT>0){ctx.font='700 6px Rubik, sans-serif';const tw=ctx.measureText(CARLO.bub).width,bx=n.x-tw/2-4,by=n.y-40;ctx.fillStyle='rgba(255,255,255,.95)';
     ctx.beginPath();if(ctx.roundRect)ctx.roundRect(bx,by,tw+8,11,4);else ctx.rect(bx,by,tw+8,11);ctx.fill();ctx.beginPath();ctx.moveTo(n.x-2,by+11);ctx.lineTo(n.x+2,by+11);ctx.lineTo(n.x,by+14);ctx.fill();
     ctx.fillStyle='#1b1206';ctx.textAlign='center';ctx.fillText(CARLO.bub,n.x,by+7.8);}};}
+
+/* ---------- 0.32: altezze vere dei personaggi fissi (metri, in src/ritratti.json → "altezza"; Gem = 1,80) ----------
+   In 2D la misura dello sprite e dell'ombra è altezza / 1,72 (un pedone qualunque, h=1). Godot usa gli stessi metri per i modelli. */
+const ALT_BASE=1.72;
+{const L={gem:STAFF_LOOK.gem,luca:STAFF_LOOK.luca,vicky:STAFF_LOOK.vicky,aldo:STAFF_LOOK.aldo,rai:RAI_LOOK,manunta:MAN_LOOK,alessia:ALE_LOOK,
+  luciennn:LUC_LOOK,carlo:CARLO_LOOK,testarossa:TR_LOOK,bachisia:BACHISIA_LOOK,gavinu:GAVINU_LOOK};
+  for(const k in L){const a=(RITRATTI.personaggi[k]||{}).altezza;if(a&&L[k])L[k].h=Math.round(a/ALT_BASE*1000)/1000;}}
 
 /* ===== correzioni-dopo.js ===== */
 /* =====================================================================

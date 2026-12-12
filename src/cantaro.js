@@ -23,7 +23,8 @@ for(const s of CNT_SIDES){const ax=s.a[0],ay=s.a[1],dx=s.b[0]-ax,dy=s.b[1]-ay,L=
   cuts.sort((a,b)=>a-b);let t0=0;const out=s.scarp?CNT_SCARP:CNT_WALLS;
   for(const c of[...cuts.map(c=>[c-1.5,c+1.5]),[L,L]]){const t1=Math.max(t0,c[0]);if(t1-t0>.3)out.push([(ax+dx*t0/L)*PXM,(ay+dy*t0/L)*PXM,(ax+dx*t1/L)*PXM,(ay+dy*t1/L)*PXM]);t0=Math.max(t0,c[1]);}}
 const CNT={cx:(Math.min(PKB[0],VLB[0])+66.4)*PXM,cy:(VLB[1]+91.9)*PXM,bb:[(Math.min(PKB[0],VLB[0])-5.6)*PXM,(Math.min(PKB[1],VLB[1])-5.1)*PXM,(Math.max(PKB[2],VLB[2])+22.5)*PXM,(Math.max(PKB[3],VLB[3])+10.1)*PXM],img:null,K:.6,cars:[],slideT:0};
-const VIALI_M=P('cantaro.viali');
+// 0.32: il parco com'è disegnato nello schema di Gem (docs/riferimenti/cantaro-schema-colori.jpg): vialetti a griglia, aiuole, prati con le siepi, anfiteatro, palco, giochi, tavolini
+const VIALI_M=P('cantaro.vialetti').map(v=>v[0]),VIALI_W=P('cantaro.vialetti').map(v=>v[1]);
 // parcheggi a spina di pesce: lungo il bordo strada (p0→p1), verso il parco (n), stalli a 45°
 function cntStalls(p0,p1,n,from,to,skip){const dx=p1[0]-p0[0],dy=p1[1]-p0[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,s2=Math.SQRT1_2,ddx=(n[0]+ux)*s2,ddy=(n[1]+uy)*s2,out=[];
   for(let s=from;s+3.5<=to;s+=3.5){if(skip.some(k=>Math.abs(s+1.75-k)<3))continue;out.push({x:p0[0]+ux*s,y:p0[1]+uy*s,ux,uy,dx:ddx,dy:ddy});}return out;}
@@ -34,9 +35,7 @@ const CNT_ASF=P('cantaro.asfalto_parcheggi');
 const CNT_ZEBRE=P('cantaro.strisce_pedonali');
 // alberi fitti nel parco (lontano dai viali, dai muretti e dai varchi), qualcuno nella valle: dentro REALT come quelli veri
 {const segD=(x,y,a,b)=>Math.sqrt(segD2(x,y,a[0],a[1],b[0],b[1])),addT=(x,y,r)=>{const X=x*PXM,Y=y*PXM,k=gi(Math.floor(X/CS),Math.floor(Y/CS));if(!REALT.has(k))REALT.set(k,[]);REALT.get(k).push([X,Y,r]);};
-  for(let y=25262+PD[1];y<25350+PD[1];y+=5.2)for(let x=30100+PD[0];x<30222+PD[0];x+=5.2){const i=Math.round(x),j=Math.round(y),px=x+(h2(i,j)-.5)*3.6,py=y+(h2(j,i)-.5)*3.6;
-    if(!pip(PARK_M.flat(),px,py))continue;if(VIALI_M.some(v=>segD(px,py,v[0],v[1])<3.4))continue;if(CNT_SIDES.some(s=>segD(px,py,s.a,s.b)<2.6))continue;
-    addT(px,py,30+h2(i+3,j)*18);}
+  for(const [x,y] of P('cantaro.alberi'))if(pip(PARK_M.flat(),x,y))addT(x,y,20+h2(Math.round(x),Math.round(y))*10);
   for(let y=25172+VD[1];y<25262+VD[1];y+=9)for(let x=30152+VD[0];x<30224+VD[0];x+=9){const i=Math.round(x),j=Math.round(y);if(h2(i*3,j)>.28)continue;const px=x+(h2(i,j*5)-.5)*6,py=y+(h2(j,i*7)-.5)*6;
     if(pip(VALLE_M.flat(),px,py))addT(px,py,26+h2(i,j)*14);}}
 // disegno del parco e della valle in un'immagine sola (si fa la prima volta che si vedono)
@@ -65,16 +64,7 @@ function cntPaint(){const B=CNT.bb,K=CNT.K,w=Math.ceil((B[2]-B[0])*K),h=Math.cei
   // ---- parco: erba fitta, viali, panchine nella roccia ----
   const PP=P(PARKP);g.save();g.clip(PP);g.fillStyle='#5f8f3c';g.fillRect(B[0],B[1],B[2]-B[0],B[3]-B[1]);
   for(let i=0;i<320;i++)blob(M(30100+PD[0]+R()*122),M(25265+PD[1]+R()*85),10+R()*26,R()<.5?'rgba(40,80,30,.3)':'rgba(140,170,80,.22)',7);
-  for(const [a,b] of VIALI_M){const ax=M(a[0]),ay=M(a[1]),bx=M(b[0]),by=M(b[1]),ln=g.createLinearGradient(ax,ay,bx,by);
-    // viali lunghi, che sfumano alle estremità (senza una fine precisa)
-    ln.addColorStop(0,'rgba(205,190,155,0)');ln.addColorStop(.12,'rgba(205,190,155,1)');ln.addColorStop(.88,'rgba(205,190,155,1)');ln.addColorStop(1,'rgba(205,190,155,0)');
-    g.lineCap='round';g.strokeStyle='rgba(0,0,0,.12)';g.lineWidth=M(3.6);g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();
-    g.strokeStyle=ln;g.lineWidth=M(3);g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();
-    const L=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/L,uy=(b[1]-a[1])/L;
-    for(let s=10,k=0;s<L-8;s+=11,k++){const sd=k%2?1:-1,x=M(a[0]+ux*s-uy*sd*2.6),y=M(a[1]+uy*s+ux*sd*2.6);g.save();g.translate(x,y);g.rotate(Math.atan2(uy,ux));
-      // panchina scavata nella roccia: blocco irregolare, seduta incavata verso il viale
-      blob(3,4,16,'rgba(0,0,0,.3)',9);g.fillStyle='#8a857a';g.beginPath();g.ellipse(0,0,17,9,0,0,6.283);g.fill();g.fillStyle='#a8a296';g.beginPath();g.ellipse(-2,-sd*2,15,6,0,0,6.283);g.fill();
-      g.fillStyle='#6f6a60';g.fillRect(-11,sd>0?-6:2,22,4);g.restore();}}
+  cntPark2(g,M,P,R,blob);
   g.restore();
   // ---- bordi: muretti con l'ombra verso l'esterno (il parco è più in alto), scarpata scura a ovest ----
   const cen=[30165+PD[0],25305+PD[1]];
@@ -109,3 +99,86 @@ function cntCars(){if(INT)return;const near=Math.hypot(player.x-CNT.cx,player.y-
   for(const s of CNT_STALLS){if(R()>.45)continue;const x=(s.x+s.ux*1.75+s.dx*3.6)*PXM,y=(s.y+s.uy*1.75+s.dy*3.6)*PXM;if(Math.hypot(x-player.x,y-player.y)<120)continue;
     const c=makeCar(x,y,Math.atan2(s.dy,s.dx)+(R()<.5?Math.PI:0),null);c.cnt=1;cars.push(c);CNT.cars.push(c);}}
 {const t0=ospTick;ospTick=function(dt){t0(dt);cntCars();};}
+
+/* =====================================================================
+   0.32 – il parco nuovo (schema di Gem): tutto in src/oggetti.json (cantaro.vialetti, aiuole, prati, anfiteatro, palco, giochi, alberi, tavolini).
+   Aiuole e siepi fermano chi va a piedi, i vialetti no. Le gradinate hanno la quota di ogni gradino (alzata): Godot le alza in 3D.
+   I tavolini d'estate (cantaro.tavolini.v.estate = 0 per toglierli) sono dei due locali veri: lì vicino niente risse.
+   ===================================================================== */
+const CNT_AIU=P('cantaro.aiuole'),CNT_PRATI=P('cantaro.prati'),CNT_ANF=P('cantaro.anfiteatro'),CNT_PALCO=P('cantaro.palco'),CNT_GIOCHI=P('cantaro.giochi'),CNT_TAV=P('cantaro.tavolini');
+const CNT_BLOCK=CNT_AIU.map(a=>CM(a)),CNT_HEDGE=[],CNT_DOTS=[];
+// siepi dei prati: tutto il contorno tranne 2,4 m attorno all'apertura
+for(const [poly,op] of CNT_PRATI)for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);
+  const t=((op[0]-a[0])*dx+(op[1]-a[1])*dy)/(L*L),d=Math.abs((op[0]-a[0])*dy-(op[1]-a[1])*dx)/L,seg=(t0,t1)=>{if(t1-t0>.2)CNT_HEDGE.push([(a[0]+dx*t0/L)*PXM,(a[1]+dy*t0/L)*PXM,(a[0]+dx*t1/L)*PXM,(a[1]+dy*t1/L)*PXM]);};
+  if(d<2&&t>-.05&&t<1.05){seg(0,t*L-1.2);seg(t*L+1.2,L);}else seg(0,L);}
+// palco a D: lato dritto sul centro, pancia nel verso opposto a dove guarda
+const CNT_PALCO_P=(()=>{const [c,dir,hw,dep]=[CNT_PALCO[0],CNT_PALCO[1]*Math.PI/180,CNT_PALCO[2],CNT_PALCO[3]],ux=-Math.cos(dir),uy=-Math.sin(dir),vx=-uy,vy=ux,o=[];
+  for(let k=0;k<=24;k++){const a=-Math.PI/2+k*Math.PI/24;o.push([c[0]+ux*Math.cos(a)*dep+vx*Math.sin(a)*hw,c[1]+uy*Math.cos(a)*dep+vy*Math.sin(a)*hw]);}return o;})();
+// giochi: ingombro (m) per le collisioni
+const GIOCO_R={scivolo:1.3,altalena:1.4,giostrina:1.2,panchina:.7,molla:.5};
+for(const [t,x,y] of CNT_GIOCHI)CNT_DOTS.push([x*PXM,y*PXM,(GIOCO_R[t]||.8)*PXM]);
+// tavolini e ombrelloni: due file lungo il vialetto, passaggio stretto in mezzo
+const CNT_TAVOLI=[],CNT_OMBR=[],CNT_QUIETE=[];
+if(CNT_TAV.estate)for(const lo of CNT_TAV.locali){const [ax,ay]=lo.da,[bx,by]=lo.a,L=Math.hypot(bx-ax,by-ay),ux=(bx-ax)/L,uy=(by-ay)/L,nx=-uy,ny=ux,n=Math.ceil(lo.tavoli/2);
+  for(let k=0;k<n;k++)for(const s of[-1,1]){if(CNT_TAVOLI.filter(t=>t.lo===lo).length>=lo.tavoli)break;const t=(k+.5)/n*L;CNT_TAVOLI.push({lo,x:(ax+ux*t+nx*s*1.55)*PXM,y:(ay+uy*t+ny*s*1.55)*PXM,a:Math.atan2(uy,ux)});}
+  for(let k=0;k<lo.ombrelloni;k++){const t=(k+.5)/lo.ombrelloni*L;CNT_OMBR.push({lo,x:(ax+ux*t)*PXM,y:(ay+uy*t)*PXM,r:2.7*PXM,c:lo.chi==='Marilena'?'#e8e2d0':'#b8312f'});}
+  CNT_QUIETE.push({x:(ax+bx)/2*PXM,y:(ay+by)/2*PXM,r:(L/2+8)*PXM});}
+for(const t of CNT_TAVOLI)CNT_DOTS.push([t.x,t.y,.5*PXM]);
+const cntQuiete=(x,y)=>CNT_QUIETE.some(q=>Math.hypot(x-q.x,y-q.y)<q.r);
+// a piedi: aiuole, siepi, giochi e tavolini fermano (le macchine nel parco non entrano comunque)
+{const s0=solidAt;solidAt=function(x,y,car){if(!car&&cntIn(x,y)){if(CNT_BLOCK.some(p=>pip(p,x,y))){SOLID_HARD=1;return true;}
+    for(const w of CNT_HEDGE)if(segD2(x,y,w[0],w[1],w[2],w[3])<25){SOLID_HARD=1;return true;}
+    for(const d of CNT_DOTS)if(Math.hypot(x-d[0],y-d[1])<d[2]){SOLID_HARD=1;return true;}}
+  return s0(x,y,car);};}
+// niente risse vicino ai tavolini dei locali veri: chi litiga si calma, le provocazioni da sbronzo lì non partono
+{const c0=crowdTick;crowdTick=function(dt){if(cntQuiete(player.x,player.y)){NT.provT=Math.max(NT.provT,2);}c0(dt);
+  for(const p of peds)if(p.state==='fight'&&cntQuiete(p.x,p.y)){p.state='walk';p.t=0;}};}
+// disegno del parco nuovo, dentro cntPaint (g è già ritagliato sul parco)
+function cntPark2(g,M,Pp,R,blob){
+  const path=pts=>{g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(M(x),M(y)):g.moveTo(M(x),M(y)));},poly=pts=>{path(pts);g.closePath();};
+  // prati con la siepe
+  for(const [p] of CNT_PRATI){poly(p);g.fillStyle='#78a64c';g.fill();}
+  for(let i=0;i<180;i++){const x=M(30100+PD[0]+R()*122),y=M(25265+PD[1]+R()*85);if(CNT_PRATI.some(([p])=>pip(CM(p),x,y)))blob(x,y,8+R()*14,R()<.5?'rgba(60,110,40,.25)':'rgba(170,200,100,.22)',7);}
+  // vialetti
+  g.lineCap='round';g.lineJoin='round';VIALI_M.forEach((v,i)=>{path(v);g.strokeStyle='rgba(0,0,0,.14)';g.lineWidth=M(VIALI_W[i]+.5);g.stroke();});
+  VIALI_M.forEach((v,i)=>{path(v);g.strokeStyle='#d3c6a6';g.lineWidth=M(VIALI_W[i]);g.stroke();});
+  VIALI_M.forEach((v,i)=>{path(v);g.strokeStyle='rgba(120,100,70,.18)';g.lineWidth=1.2;g.setLineDash([M(.6),M(.6)]);g.stroke();g.setLineDash([]);});
+  // anfiteatro: gradoni a semicerchio dietro, che salgono verso fuori (luce in alto, ombra sul gradino sotto)
+  {const [c,dir,r0,r1,n]=CNT_ANF,a0=dir*Math.PI/180+Math.PI/2,a1=a0+Math.PI,cx=M(c[0]),cy=M(c[1]);
+    g.fillStyle='#cbbd9c';g.beginPath();g.arc(cx,cy,M(r0),0,6.283);g.fill();// platea
+    for(let k=n-1;k>=0;k--){const ra=M(r0+(r1-r0)*k/n),rb=M(r0+(r1-r0)*(k+1)/n);g.beginPath();g.arc(cx,cy,rb,a0,a1);g.arc(cx,cy,ra,a1,a0,true);g.closePath();
+      const l=150+k*18;g.fillStyle=`rgb(${l+20},${l+10},${l-15})`;g.fill();g.strokeStyle='rgba(40,30,20,.45)';g.lineWidth=M(.25);g.beginPath();g.arc(cx,cy,ra+M(.12),a0,a1);g.stroke();}
+    g.strokeStyle='#8f8470';g.lineWidth=M(.35);g.beginPath();g.arc(cx,cy,M(r1),a0,a1);g.stroke();
+    // scalette in mezzo ai gradoni
+    for(const da of[Math.PI/3,2*Math.PI/3]){const a=a0+da;g.strokeStyle='rgba(70,55,40,.5)';g.lineWidth=M(.9);g.setLineDash([M(.25),M(.35)]);g.beginPath();g.moveTo(cx+Math.cos(a)*M(r0),cy+Math.sin(a)*M(r0));g.lineTo(cx+Math.cos(a)*M(r1),cy+Math.sin(a)*M(r1));g.stroke();g.setLineDash([]);}}
+  // palco rialzato: ombra, piano in legno, bordo
+  poly(CNT_PALCO_P.map(([x,y])=>[x+.6,y+.9]));g.fillStyle='rgba(0,0,0,.35)';g.fill();
+  poly(CNT_PALCO_P);g.fillStyle='#a88458';g.fill();g.strokeStyle='#6d5134';g.lineWidth=M(.3);g.stroke();
+  g.save();poly(CNT_PALCO_P);g.clip();g.strokeStyle='rgba(80,55,30,.35)';g.lineWidth=1.5;const pc=CNT_PALCO[0];for(let u=-12;u<=12;u+=.7){g.beginPath();g.moveTo(M(pc[0]-12),M(pc[1]+u));g.lineTo(M(pc[0]+12),M(pc[1]+u));g.stroke();}g.restore();
+  // parco giochi: tappeto morbido sotto i giochi, poi i giochi
+  for(const [t,x,y,ang] of CNT_GIOCHI){const X=M(x),Y=M(y),a=ang*Math.PI/180;if(t!=='panchina'){g.fillStyle='#c0744f';g.beginPath();g.arc(X,Y,M(GIOCO_R[t]+1),0,6.283);g.fill();}
+    g.save();g.translate(X,Y);g.rotate(a);g.fillStyle='rgba(0,0,0,.25)';
+    if(t==='scivolo'){g.fillRect(-M(1.2)+4,-M(.4)+5,M(2.6),M(.8));g.fillStyle='#e0b02e';g.fillRect(-M(.4),-M(.5),M(1.8),M(1));g.fillStyle='#d24b3c';g.fillRect(-M(1.3),-M(.55),M(.9),M(1.1));g.strokeStyle='#7a2a20';g.lineWidth=2;for(let k=0;k<4;k++){g.beginPath();g.moveTo(-M(1.3)+k*M(.25),-M(.55));g.lineTo(-M(1.3)+k*M(.25),M(.55));g.stroke();}}
+    else if(t==='altalena'){g.strokeStyle='#3b5f8a';g.lineWidth=M(.18);g.beginPath();g.moveTo(-M(1.6),0);g.lineTo(M(1.6),0);g.stroke();for(const s of[-1,1]){g.fillStyle='#3b5f8a';g.fillRect(s*M(1.6)-3,-M(.6),6,M(1.2));g.fillStyle='#e0b02e';g.fillRect(s*M(.7)-M(.25),-M(.15),M(.5),M(.3));}}
+    else if(t==='giostrina'){g.fillStyle='#3f8fd0';g.beginPath();g.arc(0,0,M(1.1),0,6.283);g.fill();g.strokeStyle='#e0b02e';g.lineWidth=M(.15);for(let k=0;k<3;k++){const b=k*2.094;g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(b)*M(1.05),Math.sin(b)*M(1.05));g.stroke();}g.fillStyle='#d24b3c';g.beginPath();g.arc(0,0,M(.25),0,6.283);g.fill();}
+    else if(t==='molla'){g.fillStyle='#4caf50';g.beginPath();g.ellipse(0,0,M(.5),M(.25),0,0,6.283);g.fill();g.fillStyle='#e0b02e';g.beginPath();g.arc(M(.3),0,M(.15),0,6.283);g.fill();}
+    else{g.fillRect(-M(.8)+3,-M(.25)+4,M(1.6),M(.5));g.fillStyle='#8a5a32';g.fillRect(-M(.8),-M(.25),M(1.6),M(.5));g.fillStyle='#3a3a3a';g.fillRect(-M(.8),-M(.32),M(1.6),M(.1));}
+    g.restore();}
+  // aiuole con la siepe: bordo verde scuro squadrato, dentro terra e piante
+  for(const a of CNT_AIU){poly(a.map(([x,y])=>[x+.3,y+.5]));g.fillStyle='rgba(0,0,0,.3)';g.fill();poly(a);g.fillStyle='#4d3a26';g.fill();
+    const bb=bbM(a),nn=Math.min(160,Math.round((bb[2]-bb[0])*(bb[3]-bb[1])*.6));g.save();poly(a);g.clip();for(let i=0;i<nn;i++){const x=M(bb[0]+R()*(bb[2]-bb[0])),y=M(bb[1]+R()*(bb[3]-bb[1]));if(pip(CM(a),x,y))blob(x,y,5+R()*9,R()<.3?'#c96b8b':R()<.6?'#5f8a3a':'#456d2c',7);}g.restore();
+    poly(a);g.strokeStyle='#2f5222';g.lineWidth=M(.9);g.stroke();g.strokeStyle='rgba(140,190,90,.35)';g.lineWidth=M(.3);g.stroke();}
+  // siepi dei prati
+  g.lineCap='round';for(const [ax,ay,bx,by] of CNT_HEDGE){g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=M(.9);g.beginPath();g.moveTo(ax+4,ay+6);g.lineTo(bx+4,by+6);g.stroke();
+    g.strokeStyle='#2f5222';g.lineWidth=M(.8);g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();g.strokeStyle='rgba(140,190,90,.35)';g.lineWidth=M(.28);g.stroke();}
+  // tavolini con le sedie (gli ombrelloni si disegnano sopra, in cntOmbrelloni)
+  for(const t of CNT_TAVOLI){g.save();g.translate(t.x,t.y);g.rotate(t.a);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(-M(.4)+3,-M(.4)+4,M(.8),M(.8));
+    g.fillStyle=t.lo.chi==='Marilena'?'#6b6b6b':'#f0ede4';for(const s of[-1,1])g.fillRect(s*M(.75)-M(.22),-M(.22),M(.44),M(.44));
+    g.fillStyle=t.lo.chi==='Marilena'?'#d9d4c4':'#3d3d3d';g.fillRect(-M(.4),-M(.4),M(.8),M(.8));g.restore();}}
+// ombrelloni sopra le persone: trasparenti se ci sei sotto
+function cntOmbrelloni(){if(INT||!CNT_OMBR.length||Math.hypot(player.x-CNT.cx,player.y-CNT.cy)>2500)return;
+  for(const o of CNT_OMBR){const under=!player.inCar&&Math.hypot(player.x-o.x,player.y-o.y)<o.r;ctx.globalAlpha=under?.3:.95;
+    ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.arc(o.x+8,o.y+12,o.r,0,6.283);ctx.fill();
+    for(let k=0;k<8;k++){const a=k*Math.PI/4;ctx.fillStyle=k%2?o.c:'#f5f2ea';ctx.beginPath();ctx.moveTo(o.x,o.y);ctx.arc(o.x,o.y,o.r,a,a+Math.PI/4);ctx.closePath();ctx.fill();}
+    ctx.fillStyle='#555';ctx.beginPath();ctx.arc(o.x,o.y,3,0,6.283);ctx.fill();}ctx.globalAlpha=1;}
+{const d0=ospDrawTop;ospDrawTop=function(){d0();cntOmbrelloni();};}
